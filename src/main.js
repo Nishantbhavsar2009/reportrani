@@ -1,0 +1,340 @@
+import { ANALYTES, GROUPS, SOURCES, NFHS5_FIGURE } from './analytes.js';
+import { parseReport } from './parser.js';
+import { analyse } from './analyze.js';
+import { SAMPLES } from './samples.js';
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+const UI = {
+  en: {
+    h1: 'Understand your blood report. Privately.',
+    lead: 'Photograph or upload a lab report. ReportRani reads it on your device, flags each value against cited reference ranges, explains it in plain English and Hindi, and suggests questions to ask your doctor. Nothing is uploaded.',
+    priv: 'Runs on your device. Nothing uploaded.',
+    sex: 'Reference ranges for', F: 'Female', M: 'Male', preg: 'I am pregnant',
+    step: 'Step 1: add your report',
+    tabUp: 'Upload or photo', tabSample: 'Try a sample', tabManual: 'Type values',
+    dropBig: 'Tap to choose a photo or screenshot of your report', dropSmall: 'JPG or PNG. Or drag it here. It stays in this browser tab.',
+    cam: 'Take a photo with camera',
+    sampleNote: 'These are SYNTHETIC reports with fictional patients and invented numbers, made for testing. They go through the same real OCR pipeline as a photo.',
+    syn: 'SYNTHETIC',
+    manualNote: 'Enter only the values you have; leave the rest blank. Use the units shown.',
+    manualGo: 'Explain my values',
+    sem: 'Optional AI boost: use a small in-browser language model (MiniLM, about 25 MB one-time download) to recognise unusual test names. Your report text is never uploaded.',
+    ocrLoad: 'Loading reader...', ocrRead: 'Reading your report', analysing: 'Analysing...', semLoad: 'Downloading small language model (one time)...',
+    noneFound: 'I could not find any known test values. Try a sharper, straight-on photo, edit the text below, or use "Type values".',
+    errOcr: 'Could not read that image. Try another photo, or type your values.',
+    resTitle: 'Your results', found: (n) => `${n} values found`,
+    normal: 'In range', watch: 'Borderline', out: 'Out of range',
+    patterns: 'Patterns worth discussing with your doctor', none: 'No specific patterns flagged from the values found.',
+    nfhs: `Context: in India, NFHS-5 (2019-21) found ${NFHS5_FIGURE} of women aged 15-49 were anaemic. It is common and treatable, and worth checking properly.`,
+    allValues: 'All values', questions: 'Questions to ask your doctor', range: 'Reference', yourLab: 'Your lab prints',
+    labDiff: (l, o) => `Your lab's printed range marks this as ${l}, while our generic cited range says ${o}. Labs differ in method, so go by your lab's range and your doctor.`,
+    ocrText: 'What the reader saw (edit if a number is wrong, then re-analyse)', reanalyse: 'Re-analyse', unread: 'Could not read reliably (skipped):',
+    sources: 'Sources for reference ranges', print: 'Save / print as PDF', clear: 'Clear and start over',
+    disc: 'ReportRani is an educational tool, not medical advice and not a diagnosis. Reference ranges are generic adult values and your lab may use different ones. OCR can misread numbers: check every value against your report. Always talk to a doctor or qualified health professional about your results. If you feel very unwell, seek care now.',
+    ai: 'Built with Claude Code and Codex; the team reviewed, directed and tested all code.',
+    low: 'Low', high: 'High', 'borderline-low': 'Borderline low', 'borderline-high': 'Borderline high', normalS: 'In range',
+    mild: 'mild', moderate: 'moderate', severe: 'severe', sevLbl: 'Anaemia severity (WHO)',
+    privDetail: 'The OCR engine, its language data and all analysis run in this page. No report image or text is sent anywhere.',
+    semFound: (n) => `AI matched ${n} unusual test name(s).`,
+  },
+  hi: {
+    h1: 'अपनी ब्लड रिपोर्ट समझें। निजी तौर पर।',
+    lead: 'लैब रिपोर्ट की फ़ोटो लें या अपलोड करें। ReportRani उसे आपके डिवाइस पर ही पढ़ता है, हर मान को स्रोत-सहित सामान्य सीमाओं से मिलाता है, सरल हिंदी और अंग्रेज़ी में समझाता है और डॉक्टर से पूछने के सवाल सुझाता है। कुछ भी अपलोड नहीं होता।',
+    priv: 'आपके डिवाइस पर चलता है। कुछ अपलोड नहीं।',
+    sex: 'सामान्य सीमाएँ किसके लिए', F: 'महिला', M: 'पुरुष', preg: 'मैं गर्भवती हूँ',
+    step: 'चरण 1: अपनी रिपोर्ट जोड़ें',
+    tabUp: 'अपलोड या फ़ोटो', tabSample: 'नमूना आज़माएँ', tabManual: 'मान खुद डालें',
+    dropBig: 'रिपोर्ट की फ़ोटो या स्क्रीनशॉट चुनने के लिए टैप करें', dropSmall: 'JPG या PNG। या यहाँ खींचकर छोड़ें। यह इसी ब्राउज़र टैब में रहता है।',
+    cam: 'कैमरे से फ़ोटो लें',
+    sampleNote: 'ये काल्पनिक (SYNTHETIC) रिपोर्ट हैं: मरीज़ काल्पनिक और संख्याएँ गढ़ी हुई हैं, सिर्फ़ टेस्ट के लिए। ये भी असली फ़ोटो की तरह ही OCR से गुज़रती हैं।',
+    syn: 'काल्पनिक',
+    manualNote: 'जो मान आपके पास हैं वही भरें, बाकी खाली छोड़ें। दिए गए यूनिट इस्तेमाल करें।',
+    manualGo: 'मेरे मान समझाएँ',
+    sem: 'वैकल्पिक AI बूस्ट: असामान्य टेस्ट नाम पहचानने के लिए एक छोटा ब्राउज़र-भीतर भाषा मॉडल (MiniLM, लगभग 25 MB, एक बार डाउनलोड)। आपकी रिपोर्ट का टेक्स्ट कभी अपलोड नहीं होता।',
+    ocrLoad: 'रीडर लोड हो रहा है...', ocrRead: 'आपकी रिपोर्ट पढ़ी जा रही है', analysing: 'विश्लेषण हो रहा है...', semLoad: 'छोटा भाषा मॉडल डाउनलोड हो रहा है (एक बार)...',
+    noneFound: 'कोई जाना-पहचाना टेस्ट मान नहीं मिला। साफ़, सीधी फ़ोटो आज़माएँ, नीचे का टेक्स्ट सुधारें, या "मान खुद डालें" इस्तेमाल करें।',
+    errOcr: 'यह इमेज पढ़ी नहीं जा सकी। दूसरी फ़ोटो आज़माएँ या मान खुद डालें।',
+    resTitle: 'आपके नतीजे', found: (n) => `${n} मान मिले`,
+    normal: 'सामान्य सीमा में', watch: 'सीमा पर', out: 'सीमा से बाहर',
+    patterns: 'डॉक्टर से बात करने लायक पैटर्न', none: 'मिले मानों से कोई खास पैटर्न नहीं दिखा।',
+    nfhs: `संदर्भ: भारत में NFHS-5 (2019-21) के अनुसार 15-49 वर्ष की ${NFHS5_FIGURE} महिलाएँ एनीमिया से पीड़ित थीं। यह आम और इलाज योग्य है, और ठीक से जाँच कराने लायक है।`,
+    allValues: 'सभी मान', questions: 'डॉक्टर से पूछने के सवाल', range: 'सामान्य सीमा', yourLab: 'आपकी लैब की सीमा',
+    labDiff: (l, o) => `आपकी लैब की छपी सीमा इसे "${l}" दिखाती है, जबकि हमारी सामान्य सीमा "${o}" कहती है। लैब की विधि अलग हो सकती है, इसलिए अपनी लैब की सीमा और डॉक्टर की राय मानें।`,
+    ocrText: 'रीडर ने क्या पढ़ा (कोई संख्या गलत हो तो सुधारें, फिर दोबारा विश्लेषण करें)', reanalyse: 'दोबारा विश्लेषण', unread: 'भरोसे से नहीं पढ़ा जा सका (छोड़ दिया):',
+    sources: 'सामान्य सीमाओं के स्रोत', print: 'PDF के रूप में सहेजें / प्रिंट करें', clear: 'साफ़ करें और दोबारा शुरू करें',
+    disc: 'ReportRani एक शैक्षिक उपकरण है, यह चिकित्सा सलाह या निदान नहीं है। सामान्य सीमाएँ वयस्कों के औसत मान हैं और आपकी लैब अलग सीमाएँ इस्तेमाल कर सकती है। OCR संख्याएँ गलत पढ़ सकता है: हर मान अपनी रिपोर्ट से मिलाएँ। नतीजों के बारे में हमेशा डॉक्टर या योग्य स्वास्थ्यकर्मी से बात करें। बहुत बीमार लगे तो तुरंत इलाज लें।',
+    ai: 'Built with Claude Code and Codex; the team reviewed, directed and tested all code. (Claude Code और Codex की मदद से बनाया गया; टीम ने सारा कोड देखा, निर्देशित किया और जाँचा।)',
+    low: 'कम', high: 'ज़्यादा', 'borderline-low': 'सीमा पर, कम', 'borderline-high': 'सीमा पर, ज़्यादा', normalS: 'सामान्य',
+    mild: 'हल्का', moderate: 'मध्यम', severe: 'गंभीर', sevLbl: 'एनीमिया की गंभीरता (WHO)',
+    privDetail: 'OCR इंजन, उसका भाषा डेटा और पूरा विश्लेषण इसी पेज में चलता है। कोई रिपोर्ट इमेज या टेक्स्ट कहीं नहीं भेजा जाता।',
+    semFound: (n) => `AI ने ${n} असामान्य टेस्ट नाम पहचाने।`,
+  },
+};
+
+const state = { lang: 'en', sex: 'F', pregnant: false, text: '', items: [], unreadable: [], semNote: '', busy: false };
+const L = () => UI[state.lang];
+const tr = (o) => o[state.lang];
+
+function applyChrome() {
+  const l = L();
+  document.documentElement.lang = state.lang === 'hi' ? 'hi' : 'en';
+  $('h1').textContent = l.h1; $('lead').textContent = l.lead;
+  $('privBadge').textContent = l.priv; $('privBadge').title = l.privDetail;
+  $('legSex').textContent = l.sex; $('sexF').textContent = l.F; $('sexM').textContent = l.M;
+  $('pregLbl').textContent = l.preg;
+  $('stepTitle').textContent = l.step;
+  $('tabUp').textContent = l.tabUp; $('tabSample').textContent = l.tabSample; $('tabManual').textContent = l.tabManual;
+  $('dropBig').textContent = l.dropBig; $('dropSmall').textContent = l.dropSmall; $('camBtn').textContent = l.cam;
+  $('sampleNote').textContent = l.sampleNote; $('manualNote').textContent = l.manualNote; $('manualGo').textContent = l.manualGo;
+  $('semLbl').textContent = l.sem;
+  $('footDisc').textContent = l.disc; $('footAi').textContent = l.ai;
+  $('langEn').classList.toggle('on', state.lang === 'en'); $('langHi').classList.toggle('on', state.lang === 'hi');
+  $('langEn').setAttribute('aria-pressed', state.lang === 'en'); $('langHi').setAttribute('aria-pressed', state.lang === 'hi');
+  $('pregWrap').hidden = state.sex !== 'F';
+  renderSamples();
+  if (state.items.length || state.text) renderResults();
+}
+
+function renderSamples() {
+  $('samples').innerHTML = SAMPLES.map((s) => `
+    <button class="sample" data-id="${s.id}">
+      <img src="${import.meta.env.BASE_URL}samples/${s.id}.png" alt="${esc(s.title)} (synthetic report image)" loading="lazy" width="400" height="300" />
+      <span class="s"><span class="tag">${L().syn}</span><b>${esc(s.title)}</b><small>${esc(s.blurb)}</small></span>
+    </button>`).join('');
+  document.querySelectorAll('.sample').forEach((b) => b.addEventListener('click', () => runSample(b.dataset.id)));
+}
+
+function buildManualForm() {
+  let html = '';
+  let last = '';
+  for (const a of ANALYTES) {
+    if (a.group !== last) { last = a.group; html += `<div class="grp">${esc(GROUPS[a.group].en)}</div>`; }
+    html += `<label>${esc(a.name.en)} (${esc(a.unit)})<input inputmode="decimal" data-id="${a.id}" placeholder="e.g. ${a.ranges.F.high > 1000 ? '' : ''}" /></label>`;
+  }
+  $('manualForm').innerHTML = html;
+}
+
+function setStatus(msg, pct) {
+  const s = $('status');
+  s.hidden = !msg;
+  $('statusTxt').textContent = msg || '';
+  if (pct != null) $('fill').style.width = Math.round(pct * 100) + '%';
+}
+
+async function runOcr(blob) {
+  if (state.busy) return;
+  state.busy = true;
+  try {
+    setStatus(L().ocrLoad, 0.02);
+    const { recognise } = await import('./ocr.js');
+    const text = await recognise(blob, (m) => {
+      if (m.status === 'recognizing text') setStatus(L().ocrRead + ' ' + Math.round(m.progress * 100) + '%', 0.1 + m.progress * 0.85);
+      else if (m.status) setStatus(L().ocrLoad, 0.05);
+    });
+    state.text = text;
+    await analyseText(text);
+  } catch (e) {
+    console.error(e);
+    setStatus('');
+    showError(L().errOcr);
+  } finally {
+    state.busy = false;
+  }
+}
+
+async function runSample(id) {
+  const res = await fetch(`${import.meta.env.BASE_URL}samples/${id}.png`);
+  const blob = await res.blob();
+  const sample = SAMPLES.find((s) => s.id === id);
+  state.sex = sample.sex; syncSex();
+  await runOcr(blob);
+}
+
+async function analyseText(text) {
+  setStatus(L().analysing, 0.97);
+  let matcher; state.semNote = '';
+  if ($('semOn').checked) {
+    try {
+      const sem = await import('./semantic.js');
+      setStatus(L().semLoad, 0.5);
+      await sem.loadModel();
+      const built = await sem.buildMatcher(text);
+      matcher = built.matcher;
+      if (built.matchedLines.length) state.semNote = L().semFound(built.matchedLines.length);
+    } catch (e) { console.error('semantic matcher unavailable', e); state.semNote = 'AI boost unavailable (could not load model); used rule-based reading only.'; }
+  }
+  const { items, unreadable } = parseReport(text, matcher ? { matcher } : {});
+  state.items = items; state.unreadable = unreadable;
+  setStatus('');
+  renderResults();
+}
+
+function showError(msg) {
+  let e = document.querySelector('.err');
+  if (!e) { e = document.createElement('div'); e.className = 'err'; e.setAttribute('role', 'alert'); $('inputCard').appendChild(e); }
+  e.textContent = msg;
+}
+
+function gauge(r, value) {
+  const { low, high } = r;
+  const alertHigh = r.alertHigh ?? high;
+  const hiEdge = Math.max(high, alertHigh === high ? high : high);
+  const span = (hiEdge - low) || hiEdge || 1;
+  let d0 = low > 0 ? Math.max(0, low - span * 0.9) : 0;
+  let d1 = hiEdge + span * 0.9;
+  if (low === 0) d1 = Math.max(hiEdge * 1.6, value * 1.1);
+  if (high >= 400 && low > 0) d1 = Math.max(low * 2.5, value * 1.1);
+  const pos = (x) => Math.max(0, Math.min(100, ((x - d0) / (d1 - d0)) * 100));
+  const zl = pos(low), zr = pos(Math.min(hiEdge, d1));
+  return `<div class="gauge" aria-hidden="true"><div class="zone" style="left:${zl}%;width:${Math.max(2, zr - zl)}%"></div><div class="mk" style="left:${pos(value)}%"></div></div>`;
+}
+
+function fmtRange(r, unit) {
+  if (r.low === 0) return `< ${r.high} ${unit}`;
+  if (r.high >= 400 && r.low > 0 && unit === 'mg/dL') return `≥ ${r.low} ${unit}`;
+  return `${r.low} - ${r.high} ${unit}`;
+}
+
+function badge(status) {
+  const l = L();
+  if (status === 'normal') return `<span class="badge normal">${l.normalS}</span>`;
+  if (status.startsWith('borderline')) return `<span class="badge bl">${l[status]}</span>`;
+  return `<span class="badge out">${l[status]}</span>`;
+}
+
+function renderResults() {
+  const l = L();
+  const profile = { sex: state.sex, pregnant: state.pregnant };
+  const res = $('results');
+  res.hidden = false;
+  if (!state.items.length) {
+    res.innerHTML = `<div class="card"><div class="err" role="alert">${l.noneFound}</div>${ocrBox()}</div>`;
+    bindOcrBox();
+    return;
+  }
+  const { rows, patterns, questions } = analyse(state.items, profile);
+  const nNormal = rows.filter((r) => r.status === 'normal').length;
+  const nWatch = rows.filter((r) => r.status.startsWith('borderline')).length;
+  const nOut = rows.length - nNormal - nWatch;
+  const usedSources = new Set();
+  rows.forEach((r) => r.a.src.forEach((s) => usedSources.add(s)));
+  if (patterns.some((p) => p.nfhs)) usedSources.add('nfhs5');
+
+  const groups = Object.keys(GROUPS)
+    .map((g) => {
+      const rs = rows.filter((r) => r.a.group === g);
+      if (!rs.length) return '';
+      return `<div class="grp-h">${esc(tr(GROUPS[g]))}</div><div class="rows">${rs.map(rowHtml).join('')}</div>`;
+    }).join('');
+
+  res.innerHTML = `
+  <div class="card">
+    <h2>${l.resTitle} <small style="font-weight:400;color:var(--mut)">(${l.found(rows.length)})</small></h2>
+    <div class="summary"><span class="chip normal">${nNormal} ${l.normal}</span><span class="chip watch">${nWatch} ${l.watch}</span><span class="chip out">${nOut} ${l.out}</span></div>
+    ${state.unreadable.length ? `<div class="err" role="alert">${l.unread} ${state.unreadable.map((u) => esc(u.line)).join(' | ')}</div>` : ''}
+    ${state.semNote ? `<p class="note">${esc(state.semNote)}</p>` : ''}
+    <div class="disc" role="note">${l.disc}</div>
+  </div>
+  <div class="card"><h2>${l.patterns}</h2>
+    ${patterns.length ? patterns.map((p) => `<div class="pat ${p.level}"><h3>${esc(tr(p.title))}</h3><p>${esc(tr(p.body))}</p>${p.nfhs ? `<p class="src">${l.nfhs}</p>` : ''}</div>`).join('') : `<p>${l.none}</p>`}
+  </div>
+  <div class="card"><h2>${l.allValues}</h2>${groups}</div>
+  <div class="card"><h2>${l.questions}</h2><ol class="q">${questions.map((q) => `<li>${esc(tr(q))}</li>`).join('')}</ol>
+    <div class="row noprint"><button class="btn" id="printBtn">${l.print}</button><button class="btn ghost" id="clearBtn">${l.clear}</button></div>
+  </div>
+  <div class="card">${ocrBox()}
+    <details><summary>${l.sources}</summary><ul class="src-list">${[...usedSources].map((s) => `<li>${esc(SOURCES[s].label)}. <a href="${SOURCES[s].url}" target="_blank" rel="noopener noreferrer">link</a></li>`).join('')}</ul></details>
+  </div>`;
+  bindOcrBox();
+  $('printBtn').addEventListener('click', () => window.print());
+  $('clearBtn').addEventListener('click', clearAll);
+  res.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function rowHtml(r) {
+  const l = L();
+  const a = r.a;
+  const note = r.status === 'borderline-low' ? a.borderlineLowNote : r.status === 'borderline-high' ? a.borderlineHighNote : null;
+  const expl = r.status.includes('low') ? a.lowT : r.status.includes('high') ? a.highT : null;
+  const sev = r.severity ? `<p class="what"><b>${l.sevLbl}:</b> ${l[r.severity]}</p>` : '';
+  const labn = r.labNote ? `<div class="lab-note">${esc(l.labDiff(l[r.labNote.labStatus] || r.labNote.labStatus, l[r.labNote.ours] || r.labNote.ours))}</div>` : '';
+  const same = r.labRange && Math.abs(r.labRange.low - r.range.low) < 0.01 && Math.abs(r.labRange.high - r.range.high) < 0.01;
+  const labR = r.labRange && !same ? ` &nbsp;|&nbsp; ${l.yourLab}: ${r.labRange.low} - ${r.labRange.high}` : '';
+  return `<div class="rw st-${r.status}">
+    <div class="rw-h"><span><b>${esc(tr(a.name))}</b>${badge(r.status)}</span><span class="val">${r.value} <small>${esc(a.unit)}</small></span></div>
+    ${gauge(r.range, r.value)}
+    <div class="rng"><span>${l.range}: ${esc(fmtRange(r.range, a.unit))}${labR}</span></div>
+    <p class="what">${esc(tr(a.what))}</p>
+    ${expl ? `<p>${esc(tr(expl))}</p>` : ''}${note ? `<p class="what">${esc(tr(note))}</p>` : ''}${sev}${labn}
+  </div>`;
+}
+
+function ocrBox() {
+  const l = L();
+  return `<details ${state.items.length ? '' : 'open'}><summary>${l.ocrText}</summary><textarea id="ocrText" spellcheck="false"></textarea><div class="row"><button class="btn ghost" id="reBtn">${l.reanalyse}</button></div></details>`;
+}
+function bindOcrBox() {
+  const ta = $('ocrText');
+  if (!ta) return;
+  ta.value = state.text;
+  $('reBtn').addEventListener('click', async () => { state.text = ta.value; await analyseText(state.text); });
+}
+
+function clearAll() {
+  state.text = ''; state.items = []; state.unreadable = []; state.semNote = '';
+  $('results').hidden = true; $('results').innerHTML = '';
+  $('file').value = ''; $('cam').value = '';
+  document.querySelector('.err')?.remove();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function syncSex() {
+  $('sexF').classList.toggle('on', state.sex === 'F'); $('sexM').classList.toggle('on', state.sex === 'M');
+  $('sexF').setAttribute('aria-pressed', state.sex === 'F'); $('sexM').setAttribute('aria-pressed', state.sex === 'M');
+  $('pregWrap').hidden = state.sex !== 'F';
+  if (state.sex !== 'F') { state.pregnant = false; $('preg').checked = false; }
+}
+
+function showTab(which) {
+  for (const [t, p] of [['tabUp', 'paneUp'], ['tabSample', 'paneSample'], ['tabManual', 'paneManual']]) {
+    const on = t === which;
+    $(t).classList.toggle('on', on); $(t).setAttribute('aria-selected', on); $(p).hidden = !on;
+  }
+}
+
+function init() {
+  buildManualForm();
+  applyChrome();
+  $('langEn').onclick = () => { state.lang = 'en'; applyChrome(); };
+  $('langHi').onclick = () => { state.lang = 'hi'; applyChrome(); };
+  $('sexF').onclick = () => { state.sex = 'F'; syncSex(); if (state.items.length) renderResults(); };
+  $('sexM').onclick = () => { state.sex = 'M'; syncSex(); if (state.items.length) renderResults(); };
+  $('preg').onchange = (e) => { state.pregnant = e.target.checked; if (state.items.length) renderResults(); };
+  $('tabUp').onclick = () => showTab('tabUp'); $('tabSample').onclick = () => showTab('tabSample'); $('tabManual').onclick = () => showTab('tabManual');
+  const pick = (f) => { if (f && f.type.startsWith('image/')) runOcr(f); else if (f) showError('Please choose an image (JPG or PNG).'); };
+  $('file').onchange = (e) => pick(e.target.files[0]);
+  $('cam').onchange = (e) => pick(e.target.files[0]);
+  $('camBtn').onclick = () => $('cam').click();
+  const drop = $('drop');
+  drop.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('file').click(); } });
+  ['dragenter', 'dragover'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', (e) => pick(e.dataTransfer.files[0]));
+  $('manualGo').onclick = (e) => {
+    e.preventDefault();
+    const lines = [];
+    document.querySelectorAll('#manualForm input').forEach((i) => {
+      const v = i.value.trim().replace(',', '.');
+      if (v && Number.isFinite(parseFloat(v))) {
+        const a = ANALYTES.find((x) => x.id === i.dataset.id);
+        lines.push(`${a.name.en.replace(/\s*\(.*\)/, '')}  ${v} ${a.unit}`);
+      }
+    });
+    state.text = lines.join('\n');
+    analyseText(state.text);
+  };
+  $('manualForm').addEventListener('submit', (e) => e.preventDefault());
+}
+init();

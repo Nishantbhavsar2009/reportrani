@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ReportRani: understand your blood report, privately</title>
+  <meta name="description" content="Upload or photograph a lab report and get a plain English and Hindi explanation, flagged against sourced reference ranges. Runs entirely on your device. Not medical advice." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%238a2b5c'/%3E%3Cpath d='M32 14c8 10 13 16 13 23a13 13 0 0 1-26 0c0-7 5-13 13-23z' fill='%23fff'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <div class="brand"><span class="logo" aria-hidden="true">
+      <svg viewBox="0 0 64 64" width="30" height="30"><rect width="64" height="64" rx="14" fill="#8a2b5c"/><path d="M32 14c8 10 13 16 13 23a13 13 0 0 1-26 0c0-7 5-13 13-23z" fill="#fff"/></svg></span>
+      <span class="name">ReportRani</span></div>
+    <div class="top-r">
+      <span class="pill priv" id="privBadge"></span>
+      <div class="seg" role="group" aria-label="Language">
+        <button id="langEn" class="on" aria-pressed="true">EN</button><button id="langHi" aria-pressed="false">हिन्दी</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <h1 id="h1"></h1>
+      <p class="lead" id="lead"></p>
+    </section>
+
+    <section class="card" id="inputCard" aria-labelledby="stepTitle">
+      <div class="profile">
+        <fieldset class="seg-field"><legend id="legSex"></legend>
+          <div class="seg" role="group">
+            <button id="sexF" class="on" aria-pressed="true"></button><button id="sexM" aria-pressed="false"></button>
+          </div></fieldset>
+        <label class="chk" id="pregWrap"><input type="checkbox" id="preg" /> <span id="pregLbl"></span></label>
+      </div>
+
+      <h2 id="stepTitle"></h2>
+      <div class="tabs" role="tablist">
+        <button role="tab" id="tabUp" class="on" aria-selected="true"></button>
+        <button role="tab" id="tabSample" aria-selected="false"></button>
+        <button role="tab" id="tabManual" aria-selected="false"></button>
+      </div>
+
+      <div id="paneUp" class="pane">
+        <label class="drop" id="drop" tabindex="0">
+          <input type="file" id="file" accept="image/*" hidden />
+          <span class="drop-big" id="dropBig"></span>
+          <span class="drop-small" id="dropSmall"></span>
+        </label>
+        <div class="row">
+          <button class="btn ghost" id="camBtn"></button>
+          <input type="file" id="cam" accept="image/*" capture="environment" hidden />
+        </div>
+      </div>
+
+      <div id="paneSample" class="pane" hidden>
+        <p class="note" id="sampleNote"></p>
+        <div class="samples" id="samples"></div>
+      </div>
+
+      <div id="paneManual" class="pane" hidden>
+        <p class="note" id="manualNote"></p>
+        <form id="manualForm" autocomplete="off"></form>
+        <div class="row"><button class="btn" id="manualGo"></button></div>
+      </div>
+
+      <label class="chk ai"><input type="checkbox" id="semOn" /> <span id="semLbl"></span></label>
+      <div class="status" id="status" role="status" aria-live="polite" hidden>
+        <div class="bar"><div class="fill" id="fill"></div></div><span id="statusTxt"></span>
+      </div>
+    </section>
+
+    <section id="results" hidden></section>
+  </main>
+
+  <footer class="foot">
+    <p id="footDisc"></p>
+    <p id="footAi"></p>
+  </footer>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

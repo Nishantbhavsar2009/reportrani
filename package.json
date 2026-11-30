@@ -1,0 +1,24 @@
+{
+  "name": "reportrani",
+  "version": "1.0.0",
+  "description": "ReportRani: private, on-device blood report explainer",
+  "scripts": {
+    "prepare-assets": "node scripts/copy-assets.mjs",
+    "dev": "node scripts/copy-assets.mjs && vite",
+    "build": "node scripts/copy-assets.mjs && vite build",
+    "preview": "vite preview",
+    "test": "node --test tests/"
+  },
+  "type": "module",
+  "devDependencies": {
+    "playwright": "^1.65.1",
+    "vite": "^8.4.0"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "^4.3.2",
+    "@tesseract.js-data/eng": "^1.0.0",
+    "tesseract.js": "^7.0.0",
+    "tesseract.js-core": "^7.0.0"
+  },
+  "private": true
+}

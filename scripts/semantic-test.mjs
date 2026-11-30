@@ -1,0 +1,18 @@
+import { chromium } from 'playwright';
+const b = await chromium.launch(); const p = await b.newPage();
+const hosts = new Set(); p.on('request', (r) => hosts.add(new URL(r.url()).host));
+p.on('console', (m) => m.type() === 'error' && console.log('console error:', m.text().slice(0, 200)));
+await p.goto(process.argv[2] || 'http://localhost:4173/');
+await p.check('#semOn');
+await p.click('#tabManual');
+await p.fill('input[data-id="hb"]', '11');
+await p.click('#manualGo'); await p.waitForSelector('#results .card');
+await p.click('#results details summary'); await p.fill('#ocrText', 'Glycated Hb   6.2 %\nHemoglobin 10.1 g/dL\nSerum 25 Hydroxycholecalciferol   18 ng/mL\nIron Stores Protein   9 ng/mL\nErythrocyte Sedimentation Rate   22 mm/hr\nCreatinine   0.8 mg/dL\nSodium   139 mmol/L');
+const t0 = Date.now();
+await p.click('#reBtn');
+await p.waitForFunction(() => document.querySelectorAll('.rw').length >= 4, null, { timeout: 180000 });
+console.log('semantic ms', Date.now() - t0, 'rows', await p.locator('.rw').count());
+console.log((await p.locator('#results .rw b').allInnerTexts()).join(' | '));
+console.log(await p.locator('#results .note').allInnerTexts());
+console.log('hosts', [...hosts].join(', '));
+await b.close();
