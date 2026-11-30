@@ -1,0 +1,13 @@
+import { chromium } from 'playwright';
+const url = process.argv[2];
+const b = await chromium.launch();
+let p = await b.newPage({ viewport: { width: 1280, height: 860 } });
+await p.goto(url); await p.waitForTimeout(500);
+await p.screenshot({ path: 'screenshots/01-home.png' });
+await p.click('#tabSample'); await p.waitForTimeout(400);
+await p.screenshot({ path: 'screenshots/05-samples.png' });
+const m = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true });
+await m.goto(url); await m.click('#tabSample'); await m.click('.sample[data-id="sample-thyroid"]');
+await m.waitForSelector('#results .pat'); await m.waitForTimeout(800);
+await m.screenshot({ path: 'screenshots/06-mobile-results.png' });
+await b.close();

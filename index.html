@@ -39,12 +39,12 @@
 
       <h2 id="stepTitle"></h2>
       <div class="tabs" role="tablist">
-        <button role="tab" id="tabUp" class="on" aria-selected="true"></button>
-        <button role="tab" id="tabSample" aria-selected="false"></button>
+        <button role="tab" id="tabSample" class="on" aria-selected="true"></button>
+        <button role="tab" id="tabUp" aria-selected="false"></button>
         <button role="tab" id="tabManual" aria-selected="false"></button>
       </div>
 
-      <div id="paneUp" class="pane">
+      <div id="paneUp" class="pane" hidden>
         <label class="drop" id="drop" tabindex="0">
           <input type="file" id="file" accept="image/*" hidden />
           <span class="drop-big" id="dropBig"></span>
@@ -56,7 +56,7 @@
         </div>
       </div>
 
-      <div id="paneSample" class="pane" hidden>
+      <div id="paneSample" class="pane">
         <p class="note" id="sampleNote"></p>
         <div class="samples" id="samples"></div>
       </div>
