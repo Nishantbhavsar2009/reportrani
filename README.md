@@ -53,7 +53,7 @@ node scripts/make-samples.mjs                    # regenerate the synthetic samp
 ```
 
 ## Stack
-Vite, vanilla JS (no framework), tesseract.js 7, @huggingface/transformers (opt-in), Vercel static hosting. About 2.3k lines.
+Vite, vanilla JS (no framework), tesseract.js 7, @huggingface/transformers (opt-in), Vercel static hosting. About 1.4k lines of source.
 
 ## What was built during the hackathon
 Everything in this repository was written during the InnovateHER submission period (December 2026); no prior code reused.
