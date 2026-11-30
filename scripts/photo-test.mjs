@@ -22,9 +22,14 @@ for (const id of ['sample-iron', 'sample-thyroid', 'sample-metabolic']) {
   await p.setInputFiles('#file', { name: id + '-photo.jpg', mimeType: 'image/jpeg', buffer: buf });
   await p.waitForSelector('#results .card', { timeout: 90000 }); await p.waitForTimeout(400);
   if (process.env.DUMP) console.log(await p.inputValue('#ocrText'));
-  const n = await p.locator('.rw').count();
-  const unread = await p.locator('#results .err').count();
-  console.log(id, 'rows parsed from degraded photo:', n, 'unreadable warning:', unread);
+  const vals = await p.$$eval('.rw .val', (els) => els.map((e) => e.firstChild.textContent.trim()));
+  const s = (await import('../src/samples.js')).SAMPLES.find((x) => x.id === id);
+  const exp = s.sections.flatMap(([, r]) => r.map((x) => String(Number(x[5] ?? x[1]))));
+  const wrong = vals.filter((v) => !exp.includes(v));
+  console.log('   silently-wrong values:', JSON.stringify(wrong), 'missing:', exp.filter((e) => !vals.includes(e)).length);
+  const n = vals.length;
+  const unread = await p.locator('.conf fieldset').count();
+  console.log(id, 'rows parsed from degraded photo:', n, 'conflicts to confirm:', unread);
   await p.evaluate(() => { document.getElementById('results').innerHTML = ''; });
   await p.setInputFiles('#file', []);
 }

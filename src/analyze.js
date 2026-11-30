@@ -3,8 +3,15 @@ import { ANALYTE_BY_ID, NFHS5_FIGURE } from './analytes.js';
 
 const t = (en, hi) => ({ en, hi });
 
+// WHO 2024 haemoglobin cut-offs in pregnancy depend on trimester: 11.0 g/dL (1st, 3rd), 10.5 g/dL (2nd).
+// If the trimester is not given, 11.0 is the line but 10.5 to 10.9 is reported as "borderline" and explained.
 export function rangeFor(a, profile) {
-  if (a.id === 'hb' && profile.pregnant && profile.sex === 'F') return a.pregnantRange;
+  if (a.id === 'hb' && profile.pregnant && profile.sex === 'F') {
+    const t = String(profile.trimester || '');
+    if (t === '2') return { low: 10.5, high: 15.0 };
+    if (t === '1' || t === '3') return { low: 11.0, high: 15.0 };
+    return { low: 11.0, high: 15.0, alertLow: 10.5 };
+  }
   return a.ranges[profile.sex] || a.ranges.F;
 }
 
@@ -23,14 +30,14 @@ export function classify(a, value, profile) {
 // WHO 2011 severity of anaemia from haemoglobin (g/dL).
 export function anaemiaSeverity(hb, profile) {
   const pregnant = profile.pregnant && profile.sex === 'F';
-  const cuts = pregnant ? [7, 10, 11] : profile.sex === 'M' ? [8, 11, 13] : [8, 11, 12];
+  const cuts = pregnant ? (String(profile.trimester) === '2' ? [7, 9.5, 10.5] : [7, 10, 11]) : profile.sex === 'M' ? [8, 11, 13] : [8, 11, 12];
   if (hb >= cuts[2]) return null;
   if (hb >= cuts[1]) return 'mild';
   if (hb >= cuts[0]) return 'moderate';
   return 'severe';
 }
 
-export function analyse(items, profile) {
+export function analyse(items, profile, ctx = {}) {
   const rows = items.map((it) => {
     const a = ANALYTE_BY_ID[it.id];
     const { status, range } = classify(a, it.value, profile);
@@ -40,7 +47,7 @@ export function analyse(items, profile) {
       const ours = status.includes('low') ? 'low' : status.includes('high') ? 'high' : 'normal';
       if (labStatus !== ours) labNote = { labStatus, ours };
     }
-    return { ...it, a, status, range, labNote, severity: it.id === 'hb' ? anaemiaSeverity(it.value, profile) : null };
+    return { ...it, a, status, range, labNote, severity: it.id === 'hb' && status === 'low' ? anaemiaSeverity(it.value, profile) : null };
   });
   const by = Object.fromEntries(rows.map((r) => [r.id, r]));
   const low = (id) => by[id] && by[id].status === 'low';
@@ -74,11 +81,19 @@ export function analyse(items, profile) {
         body: t(`Your haemoglobin is below the cut-off${sev ? ' (' + sev + ' by WHO cut-offs)' : ''}. This report does not include enough iron tests (ferritin, iron, TIBC) to say why. Ask your doctor which tests to do next.`, `आपका हीमोग्लोबिन सीमा से कम है${sev ? ' (WHO के अनुसार ' + { mild: 'हल्का', moderate: 'मध्यम', severe: 'गंभीर' }[sev] + ')' : ''}। इस रिपोर्ट में कारण समझने के लिए पर्याप्त आयरन जाँच (फेरिटिन, आयरन, TIBC) नहीं हैं। डॉक्टर से पूछें कि आगे कौन सी जाँच करवानी चाहिए।`),
       });
     }
-  } else if (low('ferritin')) {
+  } else if (low('ferritin') && by.hb) {
     patterns.push({
       id: 'iron-no-anaemia', level: 'attention', nfhs: true,
-      title: t('Low iron stores, haemoglobin not yet low', 'आयरन भंडार कम, पर हीमोग्लोबिन अभी कम नहीं'),
-      body: t('Your ferritin is low, which means iron deficiency, even though haemoglobin is not below the anaemia cut-off. Iron deficiency can cause tiredness and hair fall before anaemia appears. This is worth raising with your doctor.', 'आपका फेरिटिन कम है, यानी आयरन की कमी है, भले ही हीमोग्लोबिन एनीमिया की सीमा से कम नहीं। एनीमिया दिखने से पहले भी आयरन की कमी से थकान और बाल झड़ना हो सकता है। इसे डॉक्टर से ज़रूर पूछें।'),
+      title: t('Low iron stores, haemoglobin not below the anaemia cut-off', 'आयरन भंडार कम, हीमोग्लोबिन एनीमिया की सीमा से कम नहीं'),
+      body: t('Your ferritin is low, which points to iron deficiency, while your haemoglobin is not below the anaemia cut-off. Iron deficiency can cause tiredness and hair fall before anaemia appears. This is worth raising with your doctor.', 'आपका फेरिटिन कम है, जो आयरन की कमी की ओर इशारा करता है, जबकि हीमोग्लोबिन एनीमिया की सीमा से कम नहीं। एनीमिया दिखने से पहले भी आयरन की कमी से थकान और बाल झड़ना हो सकता है। इसे डॉक्टर से ज़रूर पूछें।'),
+    });
+  } else if (low('ferritin')) {
+    const why = ctx.hbIssue === 'unconfirmed' ? 'The haemoglobin readings disagreed and are not confirmed yet' : ctx.hbIssue === 'unreadable' ? 'The haemoglobin line could not be read reliably' : 'No haemoglobin value was provided';
+    const whyHi = ctx.hbIssue === 'unconfirmed' ? 'हीमोग्लोबिन की रीडिंग आपस में मेल नहीं खाईं और अभी पुष्टि नहीं हुई' : ctx.hbIssue === 'unreadable' ? 'हीमोग्लोबिन की पंक्ति भरोसे से नहीं पढ़ी जा सकी' : 'हीमोग्लोबिन का मान नहीं दिया गया';
+    patterns.push({
+      id: 'iron-hb-missing', level: 'attention', nfhs: true,
+      title: t('Low iron stores (anaemia cannot be assessed without haemoglobin)', 'आयरन भंडार कम (हीमोग्लोबिन के बिना एनीमिया का आकलन नहीं हो सकता)'),
+      body: t(`Your ferritin is low, which points to iron deficiency. ${why}, so this report cannot tell whether you are anaemic. Add or confirm haemoglobin, and ask your doctor.`, `आपका फेरिटिन कम है, जो आयरन की कमी की ओर इशारा करता है। ${whyHi}, इसलिए यह रिपोर्ट नहीं बता सकती कि आपको एनीमिया है या नहीं। हीमोग्लोबिन जोड़ें या पुष्टि करें, और डॉक्टर से पूछें।`),
     });
   }
 
@@ -103,9 +118,9 @@ export function analyse(items, profile) {
   // Vitamins
   if (lowish('vitd')) {
     patterns.push({
-      id: 'vitd', level: low('vitd') ? 'attention' : 'watch',
-      title: t('Low vitamin D', 'विटामिन डी कम'),
-      body: t('Low vitamin D is very common and affects bone strength, which matters especially for women over a lifetime. Ask your doctor about sunlight, food sources and a supplement dose that suits you rather than self-dosing.', 'विटामिन डी की कमी बहुत आम है और हड्डियों की मज़बूती पर असर डालती है, जो महिलाओं के लिए जीवन भर अहम है। खुद से डोज़ तय करने के बजाय धूप, खान-पान और अपने लिए सही सप्लीमेंट के बारे में डॉक्टर से पूछें।'),
+      id: 'vitd', level: 'watch',
+      title: t('Vitamin D below the commonly printed cut-off', 'विटामिन डी आमतौर पर छपी सीमा से कम'),
+      body: t('Your vitamin D is below the 20 or 30 ng/mL cut-offs that many labs still print (these come from the 2011 Endocrine Society guideline; current guidance no longer sets one universal target). Low readings are common. Ask your doctor whether you need anything, rather than self-dosing.', 'आपका विटामिन डी उन 20 या 30 ng/mL सीमाओं से कम है जो कई लैब अब भी छापती हैं (ये 2011 की एंडोक्राइन सोसाइटी गाइडलाइन से हैं; मौजूदा मार्गदर्शन में अब कोई एक सार्वभौमिक लक्ष्य नहीं है)। कम रीडिंग आम हैं। खुद से डोज़ लेने के बजाय डॉक्टर से पूछें कि आपको कुछ चाहिए या नहीं।'),
     });
   }
   if (lowish('b12')) {
@@ -138,10 +153,14 @@ export function analyse(items, profile) {
   }
 
   if (profile.pregnant && profile.sex === 'F') {
+    const tri = String(profile.trimester || '');
+    const known = ['1', '2', '3'].includes(tri);
+    const cut = tri === '2' ? '10.5' : '11.0';
     patterns.push({
       id: 'pregnancy', level: 'info',
       title: t('You said you are pregnant', 'आपने बताया कि आप गर्भवती हैं'),
-      body: t('Haemoglobin is judged against the pregnancy cut-off (11.0 g/dL). Many other ranges (thyroid, ferritin, glucose) change in pregnancy and are not adjusted here. Please rely on your obstetrician’s interpretation.', 'हीमोग्लोबिन को गर्भावस्था की सीमा (11.0 g/dL) से आँका गया है। थायरॉइड, फेरिटिन, ग्लूकोज़ जैसी कई सीमाएँ गर्भावस्था में बदलती हैं और यहाँ समायोजित नहीं हैं। कृपया अपनी स्त्री-रोग विशेषज्ञ की व्याख्या पर भरोसा करें।'),
+      body: t(known ? `Haemoglobin is judged against the WHO 2024 pregnancy cut-off for your trimester (${cut} g/dL). Many other ranges (thyroid, ferritin, glucose) change in pregnancy and are NOT adjusted here. Please rely on your obstetrician’s interpretation.` : 'Trimester not selected: haemoglobin is judged against 11.0 g/dL (first and third trimester) and values from 10.5 to 10.9 are marked borderline, because the second-trimester cut-off is 10.5 (WHO 2024). Other ranges (thyroid, ferritin, glucose) change in pregnancy and are NOT adjusted here. Please rely on your obstetrician’s interpretation.',
+        known ? `हीमोग्लोबिन को आपकी तिमाही के लिए WHO 2024 की गर्भावस्था सीमा (${cut} g/dL) से आँका गया है। थायरॉइड, फेरिटिन, ग्लूकोज़ जैसी कई सीमाएँ गर्भावस्था में बदलती हैं और यहाँ समायोजित नहीं हैं। कृपया अपनी स्त्री-रोग विशेषज्ञ की व्याख्या पर भरोसा करें।` : 'तिमाही नहीं चुनी गई: हीमोग्लोबिन को 11.0 g/dL (पहली और तीसरी तिमाही) से आँका गया है और 10.5 से 10.9 को सीमा पर माना गया है, क्योंकि दूसरी तिमाही की सीमा 10.5 है (WHO 2024)। थायरॉइड, फेरिटिन, ग्लूकोज़ जैसी अन्य सीमाएँ गर्भावस्था में बदलती हैं और यहाँ समायोजित नहीं हैं। कृपया अपनी स्त्री-रोग विशेषज्ञ की व्याख्या पर भरोसा करें।'),
     });
   }
 
@@ -152,7 +171,7 @@ export function doctorQuestions(rows, patterns, profile) {
   const q = [];
   const ids = new Set(patterns.map((p) => p.id));
   const flagged = rows.filter((r) => r.status !== 'normal');
-  if (ids.has('iron-anaemia') || ids.has('anaemia-unclear') || ids.has('iron-no-anaemia')) {
+  if (ids.has('iron-anaemia') || ids.has('anaemia-unclear') || ids.has('iron-no-anaemia') || ids.has('iron-hb-missing')) {
     q.push(t('What is causing my low iron or haemoglobin? Should we look at my periods, diet or absorption?', 'मेरे कम आयरन या हीमोग्लोबिन का कारण क्या है? क्या हमें मेरी माहवारी, खान-पान या अवशोषण की जाँच करनी चाहिए?'));
     q.push(t('Which iron treatment is right for me, at what dose, and for how long? When should I repeat the blood test?', 'मेरे लिए कौन सा आयरन इलाज सही है, कितनी मात्रा में और कितने समय के लिए? खून की जाँच दोबारा कब करानी चाहिए?'));
     q.push(t('Which foods or habits help or block iron absorption (for example tea or coffee with meals)?', 'कौन से खाद्य पदार्थ या आदतें आयरन के अवशोषण में मदद या रुकावट करती हैं (जैसे खाने के साथ चाय या कॉफ़ी)?'));

@@ -27,7 +27,7 @@ async function getWorker() {
 // Scale to a good OCR size, grayscale and stretch contrast.
 export async function preprocess(blob, binarise = false) {
   const bmp = await createImageBitmap(blob, { imageOrientation: 'from-image' });
-  const target = 1600;
+  const target = 4000; // large enough that decimal points survive; smaller targets dropped them in testing
   const scale = Math.min(2.5, Math.max(0.4, target / bmp.width));
   const w = Math.round(bmp.width * scale);
   const h = Math.round(bmp.height * scale);
@@ -84,5 +84,5 @@ export async function recognise(blob, onProgress) {
   const a = await w.recognize(await preprocess(blob, false));
   currentProgress = (m) => onProgress && onProgress({ ...m, progress: m.progress });
   const b = await w.recognize(await preprocess(blob, true));
-  return a.data.text + '\n' + b.data.text;
+  return a.data.text + '\n=== second reading ===\n' + b.data.text;
 }

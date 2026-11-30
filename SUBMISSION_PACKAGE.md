@@ -11,31 +11,31 @@
 ReportRani: understand your blood report, privately
 
 ## Tagline (short description)
-Photograph a blood report and get a private, on-device explanation in English and Hindi, with women-relevant patterns like iron-deficiency anaemia and questions to ask your doctor. Nothing leaves your phone.
+A private, on-device blood-report literacy prototype: check the extracted numbers, read an English or Hindi explanation, and take better questions to a clinician. Report images and text are processed locally.
 
 ---
 ## Devpost description (answers to the 6 questions)
 
 ### 1. What problem does it solve?
-Blood reports are dense tables of abbreviations. Many women receive them on paper or WhatsApp and wait days for an appointment, or never get an explanation. The stakes are real: in India, NFHS-5 (2019-21) found 57.0% of women aged 15-49 anaemic, and thyroid, vitamin D and B12 problems are also common and easy to miss. The usual "paste it into an AI chatbot" route means uploading sensitive health data to someone else's server.
+A blood report can say "ferritin: 7" without helping you understand what to ask next. Reports arrive as dense tables of abbreviations, often on paper or WhatsApp, and many women wait days for an appointment or never get an explanation. For context, NFHS-5 (2019-21) found 57.0% of Indian women aged 15-49 anaemic, and thyroid, vitamin D and B12 problems are also common. The usual "paste it into an AI chatbot" route means uploading sensitive health data to someone else's server.
 
 ### 2. Why is it important?
-Health literacy and privacy both matter most for women who are least likely to have easy access to a doctor's time. Understanding that "ferritin 7 with haemoglobin 9.6" points to iron deficiency can mean seeking care earlier and walking into the consultation with the right questions. Because nothing is uploaded, it is safe to use on a shared or family phone and for sensitive results.
+Health literacy and privacy both matter most for women who may not have easy access to a doctor's time. Seeing that "ferritin 7 with haemoglobin 9.6" is a pattern worth raising can help someone walk into a consultation prepared. Because report images and text are processed locally, nothing is uploaded; users should still clear the page and close the tab on a shared device. ReportRani is a prototype for understanding and preparing, not for diagnosing, and it has not been clinically validated.
 
 ### 3. How does it work?
-You photograph or upload a lab report (or pick a built-in synthetic sample, or type values). The page runs OCR locally, extracts each test value with unit conversion and plausibility checks, and compares it with cited, sex-aware reference bands (WHO, ADA, NCEP/AHA, Endocrine Society, NIH). It explains each result in plain English and Hindi, detects patterns (for example low haemoglobin plus low MCV/ferritin: anaemia with signs of low iron; raised TSH with low Free T4: possibly underactive thyroid), shows WHO anaemia severity, and generates "questions to ask your doctor". If your lab prints its own range and it disagrees with ours, the app tells you to go by your lab. It is educational, not a diagnosis.
+You photograph or upload a lab report (or pick a built-in synthetic sample, or type values). The page runs OCR locally and extracts each test value. Explicit units control conversion; unknown units, bounds like "<15", negative or malformed numbers and implausible values are rejected and listed rather than guessed. If the two OCR passes disagree on a number, the app asks you to confirm instead of choosing. Values are compared with cited generic adult bands (WHO 2024 haemoglobin cut-offs incl. pregnancy by trimester, ADA, NCEP/AHA, NIH, MedlinePlus; vitamin D shown with historical 2011 Endocrine Society categories). The app explains each result in English and Hindi, shows the exact line it read each number from, detects patterns for discussion (for example low haemoglobin plus low MCV/ferritin; raised TSH with low Free T4), and generates "questions to ask your doctor". Every result page shows how many of the 24 supported tests were checked and which were not. Not a diagnosis.
 
 ### 4. What technologies does it use?
-Vite and vanilla JavaScript; tesseract.js for OCR with the engine, worker and language data self-hosted (no CDN); a rule-based parser and a deterministic, reviewable interpretation layer; an optional transformers.js MiniLM sentence-embedding model to match unusual test names; Vercel static hosting with a strict Content-Security-Policy; Node test runner and headless Playwright for tests.
+Vite and vanilla JavaScript; tesseract.js for OCR with the engine, worker and language data self-hosted (no CDN); a rule-based parser and a deterministic, reviewable interpretation layer; an optional transformers.js MiniLM sentence-embedding model to match unusual test names; Vercel static hosting with a strict Content-Security-Policy; Node test runner (22 tests) and headless Playwright E2E with assertions.
 
 ### 5. What challenges did you face?
-OCR on tables misreads digits (we saw "11.4" read as "1.4"), so we added two-pass preprocessing (contrast stretch plus adaptive thresholding), merged both passes, and made the parser refuse implausible values and show them instead of guessing. Matching names like "Hemoglobin", "Glycosylated Hemoglobin" and "Mean Corpuscular Hemoglobin" without confusing them needed an earliest-then-longest match rule. Medical content is risky for generative models, so we kept explanations deterministic and sourced and used the language model only for name matching. Reference ranges differ between labs, so we surface disagreements instead of hiding them.
+OCR on tables misreads digits and drops decimal points (a Free T3 of 2.9 came back as 29), and an independent review showed our first version could silently pick the wrong reading or "repair" units by magnitude. We rebuilt the parser so units are explicit, conflicts and suspicious decimal loss go to the user for confirmation, and rejected lines stay visible. Medical content is risky for generative models, so explanations are deterministic and sourced and the language model is only used (opt-in) to match test names. Reference ranges and guidelines change (WHO 2024 pregnancy cut-offs, Endocrine Society 2024 vitamin D), so we label historical thresholds and show the lab's own printed range beside ours.
 
 ### 6. What's next?
 Review of the Hindi text by native speakers and clinicians; more languages (Marathi, Tamil, Bengali); PDF reports; more tests (CRP, kidney, liver, hormones relevant to PCOS); pregnancy-specific ranges; validation with real (consented) reports; an offline-installable PWA; trend tracking that stays on the device.
 
 ### Honest limits (include in the write-up)
-Tested on synthetic reports only; real photos will vary. Sample reports are clearly labelled synthetic and not real patients. Hindi text should be reviewed by a native speaker. Not medical advice.
+Not clinically validated; ranges and Hindi text have not been reviewed by a clinician or native speaker. Tested on synthetic reports only: 35/35 values exact on the clean synthetic images (rendered at higher resolution after an earlier version lost decimals); on degraded copies 29-31 of 35 were read exactly per run and 1 of 105 readings was silently wrong, so users must check every number. Sample reports are labelled synthetic and are not real patients. Not medical advice.
 
 ### AI disclosure
 Built with Claude Code and Codex; the team reviewed, directed and tested all code.
@@ -46,27 +46,28 @@ javascript, vite, tesseract-js, transformers-js, onnx, webassembly, ocr, vercel,
 
 ## Testing instructions for judges
 1. Open https://hackathon-girls-who-code.vercel.app (no login).
-2. On "Try a sample" click any of the 3 SYNTHETIC reports. Results appear in 1-3 seconds (first load downloads the OCR engine about 12 MB).
+2. On "Try a sample" click any of the 3 SYNTHETIC reports. The first use downloads the OCR engine (about 12 MB); processing takes a few seconds (measure it on your device; do not quote a speed unless you time it on camera).
 3. Toggle EN / हिन्दी at top right. Expand "What the reader saw" to see raw OCR text (editable) and "Sources".
 4. Try "Upload or photo" with your own image of any lab report with text values, or "Type values".
 5. Optional: tick the AI boost box (downloads a ~25 MB model once) and edit the OCR text to use unusual test names, e.g. "Iron Stores Protein 9 ng/mL".
-6. Privacy check: open browser DevTools Network tab; with the AI boost unticked, no request leaves the site's own origin.
+6. Privacy check: open DevTools > Network. You will see the site's own asset requests (page, OCR engine, language data, sample image). With the AI boost unticked, no request goes to any other origin and no report image or text is sent anywhere.
+7. Try "Type values" with Hb 10.4 and ferritin 9; then "Clear and start over" (wipes typed values and profile).
 
 ---
 ## Demo video script (target 2:30; limit 3:00)
-Record at 1280x800 or phone screen, voice-over in a calm tone. Use the live URL. Keep the browser zoom at 100%.
+Record at 1280x800, voice-over in a calm tone, browser zoom 100%. Do not state a processing speed unless you time it on camera. Say whether the OCR engine was already cached. Do not show an empty Network panel as proof; show the real asset requests.
 
 | Time | Shot | Say (exact words) |
 |---|---|---|
-| 0:00-0:15 | Home page, privacy badge highlighted | "Fifty-seven percent of Indian women aged fifteen to forty-nine are anaemic, according to the national family health survey. But when a blood report arrives, most of us just see numbers. This is ReportRani." |
-| 0:15-0:35 | Cursor on green badge, then DevTools Network tab briefly empty | "ReportRani explains your blood report privately. The reading, the analysis, everything runs on your own device. Nothing is uploaded, there is no sign-up, and no server ever sees your report." |
-| 0:35-1:10 | Click "Try a sample" > Sample 1. Scroll through the pattern card and the haemoglobin and ferritin rows | "I will use a synthetic sample, a fictional patient with invented numbers. One click, and the app reads the image with on-device OCR in about a second. It found fifteen values. Haemoglobin 9.6, ferritin 7, MCV low. It flags this as anaemia with signs of low iron, moderate by the W-H-O cut-offs, and shows the national survey context. Every value has a colour-coded gauge against a sourced range." |
-| 1:10-1:35 | Click हिन्दी; scroll the cards | "Everything switches to Hindi, because the people who need this most may not read medical English. Plain-language explanations, not jargon." |
-| 1:35-1:55 | Scroll to "Questions to ask your doctor", then Sources | "It writes questions to take to the doctor, like what is causing my low iron, and which treatment and for how long. And every range is cited: W-H-O, the American Diabetes Association, the Endocrine Society. It is clear that this is not a diagnosis." |
-| 1:55-2:15 | Back, Sample 2 (thyroid) quick scroll; then Type values tab, enter Hb 10.4, ferritin 9, click Explain | "Sample two catches a raised T-S-H with low free T4, a possible underactive thyroid, which is more common in women. You can also type your values by hand, or fix any number the OCR got wrong." |
-| 2:15-2:35 | Home page; optional AI boost checkbox; GitHub repo page | "Under the hood: tesseract OCR running as WebAssembly in the browser, a rule-based interpretation layer we can audit, and an optional in-browser MiniLM model for unusual test names. We deliberately did not use a generative model to write medical text. Built with Claude Code and Codex, and reviewed and tested by our team. ReportRani: understand your report, privately." |
+| 0:00-0:15 | Home page | "A blood report can say 'ferritin: seven' without helping you understand what to ask next. ReportRani is a private blood-report literacy prototype for women in India: check the numbers, read an English or Hindi explanation, and take better questions to a clinician." |
+| 0:15-0:45 | Click "Try a sample", Sample 1 (tag says SYNTHETIC). Show progress bar | "This is a synthetic sample: a fictional patient with invented numbers. It goes through the same on-device OCR as a photo. The first time, the reader has to load, so this takes a few seconds; I am recording it on a cold start." |
+| 0:45-1:10 | Show the sample image beside the results; point at 'Read from your report as' line for haemoglobin and ferritin; then the pattern card | "First, verify: haemoglobin nine point six and ferritin seven match the image, and each row shows the line it was read from. The app flags anaemia with signs of low iron as a pattern to discuss with a doctor. It is an educational pattern, not a diagnosis, and the survey figure is context from NFHS-5, 2019 to 21." |
+| 1:10-1:30 | Click हिन्दी; scroll the pattern card and the doctor questions | "Result explanations and doctor questions are available in Hindi. The translation has not yet been reviewed by a native speaker, and I say so in the write-up." |
+| 1:30-1:50 | Open the 'What the reader saw' box, edit a number to make two readings disagree, show the confirm card, pick one. Then open Sources | "If the two reading passes disagree on a number, the app will not guess: it asks me to confirm. Every range is cited, and the vitamin D categories are labelled as historical." |
+| 1:50-2:10 | Open DevTools Network (AI boost unticked) and show the list; then tick the AI boost box and show the Hugging Face model request | "Here are the real requests: the page, the OCR engine and its language data, and the sample image, all from this site. My report text is not sent anywhere. The optional AI boost downloads a small sentence-embedding model to match unusual test names; I will show one working match." |
+| 2:10-2:30 | Home page; GitHub repo page; end on results | "Tested on synthetic reports only and not clinically validated. Built with Claude Code and Codex; the team reviewed, directed and tested all code. ReportRani: understand your report, privately." |
 
-Shot list reminders: show the URL bar; show the privacy badge; show the "SYNTHETIC" tag on samples; end on the home page with the repo link in the description.
+Shot list reminders: show the URL bar; show the SYNTHETIC tag; show one confirmation step; end on the working results. If you demonstrate the optional AI boost, edit the OCR text to include "Serum 25 Hydroxycholecalciferol 18 ng/mL" and "Iron Stores Protein 9 ng/mL" and show both matched, with "Creatinine 0.8 mg/dL" correctly not matched.
 
 ---
 ## Owner checklist (deadline: Mon 14 Dec 2026, 03:30 IST; aim for Sun 13 Dec evening)

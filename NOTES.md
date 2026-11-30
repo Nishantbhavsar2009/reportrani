@@ -1,7 +1,7 @@
 # NOTES (for the next session)
 
 ## State
-Feature complete, deployed, tests pass (15 unit, headless E2E on live URL). Repo: https://github.com/Nishantbhavsar2009/reportrani
+Feature complete, deployed. After Codex review (REVIEW.md, 6.5/10) fixes were applied: 22 unit tests + assertion-based headless E2E. Repo: https://github.com/Nishantbhavsar2009/reportrani
 Live: https://hackathon-girls-who-code.vercel.app (Vercel project name is `hackathon-girls-who-code`, dir name). Branch is `master`.
 
 ## Decisions
@@ -23,3 +23,24 @@ Live: https://hackathon-girls-who-code.vercel.app (Vercel project name is `hacka
 
 ## Owner actions
 See SUBMISSION_PACKAGE.md checklist. Not done by Claude by design: Devpost registration/draft/submit, recording video.
+
+## Review fixes (REVIEW.md), done on 1 Dec 2026
+FIXED with regression tests (tests/parser.test.js, scripts/e2e.mjs):
+- M1 explicit units control conversion (analytes.js UNITS + toCanonical); unknown units, magnitude-guessing removed; no unit = canonical, never guessed. A few OCR-garble variants of canonical units are whitelisted (x1073/uL, ug/L for iron/TIBC, mlUuL).
+- M2 conflicting readings (both orders) become a confirmation card; nothing chosen silently. Also: printed range ~10x/100x ours => suspected lost decimal => confirmation.
+- M3 ferritin without Hb => "anaemia cannot be assessed" (also unreadable/unconfirmed variants).
+- M4 bounds (<,>), negatives, malformed numbers rejected; manual entry strictly validated (parseStrictNumber) and no longer round-trips through text.
+- M5 Clear wipes manual fields, pregnancy/trimester, sex, AI toggle, resolved values; runId token drops in-flight analysis.
+- M6 pregnancy Hb by trimester (WHO 2024: 11.0 / 10.5 / 11.0; unknown trimester => 10.5-10.9 borderline); vitamin D labelled historical (2011), level lowered to "watch", "very common" removed.
+- S1 tests assert exact values per sample; E2E asserts values, Hindi, manual, clear, conflict flow, hosts, zero errors (exit code non-zero on failure).
+- S2 Hindi: manual form (rebuilt on language switch, values kept) and sample titles/blurbs. Rejected-line reasons stay English.
+- S3 extraction check card (found N/24, not found, rejected lines with reasons, unmatched number-bearing lines), shown even with zero results; Indian grouping 1,50,000 supported; per-row "read from" source line.
+- Docs: claims table + revised shot plan applied to README/SUBMISSION_PACKAGE; no clinical-validation claim.
+Important finding: the old "35/35" claim was only a row-count check and was wrong. Exact-value testing exposed decimal loss (2.9 -> 29) at the old 1600px OCR scale; OCR scale is now 4000px and sample images were re-rendered larger (dsf 3, 20px table font), WBC/platelets use /cumm units (Indian style), FT3 sample changed 2.9 -> 3.1. Current exact result 35/35 clean; degraded copies 29-31/35 per run, 1/105 silently wrong.
+
+SKIPPED (and why):
+- Review SHOULD FIX #4 one-sided printed ranges (<200) and making lab range drive the badges: needs clinical-wording review; README now describes the actual behaviour (generic badges, lab range shown, disagreement flagged).
+- #5 user/clinician/Hindi validation: needs humans; listed as owner action.
+- #6 mobile layout (sticky 3-row header) and measured first-run time: not done; no speed claims made.
+- M7 video + live manual verification: owner action.
+- Print/optional-AI visual checks were only exercised headlessly.

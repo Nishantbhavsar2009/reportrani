@@ -19,7 +19,7 @@ signs of low iron", with a Hindi toggle, and the privacy badge shows nothing lef
 |---|---|
 | Innovation & Creativity | Fully on-device pipeline (OCR in the browser, rules + optional in-browser embedding model); women-specific logic (sex- and pregnancy-aware ranges, HDL<50 for women, iron-deficiency pattern engine combining Hb/MCV/MCH/ferritin/TSAT, thyroid pattern, WHO severity); bilingual EN/HI; "questions to ask your doctor" generator |
 | Social Impact | Targets the biggest women's-health gap in India (anaemia), health literacy, privacy for sensitive data, free, no sign-up, works on phone, Hindi; encourages seeing a doctor rather than replacing one |
-| Technical Implementation | tesseract.js (self-hosted wasm + language data), two-pass image preprocessing (contrast stretch + adaptive threshold), rule-based parser with unit conversion and plausibility checks, sourced reference-band engine, transformers.js MiniLM semantic test-name matcher (opt-in), unit tests (15) + headless E2E, CSP, no storage |
+| Technical Implementation | tesseract.js (self-hosted wasm + language data), two-pass image preprocessing (contrast stretch + adaptive threshold), rule-based parser with unit conversion and plausibility checks, sourced reference-band engine, transformers.js MiniLM semantic test-name matcher (opt-in), unit tests (22) + headless E2E with assertions, CSP, no storage |
 | Presentation | One-click synthetic samples, clean mobile-first UI, printable summary, clear disclaimers, README + 2-3 min demo script |
 
 ## "Best AI Project" angle (honest)

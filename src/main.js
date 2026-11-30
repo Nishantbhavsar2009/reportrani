@@ -1,5 +1,5 @@
 import { ANALYTES, GROUPS, SOURCES, NFHS5_FIGURE } from './analytes.js';
-import { parseReport } from './parser.js';
+import { parseReport, manualItems, parseStrictNumber } from './parser.js';
 import { analyse } from './analyze.js';
 import { SAMPLES } from './samples.js';
 
@@ -12,6 +12,12 @@ const UI = {
     lead: 'Photograph or upload a lab report. ReportRani reads it on your device, flags each value against cited reference ranges, explains it in plain English and Hindi, and suggests questions to ask your doctor. Nothing is uploaded.',
     priv: 'Runs on your device. Nothing uploaded.',
     sex: 'Reference ranges for', F: 'Female', M: 'Male', preg: 'I am pregnant',
+    tri: 'Trimester', triNone: 'Select', tri1: '1st', tri2: '2nd', tri3: '3rd',
+    checked: (f, n) => `Checked ${n} supported tests; found ${f}.`, notFound: 'Supported tests not found in this report:', rejHead: 'Lines recognised but NOT used:', recov: 'also read, not used',
+    unmatchedHead: 'Other lines with numbers that ReportRani does not interpret (not assessed):', notFull: 'This is not an assessment of your whole report: only the supported tests listed here were checked.',
+    confHead: 'Please confirm these numbers before we interpret them', confBody: 'The two readings of your report disagreed, so we will not guess. Pick the one that matches your paper report, or type the right number.', confOther: 'Other value:', confGo: 'Confirm and explain',
+    typedErr: 'Please fix these entries:', typed: 'typed by you',
+    sevNone: '', readFrom: 'Read from your report as',
     step: 'Step 1: add your report',
     tabUp: 'Upload or photo', tabSample: 'Try a sample', tabManual: 'Type values',
     dropBig: 'Tap to choose a photo or screenshot of your report', dropSmall: 'JPG or PNG. Or drag it here. It stays in this browser tab.',
@@ -44,6 +50,12 @@ const UI = {
     lead: 'लैब रिपोर्ट की फ़ोटो लें या अपलोड करें। ReportRani उसे आपके डिवाइस पर ही पढ़ता है, हर मान को स्रोत-सहित सामान्य सीमाओं से मिलाता है, सरल हिंदी और अंग्रेज़ी में समझाता है और डॉक्टर से पूछने के सवाल सुझाता है। कुछ भी अपलोड नहीं होता।',
     priv: 'आपके डिवाइस पर चलता है। कुछ अपलोड नहीं।',
     sex: 'सामान्य सीमाएँ किसके लिए', F: 'महिला', M: 'पुरुष', preg: 'मैं गर्भवती हूँ',
+    tri: 'तिमाही', triNone: 'चुनें', tri1: 'पहली', tri2: 'दूसरी', tri3: 'तीसरी',
+    checked: (f, n) => `${n} समर्थित टेस्ट जाँचे गए; ${f} मिले।`, notFound: 'इस रिपोर्ट में नहीं मिले समर्थित टेस्ट:', rejHead: 'पहचानी गईं पर इस्तेमाल नहीं की गईं पंक्तियाँ:', recov: 'यह भी पढ़ा गया, इस्तेमाल नहीं',
+    unmatchedHead: 'अन्य पंक्तियाँ जिनमें संख्याएँ हैं पर ReportRani उनकी व्याख्या नहीं करता (आँकी नहीं गईं):', notFull: 'यह आपकी पूरी रिपोर्ट का आकलन नहीं है: केवल यहाँ सूचीबद्ध समर्थित टेस्ट जाँचे गए हैं।',
+    confHead: 'व्याख्या से पहले कृपया ये संख्याएँ पक्की करें', confBody: 'आपकी रिपोर्ट की दो रीडिंग आपस में मेल नहीं खाईं, इसलिए हम अंदाज़ा नहीं लगाएँगे। जो आपकी कागज़ी रिपोर्ट से मिले उसे चुनें, या सही संख्या लिखें।', confOther: 'अन्य मान:', confGo: 'पक्का करें और समझाएँ',
+    typedErr: 'कृपया ये प्रविष्टियाँ सुधारें:', typed: 'आपने डाला',
+    sevNone: '', readFrom: 'आपकी रिपोर्ट से इस रूप में पढ़ा गया',
     step: 'चरण 1: अपनी रिपोर्ट जोड़ें',
     tabUp: 'अपलोड या फ़ोटो', tabSample: 'नमूना आज़माएँ', tabManual: 'मान खुद डालें',
     dropBig: 'रिपोर्ट की फ़ोटो या स्क्रीनशॉट चुनने के लिए टैप करें', dropSmall: 'JPG या PNG। या यहाँ खींचकर छोड़ें। यह इसी ब्राउज़र टैब में रहता है।',
@@ -73,7 +85,7 @@ const UI = {
   },
 };
 
-const state = { lang: 'en', sex: 'F', pregnant: false, text: '', items: [], unreadable: [], semNote: '', busy: false };
+const state = { lang: 'en', sex: 'F', pregnant: false, trimester: '', text: '', mode: 'ocr', items: [], conflicts: [], rejected: [], unmatched: [], typedErrors: [], resolved: {}, semNote: '', busy: false, runId: 0 };
 const L = () => UI[state.lang];
 const tr = (o) => o[state.lang];
 
@@ -84,6 +96,9 @@ function applyChrome() {
   $('privBadge').textContent = l.priv; $('privBadge').title = l.privDetail;
   $('legSex').textContent = l.sex; $('sexF').textContent = l.F; $('sexM').textContent = l.M;
   $('pregLbl').textContent = l.preg;
+  $('triLbl').textContent = l.tri; $('triNone').textContent = l.triNone; $('tri1').textContent = l.tri1; $('tri2').textContent = l.tri2; $('tri3').textContent = l.tri3;
+  $('triWrap').hidden = !(state.sex === 'F' && state.pregnant);
+  buildManualForm();
   $('stepTitle').textContent = l.step;
   $('tabUp').textContent = l.tabUp; $('tabSample').textContent = l.tabSample; $('tabManual').textContent = l.tabManual;
   $('dropBig').textContent = l.dropBig; $('dropSmall').textContent = l.dropSmall; $('camBtn').textContent = l.cam;
@@ -94,26 +109,30 @@ function applyChrome() {
   $('langEn').setAttribute('aria-pressed', state.lang === 'en'); $('langHi').setAttribute('aria-pressed', state.lang === 'hi');
   $('pregWrap').hidden = state.sex !== 'F';
   renderSamples();
-  if (state.items.length || state.text) renderResults();
+  if (state.items.length || state.text || state.conflicts.length || state.typedErrors.length) renderResults();
 }
 
 function renderSamples() {
   $('samples').innerHTML = SAMPLES.map((s) => `
     <button class="sample" data-id="${s.id}">
       <img src="${import.meta.env.BASE_URL}samples/${s.id}.png" alt="${esc(s.title)} (synthetic report image)" loading="lazy" width="400" height="300" />
-      <span class="s"><span class="tag">${L().syn}</span><b>${esc(s.title)}</b><small>${esc(s.blurb)}</small></span>
+      <span class="s"><span class="tag">${L().syn}</span><b>${esc(state.lang === 'hi' ? s.title_hi : s.title)}</b><small>${esc(state.lang === 'hi' ? s.blurb_hi : s.blurb)}</small></span>
     </button>`).join('');
   document.querySelectorAll('.sample').forEach((b) => b.addEventListener('click', () => runSample(b.dataset.id)));
 }
 
 function buildManualForm() {
+  const form = $('manualForm');
+  const old = {};
+  form.querySelectorAll('input').forEach((i) => { old[i.dataset.id] = i.value; });
   let html = '';
   let last = '';
   for (const a of ANALYTES) {
-    if (a.group !== last) { last = a.group; html += `<div class="grp">${esc(GROUPS[a.group].en)}</div>`; }
-    html += `<label>${esc(a.name.en)} (${esc(a.unit)})<input inputmode="decimal" data-id="${a.id}" placeholder="e.g. ${a.ranges.F.high > 1000 ? '' : ''}" /></label>`;
+    if (a.group !== last) { last = a.group; html += `<div class="grp">${esc(tr(GROUPS[a.group]))}</div>`; }
+    html += `<label>${esc(tr(a.name))} (${esc(a.unit)})<input inputmode="decimal" data-id="${a.id}" autocomplete="off" /></label>`;
   }
-  $('manualForm').innerHTML = html;
+  form.innerHTML = html;
+  form.querySelectorAll('input').forEach((i) => { if (old[i.dataset.id]) i.value = old[i.dataset.id]; });
 }
 
 function setStatus(msg, pct) {
@@ -126,6 +145,7 @@ function setStatus(msg, pct) {
 async function runOcr(blob) {
   if (state.busy) return;
   state.busy = true;
+  const run = ++state.runId;
   try {
     setStatus(L().ocrLoad, 0.02);
     const { recognise } = await import('./ocr.js');
@@ -133,8 +153,9 @@ async function runOcr(blob) {
       if (m.status === 'recognizing text') setStatus(L().ocrRead + ' ' + Math.round(m.progress * 100) + '%', 0.1 + m.progress * 0.85);
       else if (m.status) setStatus(L().ocrLoad, 0.05);
     });
-    state.text = text;
-    await analyseText(text);
+    if (run !== state.runId) return; // cleared while reading
+    state.text = text; state.mode = 'ocr'; state.resolved = {};
+    await analyseText(text, run);
   } catch (e) {
     console.error(e);
     setStatus('');
@@ -152,7 +173,7 @@ async function runSample(id) {
   await runOcr(blob);
 }
 
-async function analyseText(text) {
+async function analyseText(text, run = state.runId) {
   setStatus(L().analysing, 0.97);
   let matcher; state.semNote = '';
   if ($('semOn').checked) {
@@ -165,8 +186,10 @@ async function analyseText(text) {
       if (built.matchedLines.length) state.semNote = L().semFound(built.matchedLines.length);
     } catch (e) { console.error('semantic matcher unavailable', e); state.semNote = 'AI boost unavailable (could not load model); used rule-based reading only.'; }
   }
-  const { items, unreadable } = parseReport(text, matcher ? { matcher } : {});
-  state.items = items; state.unreadable = unreadable;
+  if (run !== state.runId) return;
+  const res = parseReport(text, { ...(matcher ? { matcher } : {}), resolved: state.resolved });
+  state.items = res.items; state.conflicts = res.conflicts; state.rejected = res.rejected; state.unmatched = res.unmatched; state.typedErrors = [];
+  state._matcher = matcher;
   setStatus('');
   renderResults();
 }
@@ -204,17 +227,46 @@ function badge(status) {
   return `<span class="badge out">${l[status]}</span>`;
 }
 
+function checkCard() {
+  const l = L();
+  const found = new Set([...state.items.map((i) => i.id), ...state.conflicts.map((c) => c.id)]);
+  const missing = ANALYTES.filter((a) => !found.has(a.id)).map((a) => tr(a.name).replace(/\s*\(.*\)/, ''));
+  const rej = state.rejected;
+  const li = (x) => `<li>${esc(x)}</li>`;
+  return `<div class="chk-card"><b>${l.checked(found.size, ANALYTES.length)}</b> ${l.notFull}
+    ${rej.length ? `<p><b>${l.rejHead}</b></p><ul>${rej.map((r) => li(`${r.line}: ${r.reason}${r.recovered ? ' (' + l.recov + ')' : ''}`)).join('')}</ul>` : ''}
+    <details><summary>${l.notFound}</summary><p>${esc(missing.join(', ') || '-')}</p></details>
+    ${state.unmatched.length ? `<details><summary>${l.unmatchedHead}</summary><ul>${state.unmatched.map(li).join('')}</ul></details>` : ''}
+  </div>`;
+}
+
+function conflictCard() {
+  const l = L();
+  if (!state.conflicts.length) return '';
+  return `<div class="card"><div class="conf" role="alert"><h3>${l.confHead}</h3><p>${l.confBody}</p>
+    <form id="confForm">${state.conflicts.map((c) => {
+      const a = ANALYTES.find((x) => x.id === c.id);
+      return `<fieldset><legend><b>${esc(tr(a.name))}</b> (${esc(a.unit)})</legend>${c.candidates.map((k, n) => `<label><input type="radio" name="c-${c.id}" value="${k.value}" ${n === 0 ? '' : ''}/> <b>${k.value}</b> <code>${esc(k.line)}</code></label>`).join('')}
+      <label><input type="radio" name="c-${c.id}" value="other" /> ${l.confOther} <input type="text" inputmode="decimal" data-other="${c.id}" aria-label="${esc(tr(a.name))}" /></label></fieldset>`;
+    }).join('')}<div class="row"><button class="btn" type="submit">${l.confGo}</button></div></form></div></div>`;
+}
+
 function renderResults() {
   const l = L();
-  const profile = { sex: state.sex, pregnant: state.pregnant };
+  const profile = { sex: state.sex, pregnant: state.pregnant, trimester: state.trimester };
   const res = $('results');
   res.hidden = false;
-  if (!state.items.length) {
-    res.innerHTML = `<div class="card"><div class="err" role="alert">${l.noneFound}</div>${ocrBox()}</div>`;
-    bindOcrBox();
+  if (state.typedErrors.length) {
+    res.innerHTML = `<div class="card"><div class="err" role="alert"><b>${l.typedErr}</b><ul>${state.typedErrors.map((e) => `<li>${esc(tr(ANALYTES.find((a) => a.id === e.id).name))}: "${esc(e.str)}" (${esc(e.reason)})</li>`).join('')}</ul></div></div>`;
     return;
   }
-  const { rows, patterns, questions } = analyse(state.items, profile);
+  if (!state.items.length) {
+    res.innerHTML = `${conflictCard()}<div class="card">${state.conflicts.length ? '' : `<div class="err" role="alert">${l.noneFound}</div>`}${checkCard()}${state.mode === 'ocr' ? ocrBox() : ''}</div>`;
+    bindOcrBox(); bindConflicts();
+    return;
+  }
+  const hbIssue = state.conflicts.some((c) => c.id === 'hb') ? 'unconfirmed' : state.rejected.some((r) => r.id === 'hb' && !r.recovered) ? 'unreadable' : null;
+  const { rows, patterns, questions } = analyse(state.items, profile, { hbIssue });
   const nNormal = rows.filter((r) => r.status === 'normal').length;
   const nWatch = rows.filter((r) => r.status.startsWith('borderline')).length;
   const nOut = rows.length - nNormal - nWatch;
@@ -233,10 +285,11 @@ function renderResults() {
   <div class="card">
     <h2>${l.resTitle} <small style="font-weight:400;color:var(--mut)">(${l.found(rows.length)})</small></h2>
     <div class="summary"><span class="chip normal">${nNormal} ${l.normal}</span><span class="chip watch">${nWatch} ${l.watch}</span><span class="chip out">${nOut} ${l.out}</span></div>
-    ${state.unreadable.length ? `<div class="err" role="alert">${l.unread} ${state.unreadable.map((u) => esc(u.line)).join(' | ')}</div>` : ''}
+    ${checkCard()}
     ${state.semNote ? `<p class="note">${esc(state.semNote)}</p>` : ''}
     <div class="disc" role="note">${l.disc}</div>
   </div>
+  ${conflictCard()}
   <div class="card"><h2>${l.patterns}</h2>
     ${patterns.length ? patterns.map((p) => `<div class="pat ${p.level}"><h3>${esc(tr(p.title))}</h3><p>${esc(tr(p.body))}</p>${p.nfhs ? `<p class="src">${l.nfhs}</p>` : ''}</div>`).join('') : `<p>${l.none}</p>`}
   </div>
@@ -244,10 +297,10 @@ function renderResults() {
   <div class="card"><h2>${l.questions}</h2><ol class="q">${questions.map((q) => `<li>${esc(tr(q))}</li>`).join('')}</ol>
     <div class="row noprint"><button class="btn" id="printBtn">${l.print}</button><button class="btn ghost" id="clearBtn">${l.clear}</button></div>
   </div>
-  <div class="card">${ocrBox()}
+  <div class="card">${state.mode === 'ocr' ? ocrBox() : ''}
     <details><summary>${l.sources}</summary><ul class="src-list">${[...usedSources].map((s) => `<li>${esc(SOURCES[s].label)}. <a href="${SOURCES[s].url}" target="_blank" rel="noopener noreferrer">link</a></li>`).join('')}</ul></details>
   </div>`;
-  bindOcrBox();
+  bindOcrBox(); bindConflicts();
   $('printBtn').addEventListener('click', () => window.print());
   $('clearBtn').addEventListener('click', clearAll);
   res.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -267,6 +320,7 @@ function rowHtml(r) {
     ${gauge(r.range, r.value)}
     <div class="rng"><span>${l.range}: ${esc(fmtRange(r.range, a.unit))}${labR}</span></div>
     <p class="what">${esc(tr(a.what))}</p>
+    ${state.mode === 'ocr' && r.source && r.source !== 'confirmed by you' ? `<p class="what">${l.readFrom}: <code>${esc(r.source)}</code></p>` : ''}
     ${expl ? `<p>${esc(tr(expl))}</p>` : ''}${note ? `<p class="what">${esc(tr(note))}</p>` : ''}${sev}${labn}
   </div>`;
 }
@@ -275,17 +329,39 @@ function ocrBox() {
   const l = L();
   return `<details ${state.items.length ? '' : 'open'}><summary>${l.ocrText}</summary><textarea id="ocrText" spellcheck="false"></textarea><div class="row"><button class="btn ghost" id="reBtn">${l.reanalyse}</button></div></details>`;
 }
+function bindConflicts() {
+  const f = document.getElementById('confForm');
+  if (!f) return;
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const resolved = { ...state.resolved };
+    for (const c of state.conflicts) {
+      const pick = f.querySelector(`input[name="c-${c.id}"]:checked`);
+      if (!pick) return alert(L().confBody);
+      const v = pick.value === 'other' ? parseStrictNumber(f.querySelector(`input[data-other="${c.id}"]`).value) : parseFloat(pick.value);
+      if (!Number.isFinite(v)) return alert(L().confBody);
+      resolved[c.id] = v;
+    }
+    state.resolved = resolved;
+    await analyseText(state.text);
+  });
+}
 function bindOcrBox() {
   const ta = $('ocrText');
   if (!ta) return;
   ta.value = state.text;
-  $('reBtn').addEventListener('click', async () => { state.text = ta.value; await analyseText(state.text); });
+  $('reBtn').addEventListener('click', async () => { state.text = ta.value; state.resolved = {}; await analyseText(state.text); });
 }
 
 function clearAll() {
-  state.text = ''; state.items = []; state.unreadable = []; state.semNote = '';
+  state.runId++; state.busy = false; // drop any analysis still in flight
+  Object.assign(state, { text: '', mode: 'ocr', items: [], conflicts: [], rejected: [], unmatched: [], typedErrors: [], resolved: {}, semNote: '', sex: 'F', pregnant: false, trimester: '' });
   $('results').hidden = true; $('results').innerHTML = '';
   $('file').value = ''; $('cam').value = '';
+  $('preg').checked = false; $('tri').value = '';
+  document.querySelectorAll('#manualForm input').forEach((i) => { i.value = ''; });
+  $('semOn').checked = false;
+  syncSex(); setStatus('');
   document.querySelector('.err')?.remove();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -294,7 +370,8 @@ function syncSex() {
   $('sexF').classList.toggle('on', state.sex === 'F'); $('sexM').classList.toggle('on', state.sex === 'M');
   $('sexF').setAttribute('aria-pressed', state.sex === 'F'); $('sexM').setAttribute('aria-pressed', state.sex === 'M');
   $('pregWrap').hidden = state.sex !== 'F';
-  if (state.sex !== 'F') { state.pregnant = false; $('preg').checked = false; }
+  if (state.sex !== 'F') { state.pregnant = false; $('preg').checked = false; state.trimester = ''; $('tri').value = ''; }
+  $('triWrap').hidden = !(state.sex === 'F' && state.pregnant);
 }
 
 function showTab(which) {
@@ -311,7 +388,8 @@ function init() {
   $('langHi').onclick = () => { state.lang = 'hi'; applyChrome(); };
   $('sexF').onclick = () => { state.sex = 'F'; syncSex(); if (state.items.length) renderResults(); };
   $('sexM').onclick = () => { state.sex = 'M'; syncSex(); if (state.items.length) renderResults(); };
-  $('preg').onchange = (e) => { state.pregnant = e.target.checked; if (state.items.length) renderResults(); };
+  $('preg').onchange = (e) => { state.pregnant = e.target.checked; if (!state.pregnant) { state.trimester = ''; $('tri').value = ''; } $('triWrap').hidden = !(state.sex === 'F' && state.pregnant); if (state.items.length) renderResults(); };
+  $('tri').onchange = (e) => { state.trimester = e.target.value; if (state.items.length) renderResults(); };
   $('tabUp').onclick = () => showTab('tabUp'); $('tabSample').onclick = () => showTab('tabSample'); $('tabManual').onclick = () => showTab('tabManual');
   const pick = (f) => { if (f && f.type.startsWith('image/')) runOcr(f); else if (f) showError('Please choose an image (JPG or PNG).'); };
   $('file').onchange = (e) => pick(e.target.files[0]);
@@ -324,16 +402,11 @@ function init() {
   drop.addEventListener('drop', (e) => pick(e.dataTransfer.files[0]));
   $('manualGo').onclick = (e) => {
     e.preventDefault();
-    const lines = [];
-    document.querySelectorAll('#manualForm input').forEach((i) => {
-      const v = i.value.trim().replace(',', '.');
-      if (v && Number.isFinite(parseFloat(v))) {
-        const a = ANALYTES.find((x) => x.id === i.dataset.id);
-        lines.push(`${a.name.en.replace(/\s*\(.*\)/, '')}  ${v} ${a.unit}`);
-      }
-    });
-    state.text = lines.join('\n');
-    analyseText(state.text);
+    state.runId++;
+    const entries = [...document.querySelectorAll('#manualForm input')].map((i) => ({ id: i.dataset.id, str: i.value }));
+    const { items, errors } = manualItems(entries);
+    Object.assign(state, { mode: 'manual', text: '', items, conflicts: [], rejected: [], unmatched: [], resolved: {}, typedErrors: errors, semNote: '' });
+    renderResults();
   };
   $('manualForm').addEventListener('submit', (e) => e.preventDefault());
 }

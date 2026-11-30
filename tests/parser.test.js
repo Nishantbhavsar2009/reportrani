@@ -1,17 +1,22 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseReport, matchAnalyte } from '../src/parser.js';
+import { parseReport, matchAnalyte, manualItems, parseStrictNumber } from '../src/parser.js';
+import { SOURCES, ANALYTE_BY_ID } from '../src/analytes.js';
 import { analyse, anaemiaSeverity } from '../src/analyze.js';
 import { SAMPLES, sampleText } from '../src/samples.js';
 
 const F = { sex: 'F', pregnant: false };
 const get = (res, id) => res.items.find((i) => i.id === id);
 
-test('every sample value parses back exactly', () => {
+test('every sample value parses back EXACTLY (id and value), nothing extra, no conflicts', () => {
   for (const s of SAMPLES) {
     const res = parseReport(sampleText(s));
-    const expected = s.sections.flatMap(([, rows]) => rows);
-    assert.equal(res.items.length, expected.length, s.id + ' parsed count; unreadable=' + JSON.stringify(res.unreadable) + ' got=' + res.items.map((i) => i.id));
+    const expected = {};
+    for (const [, rows] of s.sections) for (const [name, v, , , , canon] of rows) expected[matchAnalyte(name).a.id] = Number(canon ?? v);
+    const got = Object.fromEntries(res.items.map((i) => [i.id, i.value]));
+    assert.deepEqual(got, expected, s.id);
+    assert.equal(res.conflicts.length, 0);
+    assert.equal(res.rejected.length, 0, JSON.stringify(res.rejected));
   }
 });
 
@@ -30,6 +35,9 @@ test('unit conversions', () => {
   assert.ok(Math.abs(get(r, 'fbs').value - 100.9) < 0.5);
   assert.equal(get(r, 'plt').value, 250);
   assert.equal(get(r, 'wbc').value, 7.5);
+  assert.equal(get(parseReport('Platelet Count  1,50,000 /cumm'), 'plt').value, 150);
+  assert.equal(get(parseReport('Total WBC  7,500 /cumm'), 'wbc').value, 7.5);
+  assert.equal(get(parseReport('Haemoglobin  9,6 g/dL'), 'hb').value, 9.6);
 });
 
 test('vitamin D line does not read 25 as the value', () => {
@@ -46,7 +54,7 @@ test('ignores ratio / non-HDL / garbage lines', () => {
 test('implausible values are reported unreadable, not used', () => {
   const r = parseReport('Haemoglobin  4000 g/dL');
   assert.equal(r.items.length, 0);
-  assert.equal(r.unreadable.length, 1);
+  assert.equal(r.rejected.length, 1);
 });
 
 test('iron-deficiency anaemia pattern is detected on sample 1', () => {
@@ -106,4 +114,96 @@ test('matchAnalyte only matches near line start', () => {
 test('iron alias does not swallow unrelated lines; glycated Hb is HbA1c', () => {
   const r = parseReport('Iron Stores Protein 9 ng/mL\nIron Binding Capacity 300\nGlycated Hb  6.2 %\nSerum Iron  28 ug/dL');
   assert.deepEqual(r.items.map((i) => i.id + ':' + i.value).sort(), ['hba1c:6.2', 'iron:28', 'tibc:300']);
+});
+
+// ---- Regression tests for independent-review items ----
+const only = (txt) => parseReport(txt);
+const val = (txt, id) => get(only(txt), id)?.value;
+
+test('M1: explicit units control conversion; magnitude is never used to guess', () => {
+  assert.equal(val('Fasting glucose 20 mg/dL', 'fbs'), 20);
+  assert.equal(val('Triglycerides 15 mg/dL', 'tg'), 15);
+  assert.equal(val('LDL cholesterol 10 mg/dL', 'ldl'), 10);
+  assert.equal(only('Haemoglobin 120 g/dL').items.length, 0); // rejected, not silently /10
+  assert.equal(only('Haemoglobin 120 g/dL').rejected[0].id, 'hb');
+  assert.equal(only('HbA1c 25 %').items.length, 0);
+  assert.equal(only('Fasting glucose 5.6 banana').items.length, 0);
+  assert.match(only('Fasting glucose 5.6 banana').rejected[0].reason, /unit/);
+  assert.equal(only('Haemoglobin 98').items.length, 0); // no unit and implausible: never guessed as g/L
+  assert.equal(val('Haemoglobin 9.8', 'hb'), 9.8); // no unit: canonical, plausible
+  assert.ok(Math.abs(val('Fasting glucose 5.6 mmol/L', 'fbs') - 100.89) < 0.1);
+  assert.ok(Math.abs(val('HbA1c 53 mmol/mol', 'hba1c') - 7.0) < 0.05);
+});
+
+test('M2: conflicting readings are flagged in both orders, never silently chosen', () => {
+  for (const txt of ['Haemoglobin 14.6 g/dL\nHaemoglobin 4.6 g/dL', 'Haemoglobin 4.6 g/dL\n=== second reading ===\nHaemoglobin 14.6 g/dL']) {
+    const r = only(txt);
+    assert.equal(r.items.length, 0);
+    assert.equal(r.conflicts.length, 1);
+    assert.deepEqual(r.conflicts[0].candidates.map((c) => c.value).sort((a, b) => a - b), [4.6, 14.6]);
+  }
+  assert.equal(only('Haemoglobin 9.6 g/dL\n=== second reading ===\nHaemoglobin 9.6 g/dL').items.length, 1); // agreement
+  // missing/rejected in one pass is recovered from the other
+  const rec = only('Haemoglobin 1.4 g/dL\n=== second reading ===\nHaemoglobin 11.4 g/dL');
+  assert.equal(rec.items[0].value, 11.4);
+  assert.equal(rec.rejected[0].recovered, true);
+  // user confirmation resolves it
+  const res = parseReport('Haemoglobin 14.6 g/dL\nHaemoglobin 4.6 g/dL', { resolved: { hb: 4.6 } });
+  assert.equal(res.items[0].value, 4.6);
+  assert.equal(res.conflicts.length, 0);
+});
+
+test('M3: missing haemoglobin is never described as "not low"', () => {
+  const a = analyse(parseReport('Ferritin 7 ng/mL').items, F);
+  assert.ok(a.patterns.some((p) => p.id === 'iron-hb-missing'));
+  assert.ok(!a.patterns.some((p) => p.id === 'iron-no-anaemia'));
+  const txt = JSON.stringify(a.patterns);
+  assert.ok(!/not yet low|not below the anaemia/.test(txt));
+  assert.match(a.patterns[0].body.en, /No haemoglobin value was provided/);
+  const b = analyse(parseReport('Ferritin 7 ng/mL').items, F, { hbIssue: 'unconfirmed' });
+  assert.match(b.patterns[0].body.en, /disagreed/);
+  const c = analyse(parseReport('Ferritin 7 ng/mL\nHaemoglobin 12.8 g/dL').items, F);
+  assert.ok(c.patterns.some((p) => p.id === 'iron-no-anaemia'));
+});
+
+test('M4: bounds, negatives and malformed numbers are declined', () => {
+  for (const txt of ['Ferritin <15 ng/mL', 'Ferritin > 15 ng/mL', 'Haemoglobin -9.6 g/dL']) {
+    const r = only(txt);
+    assert.equal(r.items.length, 0, txt);
+    assert.equal(r.rejected.length, 1, txt);
+  }
+  const m = manualItems([{ id: 'hb', str: '10.4' }, { id: 'ferritin', str: '9abc' }, { id: 'tsh', str: '-2' }, { id: 'hba1c', str: '5.9.1' }, { id: 'b12', str: '1e3' }, { id: 'vitd', str: '' }, { id: 'plt', str: '250' }]);
+  assert.deepEqual(m.items.map((i) => i.id), ['hb', 'plt']);
+  assert.equal(m.errors.length, 4);
+  assert.equal(manualItems([{ id: 'hb', str: '120' }]).errors.length, 1); // implausible
+  assert.equal(parseStrictNumber('9,6'), 9.6);
+  assert.ok(Number.isNaN(parseStrictNumber('9.6x')));
+});
+
+test('M6: pregnancy haemoglobin follows WHO 2024 trimester cut-offs', () => {
+  const st = (hb, tri) => analyse(parseReport('Haemoglobin ' + hb + ' g/dL').items, { sex: 'F', pregnant: true, trimester: tri }).rows[0].status;
+  assert.equal(st(10.7, '2'), 'normal');
+  assert.equal(st(10.7, '1'), 'low');
+  assert.equal(st(10.7, '3'), 'low');
+  assert.equal(st(10.7, ''), 'borderline-low'); // trimester unknown
+  assert.equal(st(10.2, ''), 'low');
+  assert.equal(st(11.2, ''), 'normal');
+  assert.equal(anaemiaSeverity(10.0, { sex: 'F', pregnant: true, trimester: '2' }), 'mild');
+  assert.equal(anaemiaSeverity(9.4, { sex: 'F', pregnant: true, trimester: '2' }), 'moderate');
+  assert.equal(anaemiaSeverity(10.4, { sex: 'F', pregnant: true, trimester: '1' }), 'mild');
+});
+
+test('M6: vitamin D wording is labelled historical and modest', () => {
+  const a = analyse(parseReport('Vitamin D 17 ng/mL').items, F);
+  const p = a.patterns.find((x) => x.id === 'vitd');
+  assert.equal(p.level, 'watch');
+  assert.match(p.body.en, /2011/);
+  assert.doesNotMatch(JSON.stringify(a.patterns) + JSON.stringify(ANALYTE_BY_ID.vitd.lowT), /very common/);
+  assert.match(SOURCES.endocrine_vitd.label, /HISTORICAL/);
+});
+
+test('S3: unsupported test-like lines are listed as unmatched, not assessed', () => {
+  const r = only('Creatinine   0.8 mg/dL\nSodium  139 mmol/L\nHaemoglobin 12.1 g/dL');
+  assert.equal(r.items.length, 1);
+  assert.equal(r.unmatched.length, 2);
 });

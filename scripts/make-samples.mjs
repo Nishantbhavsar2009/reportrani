@@ -10,9 +10,9 @@ body{margin:0;background:#fff;font-family:Arial,Helvetica,sans-serif;color:#111;
 .syn{background:#ffe08a;border:2px solid #b07d00;padding:8px 12px;font-weight:700;font-size:15px;margin:10px 0}
 .pt{font-size:16px;margin:10px 0 4px}
 h3{margin:20px 0 6px;font-size:16px;background:#eee;padding:6px 8px;letter-spacing:.04em}
-table{width:100%;border-collapse:collapse;font-size:17px}
+table{width:100%;border-collapse:collapse;font-size:20px}
 th{text-align:left;font-size:13px;color:#444;border-bottom:1px solid #999;padding:4px 6px}
-td{padding:7px 6px;border-bottom:1px solid #ddd}td.v{font-weight:700}td.f{font-weight:700;width:28px}
+td{padding:8px 6px;border-bottom:1px solid #ddd}td.v{font-weight:700}td.f{font-weight:700;width:28px}
 .foot{margin-top:24px;font-size:12px;color:#555}
 .wm{position:absolute;left:0;right:0;top:46%;text-align:center;font-size:84px;font-weight:800;color:rgba(200,0,0,.07);transform:rotate(-18deg);pointer-events:none}
 </style><div class="wrap"><div class="hd"><div><div class="lab">SAMPLE DIAGNOSTICS LAB</div><div class="sub">Fictional laboratory, for software testing only</div></div><div class="sub">Report date: ${s.date}</div></div>
@@ -23,7 +23,7 @@ ${s.sections.map(([t, rows]) => `<h3>${t}</h3><table><tr><th>TEST NAME</th><th>R
 
 const b = await chromium.launch();
 for (const s of SAMPLES) {
-  const p = await b.newPage({ viewport: { width: 1100, height: 800 }, deviceScaleFactor: 2 });
+  const p = await b.newPage({ viewport: { width: 1100, height: 800 }, deviceScaleFactor: 3 });
   await p.setContent(html(s));
   await p.locator('body').screenshot({ path: `public/samples/${s.id}.png` });
   await p.close();

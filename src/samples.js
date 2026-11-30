@@ -3,6 +3,7 @@
 export const SAMPLES = [
   {
     id: 'sample-iron', title: 'Sample 1: tired, hair fall (iron pattern)', blurb: 'Anaemia with low iron stores',
+    title_hi: 'नमूना 1: थकान, बाल झड़ना (आयरन पैटर्न)', blurb_hi: 'एनीमिया, आयरन भंडार कम',
     patient: 'Asha K. (fictional) | 29 y | Female', sex: 'F', date: '12-Nov-2026',
     sections: [
       ['COMPLETE BLOOD COUNT (CBC)', [
@@ -13,8 +14,8 @@ export const SAMPLES = [
         ['MCH', '21.8', 'pg', '27.0 - 33.0', 'L'],
         ['MCHC', '30.1', 'g/dL', '32.0 - 36.0', 'L'],
         ['RDW-CV', '17.2', '%', '11.5 - 14.5', 'H'],
-        ['Total WBC Count', '7.4', 'x10^3/uL', '4.0 - 11.0', ''],
-        ['Platelet Count', '398', 'x10^3/uL', '150 - 450', ''],
+        ['Total WBC Count', '7400', '/cumm', '4000 - 11000', '', '7.4'],
+        ['Platelet Count', '398000', '/cumm', '150000 - 450000', '', '398'],
       ]],
       ['IRON STUDIES', [
         ['Serum Ferritin', '7.0', 'ng/mL', '15 - 150', 'L'],
@@ -30,12 +31,13 @@ export const SAMPLES = [
   },
   {
     id: 'sample-thyroid', title: 'Sample 2: thyroid and sugar check', blurb: 'Raised TSH, borderline sugar',
+    title_hi: 'नमूना 2: थायरॉइड और शुगर जाँच', blurb_hi: 'TSH बढ़ा, शुगर सीमा पर',
     patient: 'Meera S. (fictional) | 36 y | Female', sex: 'F', date: '03-Nov-2026',
     sections: [
       ['THYROID PROFILE', [
         ['TSH (Ultrasensitive)', '8.92', 'mIU/L', '0.40 - 4.00', 'H'],
         ['Free T4', '0.74', 'ng/dL', '0.80 - 1.80', 'L'],
-        ['Free T3', '2.9', 'pg/mL', '2.3 - 4.2', ''],
+        ['Free T3', '3.1', 'pg/mL', '2.3 - 4.2', ''],
       ]],
       ['DIABETES SCREEN', [
         ['HbA1c (Glycosylated Hemoglobin)', '5.9', '%', '4.0 - 5.6', 'H'],
@@ -44,7 +46,7 @@ export const SAMPLES = [
       ['BASIC BLOOD COUNT', [
         ['Haemoglobin', '12.6', 'g/dL', '12.0 - 15.0', ''],
         ['MCV', '88.0', 'fL', '80.0 - 100.0', ''],
-        ['Platelet Count', '262', 'x10^3/uL', '150 - 450', ''],
+        ['Platelet Count', '262000', '/cumm', '150000 - 450000', '', '262'],
       ]],
       ['VITAMINS', [
         ['Vitamin D, 25-OH', '24.1', 'ng/mL', '30 - 100', 'L'],
@@ -53,6 +55,7 @@ export const SAMPLES = [
   },
   {
     id: 'sample-metabolic', title: 'Sample 3: metabolic and B12 (vegetarian)', blurb: 'Lipids, sugar and low B12',
+    title_hi: 'नमूना 3: मेटाबॉलिक और B12 (शाकाहारी)', blurb_hi: 'कोलेस्ट्रॉल, शुगर और कम B12',
     patient: 'Kavya R. (fictional) | 42 y | Female', sex: 'F', date: '21-Oct-2026',
     sections: [
       ['LIPID PROFILE', [
