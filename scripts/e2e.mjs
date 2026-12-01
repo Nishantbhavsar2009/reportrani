@@ -24,10 +24,11 @@ await p.click('#tabSample');
 for (const s of SAMPLES) {
   await p.click(`.sample[data-id="${s.id}"]`);
   await p.waitForSelector('#results .pat', { timeout: 90000 });
-  const vals = Object.values(await rowValues());
-  const expected = s.sections.flatMap(([, rows]) => rows.map((r) => String(Number(r[5] ?? r[1]))));
-  ok(vals.length === expected.length, `${s.id}: ${vals.length}/${expected.length} rows`);
-  ok(JSON.stringify([...vals].sort()) === JSON.stringify([...expected].sort()), `${s.id}: every displayed value equals the synthetic report value`);
+  const got = await rowValues();
+  const expected = Object.fromEntries(s.sections.flatMap(([, rows]) => rows.map((r) => [matchAnalyte(r[0]).a.name.en, String(Number(r[5] ?? r[1]))])));
+  const sortE = (o) => JSON.stringify(Object.entries(o).sort());
+  ok(sortE(got) === sortE(expected), `${s.id}: displayed {analyte: value} map equals the synthetic report exactly (${Object.keys(got).length}/${Object.keys(expected).length})`);
+  if (sortE(got) !== sortE(expected)) console.log('  got', sortE(got), '\n  exp', sortE(expected));
   ok(await p.locator('.conf').count() === 0, `${s.id}: no unresolved conflicts`);
   ok((await p.locator('#results').innerText()).includes(patterns[s.id]), `${s.id}: pattern "${patterns[s.id]}"`);
   if (shots && s.id === 'sample-iron') {
@@ -68,15 +69,50 @@ const v2 = await rowValues();
 ok(!('Ferritin (iron stores)' in v2) && v2['TSH (thyroid stimulating hormone)'] === '8.92', 'new report after clear has no leftover values');
 
 // Conflict flow via editable text
-await p.click('#results details summary >> nth=0').catch(() => {});
 await p.evaluate(() => { document.querySelectorAll('#results details').forEach((d) => (d.open = true)); });
 await p.fill('#ocrText', 'Haemoglobin 14.6 g/dL\n=== second reading ===\nHaemoglobin 4.6 g/dL\nFerritin 7 ng/mL ');
 await p.click('#reBtn'); await p.waitForSelector('.conf');
-ok(await p.locator('.rw').count() === 0 || true, 'conflict card shown');
-ok((await p.locator('#results').innerText()).includes('not interpreted') === false, 'conflict page rendered');
+const rowNames = async () => Object.keys(await rowValues());
+ok(await p.locator('.conf').count() === 1, 'conflict card shown');
+ok(JSON.stringify(await rowNames()) === JSON.stringify(['Ferritin (iron stores)']), 'unconfirmed Hb has NO interpreted row (only ferritin shown)');
+const pageTxt = await p.locator('#results').innerText();
+ok(pageTxt.includes('anaemia cannot be assessed without haemoglobin') && !pageTxt.includes('Anaemia with signs of low iron') && !pageTxt.includes('not below the anaemia'), 'no Hb-dependent conclusion while Hb is unconfirmed');
 await p.check('input[name="c-hb"][value="4.6"]'); await p.click('#confForm button');
 await p.waitForSelector('#results .pat');
-ok((await p.locator('#results').innerText()).includes('Anaemia with signs of low iron'), 'after confirming Hb 4.6 the pattern appears');
+ok((await p.locator('#results').innerText()).includes('Anaemia with signs of low iron') && (await rowValues())['Haemoglobin'] === '4.6', 'after confirming Hb 4.6 the pattern appears and Hb row shows 4.6');
+
+// Rejected-only / unsupported-only / invalid-manual states all keep a working Clear
+const clearVisible = async () => await p.locator('#clearTop').isVisible();
+await p.evaluate(() => document.querySelectorAll('#results details').forEach((d) => (d.open = true)));
+await p.fill('#ocrText', 'Haemoglobin 120 g/dL'); await p.click('#reBtn'); await p.waitForSelector('#results .err');
+ok(await clearVisible() && (await p.locator('.rw').count()) === 0, 'rejected-only state: Clear available, nothing interpreted');
+await p.evaluate(() => document.querySelectorAll('#results details').forEach((d) => (d.open = true)));
+await p.fill('#ocrText', 'Sodium 139 mmol/L'); await p.click('#reBtn'); await p.waitForTimeout(400);
+ok(await clearVisible(), 'unsupported-only state: Clear available');
+await p.click('#clearTop');
+ok(await p.locator('#results').isHidden(), 'Clear from failure state hides results');
+await p.click('#tabManual'); await p.fill('input[data-id="hb"]', '9abc'); await p.click('#manualGo');
+ok(await clearVisible() && await p.locator('#results .err').count() > 0, 'invalid-manual state: Clear available');
+await p.click('#clearTop');
+ok((await p.$$eval('#manualForm input', (els) => els.filter((x) => x.value).length)) === 0, 'Clear wipes the invalid manual entry');
+
+// Cancellation: clear during a delayed sample fetch must not bring results back
+await p.click('#tabSample');
+await p.route('**/samples/sample-iron.png', async (route) => { await new Promise((r) => setTimeout(r, 2500)); route.continue(); });
+await p.click('.sample[data-id="sample-iron"]');
+await p.click('#clearTop');
+await p.waitForTimeout(9000);
+ok(await p.locator('#results').isHidden() && await p.locator('.rw').count() === 0 && await p.locator('#status').isHidden(), 'clear during delayed fetch: no results, no status afterwards');
+await p.unroute('**/samples/sample-iron.png');
+// Cancellation: clear during OCR
+await p.click('.sample[data-id="sample-thyroid"]');
+await p.waitForTimeout(150);
+await p.click('#clearTop');
+await p.waitForTimeout(9000);
+ok(await p.locator('#results').isHidden() && await p.locator('#status').isHidden() && await p.locator('.err').count() === 0, 'clear during OCR: nothing restored, no stale error');
+// A fresh run after cancellations still works
+await p.click('.sample[data-id="sample-metabolic"]'); await p.waitForSelector('#results .pat', { timeout: 90000 });
+ok((await rowValues())['Vitamin B12'] === '176', 'new sample after cancellations works');
 
 const foreign = [...hosts].filter((h) => h !== ownHost);
 ok(foreign.length === 0, 'network: only own host contacted (optional AI off): ' + [...hosts].join(','));

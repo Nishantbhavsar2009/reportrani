@@ -78,9 +78,18 @@ export function analyse(items, profile, ctx = {}) {
       patterns.push({
         id: 'anaemia-unclear', level: 'attention', nfhs: true,
         title: t('Low haemoglobin (anaemia)', 'कम हीमोग्लोबिन (एनीमिया)'),
-        body: t(`Your haemoglobin is below the cut-off${sev ? ' (' + sev + ' by WHO cut-offs)' : ''}. This report does not include enough iron tests (ferritin, iron, TIBC) to say why. Ask your doctor which tests to do next.`, `आपका हीमोग्लोबिन सीमा से कम है${sev ? ' (WHO के अनुसार ' + { mild: 'हल्का', moderate: 'मध्यम', severe: 'गंभीर' }[sev] + ')' : ''}। इस रिपोर्ट में कारण समझने के लिए पर्याप्त आयरन जाँच (फेरिटिन, आयरन, TIBC) नहीं हैं। डॉक्टर से पूछें कि आगे कौन सी जाँच करवानी चाहिए।`),
+        body: t(`Your haemoglobin is below the cut-off${sev ? ' (' + sev + ' by WHO cut-offs)' : ''}. The iron-related results available in this report (if any) do not show low iron, so they do not explain why. Ask your doctor which tests to do next.`, `आपका हीमोग्लोबिन सीमा से कम है${sev ? ' (WHO के अनुसार ' + { mild: 'हल्का', moderate: 'मध्यम', severe: 'गंभीर' }[sev] + ')' : ''}। इस रिपोर्ट में उपलब्ध आयरन-संबंधी नतीजे (यदि कोई हों) कम आयरन नहीं दिखाते, इसलिए वे कारण नहीं समझाते। डॉक्टर से पूछें कि आगे कौन सी जाँच करवानी चाहिए।`),
       });
     }
+  } else if (by.hb && by.hb.status === 'borderline-low') {
+    // Only reachable in pregnancy with the trimester unknown: Hb is between the 2nd-trimester (10.5) and 1st/3rd (11.0) cut-offs.
+    const fer = low('ferritin');
+    patterns.push({
+      id: 'anaemia-undetermined', level: 'attention', nfhs: true,
+      title: t('Anaemia cannot be assessed until the trimester is known', 'तिमाही पता होने तक एनीमिया का आकलन नहीं हो सकता'),
+      body: t(`Your haemoglobin (${by.hb.value} g/dL) is between the WHO 2024 pregnancy cut-offs: below 11.0 g/dL counts as anaemia in the first and third trimester, but 10.5 g/dL or above does not in the second. Select your trimester above to continue.${fer ? ' Your ferritin is also low, which points to low iron stores whatever the trimester.' : ''} Please discuss this with your obstetrician.`,
+        `आपका हीमोग्लोबिन (${by.hb.value} g/dL) WHO 2024 की गर्भावस्था सीमाओं के बीच है: पहली और तीसरी तिमाही में 11.0 g/dL से कम एनीमिया माना जाता है, पर दूसरी तिमाही में 10.5 g/dL या ऊपर नहीं। आगे बढ़ने के लिए ऊपर अपनी तिमाही चुनें।${fer ? ' आपका फेरिटिन भी कम है, जो तिमाही कोई भी हो आयरन भंडार कम होने की ओर इशारा करता है।' : ''} कृपया अपनी स्त्री-रोग विशेषज्ञ से बात करें।`),
+    });
   } else if (low('ferritin') && by.hb) {
     patterns.push({
       id: 'iron-no-anaemia', level: 'attention', nfhs: true,
@@ -171,7 +180,7 @@ export function doctorQuestions(rows, patterns, profile) {
   const q = [];
   const ids = new Set(patterns.map((p) => p.id));
   const flagged = rows.filter((r) => r.status !== 'normal');
-  if (ids.has('iron-anaemia') || ids.has('anaemia-unclear') || ids.has('iron-no-anaemia') || ids.has('iron-hb-missing')) {
+  if (ids.has('iron-anaemia') || ids.has('anaemia-unclear') || ids.has('iron-no-anaemia') || ids.has('iron-hb-missing') || ids.has('anaemia-undetermined')) {
     q.push(t('What is causing my low iron or haemoglobin? Should we look at my periods, diet or absorption?', 'मेरे कम आयरन या हीमोग्लोबिन का कारण क्या है? क्या हमें मेरी माहवारी, खान-पान या अवशोषण की जाँच करनी चाहिए?'));
     q.push(t('Which iron treatment is right for me, at what dose, and for how long? When should I repeat the blood test?', 'मेरे लिए कौन सा आयरन इलाज सही है, कितनी मात्रा में और कितने समय के लिए? खून की जाँच दोबारा कब करानी चाहिए?'));
     q.push(t('Which foods or habits help or block iron absorption (for example tea or coffee with meals)?', 'कौन से खाद्य पदार्थ या आदतें आयरन के अवशोषण में मदद या रुकावट करती हैं (जैसे खाने के साथ चाय या कॉफ़ी)?'));

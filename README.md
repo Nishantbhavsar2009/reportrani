@@ -38,7 +38,7 @@ These are generic adult intervals and are **not clinically validated or reviewed
 
 ## Honest limits
 - **No clinical validation.** Ranges and wording have not been reviewed by a clinician; the Hindi has not been reviewed by a native speaker. Educational use only.
-- **OCR accuracy, measured on synthetic reports only** (no real patient data was used): the 3 clean synthetic images are read 35/35 exactly, but only after we rendered them at higher resolution and set the OCR scale to 4000 px: an earlier smaller render lost decimal points (a Free T3 of 2.9 was read as 29, and we changed that sample value to 3.1 as well). On three runs of a deliberately degraded copy of each (rotation, blur, noise, shadow, JPEG; 35 values per run) 29 to 31 values were read exactly, the rest were missing or sent to confirmation, and across the three runs one reading (1 of 105) was silently wrong. **Always check every number against your report**; each row shows the line it was read from.
+- **OCR accuracy is a preliminary developer measurement on synthetic reports only** (no real patient data). On the 3 clean synthetic images the displayed {analyte: value} map equals the report exactly (35/35, asserted in `scripts/e2e.mjs`), but only after we rendered the samples at higher resolution and set the OCR scale to 4000 px: an earlier render lost decimal points (a Free T3 of 2.9 was read as 29, so we also changed that sample value to 3.1). On a deliberately degraded copy of each (rotation, blur, noise, shadow, JPEG; 3 runs x 35 values) 91/105 values were read exactly, 5 were sent to confirmation, 7 were missing, and **2 were silently wrong** (MCH 21.8 read as 20; vitamin D 17.5 read as 25). Per-analyte evidence is in `evidence/photo-test.json`. This is a small, single-machine test, not a validated accuracy figure. **Always check every number against your report**; each row shows the line it was read from, and the uploaded image can be viewed beside the results.
 - English-language reports and images only (no PDF, no handwriting). 24 common tests; others are listed as not interpreted.
 - Pregnancy: only haemoglobin is trimester-adjusted (WHO 2024); thyroid, ferritin, glucose and other ranges are not adjusted. No paediatric ranges.
 - Vitamin D bands are the historical 2011 Endocrine Society categories that many labs still print; current guidance has no single universal target.
@@ -48,7 +48,7 @@ These are generic adult intervals and are **not clinically validated or reviewed
 ```
 npm install
 npm run dev        # copies OCR assets, serves http://localhost:5173
-npm test           # 22 unit tests (exact sample values, units, conflicts, bounds, pregnancy, Hb-missing...)
+npm test           # 25 unit tests (exact sample values, units, conflicts, bounds, pregnancy, Hb-missing...)
 npm run build && npx vite preview --port 4173
 node scripts/e2e.mjs http://localhost:4173/      # headless E2E with assertions (values, Hindi, clear, conflict flow, hosts, errors)
 node scripts/semantic-test.mjs                   # optional AI boost check (needs network)

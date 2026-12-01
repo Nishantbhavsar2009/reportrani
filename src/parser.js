@@ -1,7 +1,7 @@
 // Rule-based parser: OCR text -> readings per supported test.
 // Principles: never guess units from magnitude, never turn bounds (<15) into exact values, never silently
 // pick between conflicting readings, and always keep what was rejected visible.
-import { ANALYTES, ANALYTE_BY_ID, toCanonical } from './analytes.js';
+import { ANALYTES, ANALYTE_BY_ID, toCanonical, toCanonicalDetail } from './analytes.js';
 
 const SKIP_LINE = /\b(ratio|non[-\s]?hdl|vldl|uibc|unsaturated|estimated\s+average|eag|mpv|pdw|pct\b|neutrophil|lymphocyte|monocyte|eosinophil|basophil)/i;
 export const PASS_MARK = /^={3}/;
@@ -60,13 +60,16 @@ const UNIT_TOKEN = /^(?:[xX]\s*)?[A-Za-z0-9%^*.]*(?:\/[A-Za-z0-9^*.]+)?/;
 export function extractValue(line, m) {
   let rest = line.slice(m.end);
   rest = rest.replace(/\([^)]*\)?/g, ' ').replace(/\b(method|ecl|cmia|clia|hplc|calculated|serum|plasma|blood|total)\b[:\s]*/gi, ' ');
-  const vm = new RegExp(String.raw`(?<![\w.])([<>≤≥]=?)?\s*(-)?\s*${NUM}`).exec(rest);
+  // Take the WHOLE first numeric token (with any sign/bound), then validate it completely.
+  const vm = /(?<![\w.])([<>≤≥]=?)?\s*([-+])?\s*(\d[\d.,]*)/.exec(rest);
   if (!vm) return null;
-  if (vm[1]) return { a: m.a, line, reject: `bounded result "${vm[1]}${vm[3]}" is not an exact value` };
-  if (vm[2] && /-\d/.test(vm[0])) return { a: m.a, line, reject: 'negative or malformed number' };
-  const value = toNum(vm[3]);
+  const tok = vm[3].replace(/[.,]+$/, ''); // a trailing full stop is punctuation, not part of the number
+  if (vm[1]) return { a: m.a, line, reject: `bounded result "${vm[1]}${tok}" is not an exact value` };
+  if (vm[2]) return { a: m.a, line, reject: `signed number "${vm[2]}${tok}" (negative or malformed)` };
+  if (!new RegExp(`^${NUM}$`).test(tok)) return { a: m.a, line, reject: `malformed number "${tok}"` };
+  const value = toNum(tok);
   if (!Number.isFinite(value)) return { a: m.a, line, reject: 'unreadable number' };
-  let after = rest.slice(vm.index + vm[0].length).replace(/^\s*(?:[HL]|\*|↑|↓)(?![A-Za-z])\s*/, '');
+  let after = rest.slice(vm.index + vm[0].length - (vm[3].length - tok.length)).replace(/^\s*(?:[HL]|\*|↑|↓)(?![A-Za-z])\s*/, '');
   const tm = UNIT_TOKEN.exec(after.trimStart());
   let unitTok = tm ? tm[0] : '';
   if (!/[A-Za-z%]/.test(unitTok)) unitTok = '';
@@ -132,7 +135,8 @@ export function parseReport(text, opts = {}) {
     if (!hit) continue;
     const a = hit.a;
     if (hit.reject) { rejected.push({ id: a.id, line, reason: hit.reject, pass }); continue; }
-    const v = toCanonical(a, hit.value, hit.unitTok);
+    const det = toCanonicalDetail(a, hit.value, hit.unitTok);
+    const v = det ? det.v : null;
     if (v == null) { rejected.push({ id: a.id, line, reason: `unrecognised unit "${hit.unitTok}"`, pass }); continue; }
     if (!(v >= a.plaus[0] && v <= a.plaus[1])) { rejected.push({ id: a.id, line, reason: `value outside plausible range (${hit.value} ${hit.unitTok || a.unit})`, pass }); continue; }
     let labRange = null;
@@ -144,6 +148,10 @@ export function parseReport(text, opts = {}) {
     const r3 = Math.round(v * 1000) / 1000;
     if (!cands.has(a.id)) cands.set(a.id, []);
     cands.get(a.id).push({ value: r3, labRange, line, pass });
+    if (det.alt != null && det.alt >= a.plaus[0] && det.alt <= a.plaus[1]) {
+      // Ambiguous unit (e.g. ug/L vs ug/dL after an OCR drop): offer the alternative so the user confirms.
+      cands.get(a.id).push({ value: Math.round(det.alt * 1000) / 1000, labRange: null, line: `${line}  (unit "${hit.unitTok}" is ambiguous; if it was really ${a.unit}: ${Math.round(det.alt * 1000) / 1000})`, pass });
+    }
   }
   const items = [];
   const conflicts = [];

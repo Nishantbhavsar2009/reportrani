@@ -56,10 +56,11 @@ const t = (en, hi) => ({ en, hi });
 
 // Explicit units control conversion. The unit token is normalised (lower-case, no spaces, no ^ or *, micro -> u)
 // before matching. A few explicit OCR-garble variants of the canonical unit are listed (x1073/uL for x10^3/uL,
-// ug/L for ug/dL on iron/TIBC, mlUuL for mIU/L). An absent unit is read as the canonical unit (never guessed from magnitude);
+// mlUuL for mIU/L). ug/L on iron/TIBC is a REAL unit (converted /10) that OCR also produces when it drops the d of ug/dL,
+// so it carries an alternative reading and the user is asked to confirm. An absent unit is read as the canonical unit (never guessed from magnitude);
 // an unrecognised unit is rejected. First entry of each list is the canonical unit.
 const id = (v) => v;
-const per = (rx, fn = id) => ({ re: rx, f: fn });
+const per = (rx, fn = id, alt = null) => ({ re: rx, f: fn, alt });
 const COUNT_PER_UL = /^(\/?(c?u?mm|ul|mm3|cmm)|cells\/(c?u?mm|ul|mm3|cmm))$/;
 export const UNITS = {
   hb: [per(/^(g\/?dl|gm\/?dl|gms?%|gm%)$/), per(/^g\/l$/, (v) => v / 10)],
@@ -72,8 +73,8 @@ export const UNITS = {
   wbc: [per(/^(x?107?3\/ul|x?109\/l|k\/ul|thou(sand)?\/ul|10e3\/ul)$/), per(COUNT_PER_UL, (v) => v / 1000)],
   plt: [per(/^(x?107?3\/ul|x?109\/l|k\/ul|thou(sand)?\/ul|10e3\/ul)$/), per(COUNT_PER_UL, (v) => v / 1000), per(/^lakhs?(\/(c?u?mm|ul|mm3|cmm))?$/, (v) => v * 100)],
   ferritin: [per(/^(ng\/ml|ug\/l|mcg\/l)$/), per(/^pmol\/l$/, (v) => v / 2.247)],
-  iron: [per(/^(ug\/dl|mcg\/dl|ug%|ug\/l)$/), per(/^umol\/l$/, (v) => v * 5.585)],
-  tibc: [per(/^(ug\/dl|mcg\/dl|ug%|ug\/l)$/), per(/^umol\/l$/, (v) => v * 5.585)],
+  iron: [per(/^(ug\/dl|mcg\/dl|ug%)$/), per(/^umol\/l$/, (v) => v * 5.585), per(/^ug\/l$/, (v) => v / 10, id)],
+  tibc: [per(/^(ug\/dl|mcg\/dl|ug%)$/), per(/^umol\/l$/, (v) => v * 5.585), per(/^ug\/l$/, (v) => v / 10, id)],
   tsat: [per(/^(%|percent)$/)],
   tsh: [per(/^(miu\/l|uiu\/ml|mu\/l|m[il1]u[\/ul1]?l)$/)], // last form: common OCR garbles of mIU/L
   ft4: [per(/^ng\/dl$/), per(/^(pg\/ml|ng\/l)$/, (v) => v / 10), per(/^pmol\/l$/, (v) => v / 12.87)],
@@ -94,9 +95,15 @@ export function normaliseUnit(u) {
 
 // Returns the value in the analyte's canonical unit, or null if the unit is not recognised.
 export function toCanonical(a, value, unitTok) {
+  const d = toCanonicalDetail(a, value, unitTok);
+  return d ? d.v : null;
+}
+
+// Like toCanonical but also returns `alt` (a second justified reading) when the unit token is ambiguous.
+export function toCanonicalDetail(a, value, unitTok) {
   const u = normaliseUnit(unitTok);
-  if (!u) return value;
-  for (const x of a.units) if (x.re.test(u)) return x.f(value);
+  if (!u) return { v: value, alt: null };
+  for (const x of a.units) if (x.re.test(u)) return { v: x.f(value), alt: x.alt ? x.alt(value) : null };
   return null;
 }
 

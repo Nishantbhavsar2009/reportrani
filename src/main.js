@@ -18,6 +18,7 @@ const UI = {
     confHead: 'Please confirm these numbers before we interpret them', confBody: 'The two readings of your report disagreed, so we will not guess. Pick the one that matches your paper report, or type the right number.', confOther: 'Other value:', confGo: 'Confirm and explain',
     typedErr: 'Please fix these entries:', typed: 'typed by you',
     sevNone: '', readFrom: 'Read from your report as',
+    verify: 'Check every number below against your paper report. Educational only, not medical advice or a diagnosis.', discMore: 'Full disclaimer', yourImage: 'Your report image (stays on this device)',
     step: 'Step 1: add your report',
     tabUp: 'Upload or photo', tabSample: 'Try a sample', tabManual: 'Type values',
     dropBig: 'Tap to choose a photo or screenshot of your report', dropSmall: 'JPG or PNG. Or drag it here. It stays in this browser tab.',
@@ -55,6 +56,7 @@ const UI = {
     unmatchedHead: 'अन्य पंक्तियाँ जिनमें संख्याएँ हैं पर ReportRani उनकी व्याख्या नहीं करता (आँकी नहीं गईं):', notFull: 'यह आपकी पूरी रिपोर्ट का आकलन नहीं है: केवल यहाँ सूचीबद्ध समर्थित टेस्ट जाँचे गए हैं।',
     confHead: 'व्याख्या से पहले कृपया ये संख्याएँ पक्की करें', confBody: 'आपकी रिपोर्ट की दो रीडिंग आपस में मेल नहीं खाईं, इसलिए हम अंदाज़ा नहीं लगाएँगे। जो आपकी कागज़ी रिपोर्ट से मिले उसे चुनें, या सही संख्या लिखें।', confOther: 'अन्य मान:', confGo: 'पक्का करें और समझाएँ',
     typedErr: 'कृपया ये प्रविष्टियाँ सुधारें:', typed: 'आपने डाला',
+    verify: 'नीचे की हर संख्या अपनी कागज़ी रिपोर्ट से मिलाएँ। केवल शैक्षिक, चिकित्सा सलाह या निदान नहीं।', discMore: 'पूरी चेतावनी', yourImage: 'आपकी रिपोर्ट की इमेज (इसी डिवाइस पर रहती है)',
     sevNone: '', readFrom: 'आपकी रिपोर्ट से इस रूप में पढ़ा गया',
     step: 'चरण 1: अपनी रिपोर्ट जोड़ें',
     tabUp: 'अपलोड या फ़ोटो', tabSample: 'नमूना आज़माएँ', tabManual: 'मान खुद डालें',
@@ -85,7 +87,7 @@ const UI = {
   },
 };
 
-const state = { lang: 'en', sex: 'F', pregnant: false, trimester: '', text: '', mode: 'ocr', items: [], conflicts: [], rejected: [], unmatched: [], typedErrors: [], resolved: {}, semNote: '', busy: false, runId: 0 };
+const state = { lang: 'en', sex: 'F', pregnant: false, trimester: '', text: '', mode: 'ocr', items: [], conflicts: [], rejected: [], unmatched: [], typedErrors: [], resolved: {}, semNote: '', imageUrl: '', runId: 0 };
 const L = () => UI[state.lang];
 const tr = (o) => o[state.lang];
 
@@ -103,7 +105,7 @@ function applyChrome() {
   $('tabUp').textContent = l.tabUp; $('tabSample').textContent = l.tabSample; $('tabManual').textContent = l.tabManual;
   $('dropBig').textContent = l.dropBig; $('dropSmall').textContent = l.dropSmall; $('camBtn').textContent = l.cam;
   $('sampleNote').textContent = l.sampleNote; $('manualNote').textContent = l.manualNote; $('manualGo').textContent = l.manualGo;
-  $('semLbl').textContent = l.sem;
+  $('semLbl').textContent = l.sem; $('clearTop').textContent = l.clear;
   $('footDisc').textContent = l.disc; $('footAi').textContent = l.ai;
   $('langEn').classList.toggle('on', state.lang === 'en'); $('langHi').classList.toggle('on', state.lang === 'hi');
   $('langEn').setAttribute('aria-pressed', state.lang === 'en'); $('langHi').setAttribute('aria-pressed', state.lang === 'hi');
@@ -142,35 +144,46 @@ function setStatus(msg, pct) {
   if (pct != null) $('fill').style.width = Math.round(pct * 100) + '%';
 }
 
-async function runOcr(blob) {
-  if (state.busy) return;
-  state.busy = true;
-  const run = ++state.runId;
+// Every operation owns a run id taken at its very start (before any await, including the sample fetch).
+// Clear/manual-entry/a newer operation bump state.runId, and every await point, progress callback, error and
+// completion below checks ownership, so a cancelled operation can never repaint, set errors or restore results.
+async function runOcr(blob, run = ++state.runId) {
+  const mine = () => run === state.runId;
   try {
+    if (state.imageUrl) URL.revokeObjectURL(state.imageUrl);
+    state.imageUrl = URL.createObjectURL(blob);
     setStatus(L().ocrLoad, 0.02);
     const { recognise } = await import('./ocr.js');
+    if (!mine()) return;
     const text = await recognise(blob, (m) => {
+      if (!mine()) return;
       if (m.status === 'recognizing text') setStatus(L().ocrRead + ' ' + Math.round(m.progress * 100) + '%', 0.1 + m.progress * 0.85);
       else if (m.status) setStatus(L().ocrLoad, 0.05);
     });
-    if (run !== state.runId) return; // cleared while reading
+    if (!mine()) return;
     state.text = text; state.mode = 'ocr'; state.resolved = {};
     await analyseText(text, run);
   } catch (e) {
     console.error(e);
+    if (!mine()) return;
     setStatus('');
     showError(L().errOcr);
-  } finally {
-    state.busy = false;
   }
 }
 
 async function runSample(id) {
-  const res = await fetch(`${import.meta.env.BASE_URL}samples/${id}.png`);
-  const blob = await res.blob();
-  const sample = SAMPLES.find((s) => s.id === id);
-  state.sex = sample.sex; syncSex();
-  await runOcr(blob);
+  const run = ++state.runId;
+  try {
+    const res = await fetch(`${import.meta.env.BASE_URL}samples/${id}.png`);
+    const blob = await res.blob();
+    if (run !== state.runId) return; // cleared or superseded while fetching
+    const sample = SAMPLES.find((s) => s.id === id);
+    state.sex = sample.sex; syncSex();
+    await runOcr(blob, run);
+  } catch (e) {
+    console.error(e);
+    if (run === state.runId) { setStatus(''); showError(L().errOcr); }
+  }
 }
 
 async function analyseText(text, run = state.runId) {
@@ -189,7 +202,6 @@ async function analyseText(text, run = state.runId) {
   if (run !== state.runId) return;
   const res = parseReport(text, { ...(matcher ? { matcher } : {}), resolved: state.resolved });
   state.items = res.items; state.conflicts = res.conflicts; state.rejected = res.rejected; state.unmatched = res.unmatched; state.typedErrors = [];
-  state._matcher = matcher;
   setStatus('');
   renderResults();
 }
@@ -287,7 +299,8 @@ function renderResults() {
     <div class="summary"><span class="chip normal">${nNormal} ${l.normal}</span><span class="chip watch">${nWatch} ${l.watch}</span><span class="chip out">${nOut} ${l.out}</span></div>
     ${checkCard()}
     ${state.semNote ? `<p class="note">${esc(state.semNote)}</p>` : ''}
-    <div class="disc" role="note">${l.disc}</div>
+    <div class="disc" role="note"><b>${l.verify}</b><details><summary>${l.discMore}</summary><p>${l.disc}</p></details></div>
+    ${state.imageUrl ? `<details><summary>${l.yourImage}</summary><img class="srcimg" src="${state.imageUrl}" alt="${esc(l.yourImage)}" /></details>` : ''}
   </div>
   ${conflictCard()}
   <div class="card"><h2>${l.patterns}</h2>
@@ -354,8 +367,10 @@ function bindOcrBox() {
 }
 
 function clearAll() {
-  state.runId++; state.busy = false; // drop any analysis still in flight
+  state.runId++; // cancels any fetch/OCR/model-load/analysis still in flight
   Object.assign(state, { text: '', mode: 'ocr', items: [], conflicts: [], rejected: [], unmatched: [], typedErrors: [], resolved: {}, semNote: '', sex: 'F', pregnant: false, trimester: '' });
+  if (state.imageUrl) URL.revokeObjectURL(state.imageUrl);
+  state.imageUrl = '';
   $('results').hidden = true; $('results').innerHTML = '';
   $('file').value = ''; $('cam').value = '';
   $('preg').checked = false; $('tri').value = '';
@@ -409,5 +424,6 @@ function init() {
     renderResults();
   };
   $('manualForm').addEventListener('submit', (e) => e.preventDefault());
+  $('clearTop').onclick = clearAll;
 }
 init();

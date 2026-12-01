@@ -207,3 +207,60 @@ test('S3: unsupported test-like lines are listed as unmatched, not assessed', ()
   assert.equal(r.items.length, 1);
   assert.equal(r.unmatched.length, 2);
 });
+
+// ---- Round 2 regressions (REVIEW2.md R1-R3) ----
+test('R1: a valid unit is never silently replaced by a different unit (ug/L vs ug/dL)', () => {
+  for (const [name, id] of [['Serum Iron', 'iron'], ['TIBC', 'tibc']]) {
+    const r = only(`${name} 500 ug/L`);
+    assert.equal(r.items.length, 0, id + ' must not be accepted as 500 ug/dL');
+    assert.equal(r.conflicts.length, 1);
+    assert.deepEqual(r.conflicts[0].candidates.map((c) => c.value).sort((a, b) => a - b), [50, 500]);
+    assert.equal(val(`${name} 50 ug/dL`, id), 50);
+  }
+  // once confirmed, the chosen value is used
+  assert.equal(parseReport('Serum Iron 280 ug/L', { resolved: { iron: 28 } }).items[0].value, 28);
+  // printed ranges use the same converter: 400-1500 ug/L is 40-150 ug/dL
+  assert.deepEqual(only('Serum Iron 500 ug/L 400 - 1500').conflicts[0].id, 'iron');
+  // equivalent concentrations across supported units agree
+  assert.ok(Math.abs(val('Serum Iron 8.95 umol/L', 'iron') - val('Serum Iron 50 ug/dL', 'iron')) < 0.1);
+  assert.ok(Math.abs(val('Ferritin 22.47 pmol/L', 'ferritin') - 10) < 0.05);
+  assert.ok(Math.abs(val('Free T4 12.87 pmol/L', 'ft4') - 1.0) < 0.01);
+  assert.ok(Math.abs(val('Free T4 10 pg/mL', 'ft4') - 1.0) < 0.01);
+  assert.ok(Math.abs(val('Vitamin B12 295 pmol/L', 'b12') - 399.7) < 0.5);
+});
+
+test('R2: malformed or signed OCR numbers are rejected, never normalised into results', () => {
+  for (const txt of ['Haemoglobin - 12.4 g/dL', 'Haemoglobin -  12.4 g/dL', 'Haemoglobin + 12.4 g/dL', 'Haemoglobin 12.4.6 g/dL', 'Ferritin 30.0.7 ng/mL', 'Ferritin 1,2,3 ng/mL', 'TSH 2..1 mIU/L', 'Haemoglobin 12.4.6']) {
+    const r = only(txt);
+    assert.equal(r.items.length, 0, txt);
+    assert.equal(r.conflicts.length, 0, txt);
+    assert.equal(r.rejected.length, 1, txt);
+  }
+  // legitimate shapes still work
+  assert.equal(val('Haemoglobin 12.4. Normal', 'hb'), 12.4);
+  assert.equal(val('Haemoglobin 12.4 g/dL  12.0 - 15.0', 'hb'), 12.4);
+  assert.equal(val('Platelet Count 1,50,000 /cumm', 'plt'), 150);
+  // malformed text path never yields a healthy-looking analysis
+  assert.equal(analyse(only('Haemoglobin 12.4.6 g/dL').items, F).rows.length, 0);
+});
+
+test('R3: unknown trimester never yields a definite "no anaemia" conclusion', () => {
+  const run = (tri) => analyse(parseReport('Haemoglobin 10.7 g/dL\nFerritin 7 ng/mL').items, { sex: 'F', pregnant: true, trimester: tri });
+  const ids = (tri) => run(tri).patterns.map((p) => p.id);
+  assert.ok(ids('').includes('anaemia-undetermined'));
+  assert.ok(!ids('').includes('iron-no-anaemia'));
+  assert.ok(!/not below the anaemia/.test(JSON.stringify(run('').patterns)));
+  assert.match(run('').patterns.find((p) => p.id === 'anaemia-undetermined').title.en, /cannot be assessed/);
+  assert.ok(ids('1').includes('iron-anaemia'));
+  assert.ok(ids('3').includes('iron-anaemia'));
+  assert.ok(!ids('2').includes('iron-anaemia'));
+  assert.ok(ids('2').includes('iron-no-anaemia')); // Hb 10.7 is measured and not anaemic in the 2nd trimester; ferritin low
+  // Hb alone, unknown trimester
+  const solo = analyse(parseReport('Haemoglobin 10.7 g/dL').items, { sex: 'F', pregnant: true, trimester: '' });
+  assert.deepEqual(solo.patterns.map((p) => p.id).filter((i) => i !== 'pregnancy'), ['anaemia-undetermined']);
+  // not pregnant: unchanged
+  assert.ok(analyse(parseReport('Haemoglobin 10.7 g/dL\nFerritin 7 ng/mL').items, F).patterns.some((p) => p.id === 'iron-anaemia'));
+  // low Hb with no low iron markers does not claim iron tests are absent
+  const unclear = analyse(parseReport('Haemoglobin 9 g/dL\nFerritin 100 ng/mL\nSerum Iron 100 ug/dL').items, F).patterns.find((p) => p.id === 'anaemia-unclear');
+  assert.doesNotMatch(unclear.body.en, /does not include enough iron tests/);
+});

@@ -1,0 +1,237 @@
+{
+ "when": "2026-12-01T14:18:56.783Z",
+ "url": "http://localhost:4173/",
+ "conditions": "rotate 1.5deg, blur 0.6px, noise +-10, shadow gradient, JPEG q0.6, width 1800px",
+ "runs": [
+  {
+   "run": 1,
+   "sample": "sample-iron",
+   "exact": 12,
+   "expectedCount": 15,
+   "silentlyWrong": [],
+   "missing": [
+    "Haematocrit (PCV)",
+    "MCV (red cell size)",
+    "Serum iron"
+   ],
+   "sentToConfirmation": [],
+   "read": {
+    "RBC count (red cells)": "4.1",
+    "MCH": "21.8",
+    "MCHC": "30.1",
+    "RDW (size variation)": "17.2",
+    "WBC count (white cells)": "7.4",
+    "Platelets": "398",
+    "Haemoglobin": "9.6",
+    "TIBC": "438",
+    "Ferritin (iron stores)": "7",
+    "Transferrin saturation": "6.4",
+    "Vitamin B12": "412",
+    "Vitamin D (25-OH)": "17.5"
+   }
+  },
+  {
+   "run": 1,
+   "sample": "sample-thyroid",
+   "exact": 8,
+   "expectedCount": 9,
+   "silentlyWrong": [],
+   "missing": [],
+   "sentToConfirmation": [
+    "Free T4"
+   ],
+   "read": {
+    "Haemoglobin": "12.6",
+    "MCV (red cell size)": "88",
+    "Platelets": "262",
+    "TSH (thyroid stimulating hormone)": "8.92",
+    "Free T3": "3.1",
+    "Vitamin D (25-OH)": "24.1",
+    "Fasting glucose": "104",
+    "HbA1c (3-month sugar)": "5.9"
+   }
+  },
+  {
+   "run": 1,
+   "sample": "sample-metabolic",
+   "exact": 10,
+   "expectedCount": 11,
+   "silentlyWrong": [],
+   "missing": [],
+   "sentToConfirmation": [
+    "Haemoglobin"
+   ],
+   "read": {
+    "MCV (red cell size)": "102.5",
+    "RDW (size variation)": "14.1",
+    "Vitamin B12": "176",
+    "Vitamin D (25-OH)": "33",
+    "HbA1c (3-month sugar)": "6.1",
+    "Fasting glucose": "112",
+    "Total cholesterol": "226",
+    "LDL cholesterol (“bad”)": "142",
+    "HDL cholesterol (“good”)": "38",
+    "Triglycerides": "212"
+   }
+  },
+  {
+   "run": 2,
+   "sample": "sample-iron",
+   "exact": 13,
+   "expectedCount": 15,
+   "silentlyWrong": [],
+   "missing": [
+    "Haematocrit (PCV)",
+    "MCV (red cell size)"
+   ],
+   "sentToConfirmation": [],
+   "read": {
+    "RBC count (red cells)": "4.1",
+    "MCH": "21.8",
+    "MCHC": "30.1",
+    "RDW (size variation)": "17.2",
+    "WBC count (white cells)": "7.4",
+    "Platelets": "398",
+    "Haemoglobin": "9.6",
+    "Serum iron": "28",
+    "TIBC": "438",
+    "Transferrin saturation": "6.4",
+    "Ferritin (iron stores)": "7",
+    "Vitamin B12": "412",
+    "Vitamin D (25-OH)": "17.5"
+   }
+  },
+  {
+   "run": 2,
+   "sample": "sample-thyroid",
+   "exact": 8,
+   "expectedCount": 9,
+   "silentlyWrong": [],
+   "missing": [],
+   "sentToConfirmation": [
+    "Vitamin D (25-OH)"
+   ],
+   "read": {
+    "Haemoglobin": "12.6",
+    "MCV (red cell size)": "88",
+    "Platelets": "262",
+    "TSH (thyroid stimulating hormone)": "8.92",
+    "Free T4": "0.74",
+    "Free T3": "3.1",
+    "HbA1c (3-month sugar)": "5.9",
+    "Fasting glucose": "104"
+   }
+  },
+  {
+   "run": 2,
+   "sample": "sample-metabolic",
+   "exact": 11,
+   "expectedCount": 11,
+   "silentlyWrong": [],
+   "missing": [],
+   "sentToConfirmation": [],
+   "read": {
+    "MCV (red cell size)": "102.5",
+    "RDW (size variation)": "14.1",
+    "Haemoglobin": "11.4",
+    "Vitamin B12": "176",
+    "Vitamin D (25-OH)": "33",
+    "HbA1c (3-month sugar)": "6.1",
+    "Fasting glucose": "112",
+    "Total cholesterol": "226",
+    "LDL cholesterol (“bad”)": "142",
+    "HDL cholesterol (“good”)": "38",
+    "Triglycerides": "212"
+   }
+  },
+  {
+   "run": 3,
+   "sample": "sample-iron",
+   "exact": 10,
+   "expectedCount": 15,
+   "silentlyWrong": [
+    {
+     "analyte": "MCH",
+     "got": "20",
+     "expected": "21.8"
+    },
+    {
+     "analyte": "Vitamin D (25-OH)",
+     "got": "25",
+     "expected": "17.5"
+    }
+   ],
+   "missing": [
+    "Haematocrit (PCV)",
+    "MCV (red cell size)"
+   ],
+   "sentToConfirmation": [
+    "Vitamin B12"
+   ],
+   "read": {
+    "RBC count (red cells)": "4.1",
+    "MCHC": "30.1",
+    "RDW (size variation)": "17.2",
+    "WBC count (white cells)": "7.4",
+    "Platelets": "398",
+    "Haemoglobin": "9.6",
+    "MCH": "20",
+    "Serum iron": "28",
+    "TIBC": "438",
+    "Transferrin saturation": "6.4",
+    "Ferritin (iron stores)": "7",
+    "Vitamin D (25-OH)": "25"
+   }
+  },
+  {
+   "run": 3,
+   "sample": "sample-thyroid",
+   "exact": 8,
+   "expectedCount": 9,
+   "silentlyWrong": [],
+   "missing": [],
+   "sentToConfirmation": [
+    "Free T4"
+   ],
+   "read": {
+    "Haemoglobin": "12.6",
+    "MCV (red cell size)": "88",
+    "Platelets": "262",
+    "TSH (thyroid stimulating hormone)": "8.92",
+    "Free T3": "3.1",
+    "Vitamin D (25-OH)": "24.1",
+    "Fasting glucose": "104",
+    "HbA1c (3-month sugar)": "5.9"
+   }
+  },
+  {
+   "run": 3,
+   "sample": "sample-metabolic",
+   "exact": 11,
+   "expectedCount": 11,
+   "silentlyWrong": [],
+   "missing": [],
+   "sentToConfirmation": [],
+   "read": {
+    "Haemoglobin": "11.4",
+    "MCV (red cell size)": "102.5",
+    "RDW (size variation)": "14.1",
+    "Vitamin B12": "176",
+    "Vitamin D (25-OH)": "33",
+    "HbA1c (3-month sugar)": "6.1",
+    "Fasting glucose": "112",
+    "Total cholesterol": "226",
+    "LDL cholesterol (“bad”)": "142",
+    "HDL cholesterol (“good”)": "38",
+    "Triglycerides": "212"
+   }
+  }
+ ],
+ "summary": {
+  "total": 105,
+  "exact": 91,
+  "silentlyWrong": 2,
+  "missing": 7,
+  "sentToConfirmation": 5
+ }
+}
