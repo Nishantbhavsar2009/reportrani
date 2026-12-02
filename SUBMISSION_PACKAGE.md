@@ -1,12 +1,12 @@
 # SUBMISSION PACKAGE: ReportRani (InnovateHER Hackathon, Girls Who Code)
 
 - **Repo (public):** https://github.com/Nishantbhavsar2009/reportrani
-- **Live demo:** https://hackathon-girls-who-code.vercel.app (no login; click "Try a sample")
+- **Live demo:** https://hackathon-girls-who-code.vercel.app (no login; tap "See it work on a sample report" at the top)
 - **Track to select:** Women's Health & Wellness
 - **Prize to consider:** Best AI Project (select if the form offers it)
 - **Deadline:** Devpost shows 13 Dec 2026, 5:00 PM EST = **Mon 14 Dec 2026, 03:30 IST**. Aim to submit by Sun 13 Dec evening IST.
-- **Screenshots (in repo, `screenshots/`):** 01-home, 02-results-top, 03-results-full, 04-hindi, 05-samples, 06-mobile-results. Upload at least 02 and 04.
-- **Handoff status (2 December 2026):** latest fixes are local only; deployment parity and fresh screenshots/browser checks are pending. This session did not deploy or submit.
+- **Screenshots (in repo, `screenshots/`):** current (2 Dec, live revision): 00-first-screen-desktop, 00-first-screen-mobile, 00-demo-results-desktop, 00-demo-results-mobile. Older (earlier layout): 01-home ... 06-mobile-results; 04-hindi is still useful but shows the old card order. Upload at least 00-first-screen-desktop and 00-demo-results-mobile.
+- **Handoff status (2 December 2026, evening):** all fixes including N1/N2 and the hero demo are deployed. `scripts/e2e.mjs` (all three exact sample maps, Hindi, manual, conflicts, pregnancy, Clear races, network = own host only) and `scripts/demo-smoke.mjs` both pass against the live URL in headless desktop Chromium. Not yet checked on a real phone. Nothing was submitted.
 - **Recorded video URL:** pending owner recording/upload. The script below is not a completed video.
 
 ## Project name
@@ -48,7 +48,7 @@ javascript, vite, tesseract-js, transformers-js, onnx, webassembly, ocr, vercel,
 
 ## Testing instructions for judges
 1. Open https://hackathon-girls-who-code.vercel.app (no login).
-2. On "Try a sample" click any of the 3 SYNTHETIC reports. First use loads the OCR assets; the status shows loading/reading progress. Measure the elapsed time on your device before quoting a speed.
+2. Tap **"See it work on a sample report"** at the top (or click any of the 3 SYNTHETIC reports under "Try a sample"). First use loads the OCR assets; the status shows loading/reading progress. Results open with the pattern card and the doctor questions first.
 3. Toggle EN / हिन्दी at top right. Expand "What the reader saw" to see raw OCR text (editable) and "Sources".
 4. Try "Upload or photo" with your own image of any lab report with text values, or "Type values".
 5. Optional: tick the AI boost box (downloads a ~25 MB model once) and edit the OCR text to use unusual test names, e.g. "Iron Stores Protein 9 ng/mL".
@@ -62,8 +62,8 @@ Record at 1280x800, voice-over in a calm tone, browser zoom 100%. Do not state a
 | Time | Shot | Say (exact words) |
 |---|---|---|
 | 0:00-0:15 | Home page | "A blood report can say 'ferritin: seven' without helping you understand what to ask next. ReportRani is a private blood-report literacy prototype for women in India: check the numbers, read an English or Hindi explanation, and take better questions to a clinician." |
-| 0:15-0:45 | Click "Try a sample", Sample 1 (tag says SYNTHETIC). Show actual progress and timing. State cold/cached only after checking the recording conditions | "This is a synthetic sample: a fictional patient with invented numbers. It goes through the same on-device OCR as a photo. The first use loads the reader; this recording shows the elapsed time on this device." |
-| 0:45-1:10 | Expand "Your report image" under the results header, check Hb/ferritin, then scroll to their source lines and the pattern (there is no side-by-side comparison layout) | "First, verify: haemoglobin nine point six and ferritin seven match the image, and each OCR row shows the line it was read from. The app flags anaemia with signs of low iron as a pattern to discuss with a doctor. It is an educational pattern, not a diagnosis, and the survey figure is context from NFHS-5, 2019 to 21." |
+| 0:15-0:45 | Point at the 3-step "How the AI works" box, then tap "See it work on a sample report" (Sample 1 (tag says SYNTHETIC). Show actual progress and timing. State cold/cached only after checking the recording conditions | "This is a synthetic sample: a fictional patient with invented numbers. It goes through the same on-device OCR as a photo. The first use loads the reader; this recording shows the elapsed time on this device." |
+| 0:45-1:10 | The pattern card is shown first. Then scroll to the Details card, expand "Your report image", check Hb/ferritin and their "Read from" lines (there is no side-by-side comparison layout) | "First, verify: haemoglobin nine point six and ferritin seven match the image, and each OCR row shows the line it was read from. The app flags anaemia with signs of low iron as a pattern to discuss with a doctor. It is an educational pattern, not a diagnosis, and the survey figure is context from NFHS-5, 2019 to 21." |
 | 1:10-1:30 | Click हिन्दी; scroll the pattern card and the doctor questions | "Result explanations and doctor questions are available in Hindi. The translation has not yet been reviewed by a native speaker, and I say so in the write-up." |
 | 1:30-1:50 | Open the 'What the reader saw' box, edit a number to make two readings disagree, show the confirm card, pick one. Then open Sources | "If the two reading passes disagree on a number, the app will not guess: it asks me to confirm. Every range is cited, and the vitamin D categories are labelled as historical." |
 | 1:50-2:10 | Open DevTools Network (AI boost unticked) and show the list; then tick the AI boost box and show the Hugging Face model request | "Here are the real requests: the page, the OCR engine and its language data, and the sample image, all from this site. My report text is not sent anywhere. The optional AI boost downloads a small sentence-embedding model to match unusual test names; I will show one working match." |
@@ -75,12 +75,12 @@ Shot list reminders: show the URL bar; show the SYNTHETIC tag; show one confirma
 ## Owner checklist (deadline: Mon 14 Dec 2026, 03:30 IST; aim for Sun 13 Dec evening)
 - [ ] Register for the hackathon on Devpost (accept the rules) if not done.
 - [ ] Re-open the live URL on your phone and click a sample to confirm it works on your network.
-- [ ] After separately authorizing deployment, verify the deployed revision: all three exact sample maps, upload, manual entry, Hindi, conflicts, pregnancy, Clear during a pending run, optional AI, print and actual Network requests. Refresh screenshots; existing images are from an earlier revision.
+- [x] Deployed revision verified in headless desktop Chromium on 2 Dec (e2e.mjs + demo-smoke.mjs). Still to check by hand: upload of a real phone photo, optional AI boost, print/PDF.
 - [ ] (Strongly recommended) Have a clinician and a Hindi speaker review the wording (ranges in `src/analytes.js`, patterns in `src/analyze.js`); try the app with 2-3 intended users on the synthetic samples and note what confused them (do not claim results you did not measure).
 - [ ] Have a Hindi speaker skim the Hindi strings (in the app and `src/analytes.js`); tell Claude any corrections.
 - [ ] Record the 2-3 minute demo video following the script above; upload to YouTube (public or unlisted) or Vimeo.
 - [ ] Create the Devpost project: paste the name, tagline and the 6 answers above; add the "Built with" tags.
 - [ ] Select track: Women's Health & Wellness. Tick Best AI Project if offered.
-- [ ] Add the repo link, the live URL and the video link; upload at least 2 screenshots from `screenshots/`.
+- [ ] Add the repo link, the live URL and the video link; upload at least 2 screenshots from `screenshots/` (prefer the `00-*` ones).
 - [ ] Confirm the AI-disclosure line is in the description.
 - [ ] Press Submit before the deadline (Devpost shows 13 Dec 5:00 PM EST = 14 Dec 03:30 IST).

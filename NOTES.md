@@ -1,7 +1,7 @@
 # NOTES (for the next session)
 
-## State (local follow-up, 2 December 2026)
-Latest changes are LOCAL ONLY, not deployed or browser-verified. Prior deployed version: repo https://github.com/Nishantbhavsar2009/reportrani, live https://hackathon-girls-who-code.vercel.app
+## State (2 December 2026, evening)
+Current master (incl. N1/N2 and the hero demo, see IMPROVEMENTS_2DEC.md) is DEPLOYED with `vercel --prod --yes` and verified: e2e.mjs + demo-smoke.mjs pass against the live URL (headless desktop Chromium works again on this machine). Not checked on a real phone. Deployment: repo https://github.com/Nishantbhavsar2009/reportrani, live https://hackathon-girls-who-code.vercel.app
 (Vercel project `hackathon-girls-who-code`, branch `master`). Full Node suite includes parser/analysis, UI orchestration, OCR queue and semantic loader tests; assertion-based E2E (`scripts/e2e.mjs`),
 `scripts/semantic-test.mjs` (optional AI), `scripts/photo-test.mjs` (degraded-photo evidence -> `evidence/photo-test.json`).
 REVIEW.md (6.5/10) and REVIEW2.md (6.9/10) are kept in the repo.

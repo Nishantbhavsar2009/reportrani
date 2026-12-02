@@ -4,13 +4,15 @@ Photograph or upload a lab report. ReportRani reads it **on your device**, compa
 reference ranges**, explains it in plain **English and Hindi**, spots women-relevant patterns (iron-deficiency anaemia,
 thyroid, vitamin D/B12, sugar, lipids) and writes a list of **questions to ask your doctor**. Nothing is uploaded.
 
-- **Live demo:** https://hackathon-girls-who-code.vercel.app (no sign-up; click "Try a sample")
+- **Live demo:** https://hackathon-girls-who-code.vercel.app (no sign-up; tap **"See it work on a sample report"**, one tap to a full result)
 - **Track:** Women's Health & Wellness (InnovateHER, Girls Who Code)
 - **Not medical advice and not a diagnosis.** Educational only.
-- **Local update, 2 December 2026:** the latest fixes have not been deployed. The live URL and screenshots may show an earlier revision; browser/image checks for this revision remain pending.
+- **Status, 2 December 2026:** the live URL serves the current `master`. `scripts/e2e.mjs` and `scripts/demo-smoke.mjs` pass against it in headless desktop Chromium; real-phone checks are still to do.
 
-![home](screenshots/01-home.png)
-![results](screenshots/02-results-top.png)
+**30-second judge path:** open the link → read the 3-step "How the AI works" box → tap the button → the result opens with the pattern ("Anaemia with signs of low iron") and the questions for your doctor → tap हिन्दी.
+
+![first screen](screenshots/00-first-screen-desktop.png)
+![results on a phone-sized screen](screenshots/00-demo-results-mobile.png)
 
 ## How it works
 1. **OCR in the browser:** tesseract.js; the wasm engine, worker and English language data are self-hosted in `/tesseract`, so there is no CDN call and no upload. Two preprocessing passes (contrast-stretched grayscale and adaptive-threshold black/white) are run. Two passes can recover missing reads; **if they disagree on a number, the app does not pick one: it asks you to confirm** against your paper report.
@@ -25,7 +27,7 @@ Why not a generative LLM for explanations? Hallucinated medical text is unaccept
 ## Privacy
 No backend, no analytics, no cookies, no localStorage; report processing uses page/worker memory. "Clear and start over" clears displayed results, typed values, profile and the source-image URL; late results are ignored. In-flight OCR or model work may finish internally; reset is not a guarantee of immediate memory erasure. On a shared device also close the tab after use.
 CSP restricts network access to this origin plus Hugging Face / jsDelivr (only used if the optional AI boost is ticked).
-A prior developer headless Chromium run reported only this host with the boost off. Fresh browser/network verification of the current revision is pending; source inspection shows no report upload endpoint.
+On 2 December a headless Chromium run of `scripts/e2e.mjs` against the live URL recorded requests only to this host with the boost off; source inspection shows no report upload endpoint.
 
 ## Supported tests
 Hb, RBC, haematocrit, MCV, MCH, MCHC, RDW, WBC, platelets, ferritin, serum iron, TIBC, transferrin saturation, TSH, Free T4,
@@ -52,13 +54,14 @@ npm run dev        # copies OCR assets, serves http://localhost:5173
 npm test           # full Node suite: parser/analysis + UI orchestration + OCR queue + model loading
 node --test --experimental-test-coverage tests/  # coverage of imported modules; VM-run UI/OCR/model code excluded
 npm run build && npx vite preview --port 4173
+node scripts/demo-smoke.mjs http://localhost:4173/ --shots  # judge path: one-tap demo, order, keyboard tabs, mobile
 node scripts/e2e.mjs http://localhost:4173/      # headless E2E with assertions (values, Hindi, clear, conflict flow, hosts, errors)
 node scripts/semantic-test.mjs                   # optional AI boost check (needs network)
 node scripts/photo-test.mjs                      # degraded-photo robustness probe
 node scripts/make-samples.mjs                    # regenerate the synthetic sample images
 ```
 
-The UI integration tests execute the real page and application code with a small DOM and mocked browser/OCR/model APIs. They do not establish actual image OCR, model accuracy, layout, printing or network behavior. See `CODEX_CHANGES.md` for fresh results and blocked checks.
+The UI integration tests execute the real page and application code with a small DOM and mocked browser/OCR/model APIs. They do not establish actual image OCR, model accuracy, layout, printing or network behavior. `scripts/e2e.mjs` and `scripts/demo-smoke.mjs` cover the real browser path (OCR on the three synthetic samples, layout order, keyboard tabs, mobile overflow, network hosts).
 
 ## Stack
 Vite, vanilla JS (no framework), tesseract.js 7, @huggingface/transformers (opt-in), Vercel static hosting.

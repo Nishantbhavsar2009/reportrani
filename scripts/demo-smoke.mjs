@@ -21,7 +21,7 @@ for (const [name, vp] of [['desktop', { width: 1280, height: 860 }], ['mobile', 
   await btn.click();
   await p.waitForSelector('#results .pat', { timeout: 120000 });
   const secs = ((Date.now() - t0) / 1000).toFixed(1);
-  console.log(`INFO ${name}: demo tap -> pattern shown in ${secs}s on this machine (local server; not a phone measurement)`);
+  console.log(`INFO ${name}: demo tap -> pattern shown in ${secs}s on this machine against ${url} (headless desktop Chromium; not a phone measurement)`);
   ok((await p.locator('#results .pat h3').first().innerText()).includes('Anaemia with signs of low iron'), `${name}: iron pattern shown`);
   ok((await p.locator('#questions + ol li').count()) > 0, `${name}: doctor questions shown`);
   const order = await p.$$eval('#results > .card h2', (hs) => hs.map((h) => h.textContent.trim()));
