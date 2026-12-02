@@ -47,6 +47,14 @@ const UI = {
     mild: 'mild', moderate: 'moderate', severe: 'severe', sevLbl: 'Anaemia severity (WHO)',
     privDetail: 'The OCR engine, its language data and all analysis run in this page. No report image or text is sent anywhere.',
     semFound: (n) => `AI matched ${n} unusual test name(s).`,
+    demo: 'See it work on a sample report',
+    demoNote: 'One tap. A synthetic report (fictional patient) goes through the same on-device reader as your photo. The first run downloads the reader once.',
+    howTitle: 'How the AI works, and why it asks instead of guessing',
+    how1t: 'It reads on your device. ', how1: 'Tesseract OCR, a neural-network text reader, runs inside this page and reads the image twice with two different image treatments. Nothing is uploaded.',
+    how2t: 'It checks against cited ranges. ', how2: 'Transparent rules match each number and its unit to published adult ranges (WHO, ADA, NIH and others) and look for patterns worth raising, such as low haemoglobin with low ferritin.',
+    how3t: 'It asks when unsure. ', how3: 'If the two readings disagree, a unit is unclear or a number is implausible, it shows you the exact line and asks you to confirm. We chose not to let a chatbot write health explanations, because a confident wrong answer is worse than a question.',
+    jumpQ: 'Jump to questions for your doctor',
+    details: 'Details: what was checked, your image and what the reader saw',
   },
   hi: {
     h1: 'अपनी ब्लड रिपोर्ट समझें। निजी तौर पर।',
@@ -87,6 +95,14 @@ const UI = {
     mild: 'हल्का', moderate: 'मध्यम', severe: 'गंभीर', sevLbl: 'एनीमिया की गंभीरता (WHO)',
     privDetail: 'OCR इंजन, उसका भाषा डेटा और पूरा विश्लेषण इसी पेज में चलता है। कोई रिपोर्ट इमेज या टेक्स्ट कहीं नहीं भेजा जाता।',
     semFound: (n) => `AI ने ${n} असामान्य टेस्ट नाम पहचाने।`,
+    demo: 'नमूना रिपोर्ट पर इसे काम करते देखें',
+    demoNote: 'एक टैप। एक काल्पनिक रिपोर्ट (काल्पनिक मरीज़) उसी ऑन-डिवाइस रीडर से पढ़ी जाती है जिससे आपकी फ़ोटो। पहली बार रीडर एक बार डाउनलोड होता है।',
+    howTitle: 'AI कैसे काम करता है, और अंदाज़ा लगाने के बजाय पूछता क्यों है',
+    how1t: 'यह आपके डिवाइस पर पढ़ता है। ', how1: 'Tesseract OCR, एक न्यूरल-नेटवर्क टेक्स्ट रीडर, इसी पेज में चलता है और इमेज को दो अलग तरीकों से दो बार पढ़ता है। कुछ भी अपलोड नहीं होता।',
+    how2t: 'यह स्रोत-सहित सीमाओं से मिलाता है। ', how2: 'साफ़, जाँचे जा सकने वाले नियम हर संख्या और उसकी यूनिट को प्रकाशित वयस्क सीमाओं (WHO, ADA, NIH आदि) से मिलाते हैं और ऐसे पैटर्न ढूँढते हैं जिन पर बात करनी चाहिए, जैसे कम हीमोग्लोबिन के साथ कम फ़ेरिटिन।',
+    how3t: 'शक होने पर यह पूछता है। ', how3: 'अगर दोनों रीडिंग अलग हों, यूनिट साफ़ न हो या संख्या असंभव लगे, तो यह आपको वही पंक्ति दिखाकर पुष्टि माँगता है। हमने स्वास्थ्य की व्याख्या चैटबॉट से नहीं लिखवाई, क्योंकि भरोसे से दिया गया गलत जवाब एक सवाल से बुरा है।',
+    jumpQ: 'डॉक्टर से पूछने के सवालों पर जाएँ',
+    details: 'विवरण: क्या जाँचा गया, आपकी इमेज और रीडर ने क्या पढ़ा',
   },
 };
 
@@ -98,6 +114,8 @@ function applyChrome() {
   const l = L();
   document.documentElement.lang = state.lang === 'hi' ? 'hi' : 'en';
   $('h1').textContent = l.h1; $('lead').textContent = l.lead;
+  $('demoBtn').textContent = l.demo; $('demoNote').textContent = l.demoNote; $('howTitle').textContent = l.howTitle;
+  for (const k of ['how1', 'how2', 'how3']) { $(k + 't').textContent = l[k + 't']; $(k).textContent = l[k]; }
   $('privBadge').textContent = l.priv; $('privBadge').title = l.privDetail;
   $('legSex').textContent = l.sex; $('sexF').textContent = l.F; $('sexM').textContent = l.M;
   $('pregLbl').textContent = l.preg;
@@ -119,8 +137,8 @@ function applyChrome() {
 
 function renderSamples() {
   $('samples').innerHTML = SAMPLES.map((s) => `
-    <button class="sample" data-id="${s.id}">
-      <img src="${import.meta.env.BASE_URL}samples/${s.id}.png" alt="${esc(s.title)} (synthetic report image)" loading="lazy" width="400" height="300" />
+    <button class="sample" type="button" data-id="${s.id}">
+      <img src="${import.meta.env.BASE_URL}samples/${s.id}.png" alt="" loading="lazy" width="400" height="300" />
       <span class="s"><span class="tag">${L().syn}</span><b>${esc(state.lang === 'hi' ? s.title_hi : s.title)}</b><small>${esc(state.lang === 'hi' ? s.blurb_hi : s.blurb)}</small></span>
     </button>`).join('');
   document.querySelectorAll('.sample').forEach((b) => b.addEventListener('click', () => runSample(b.dataset.id)));
@@ -144,7 +162,7 @@ function setStatus(msg, pct) {
   const s = $('status');
   s.hidden = !msg;
   $('statusTxt').textContent = msg || '';
-  if (pct != null) $('fill').style.width = Math.round(pct * 100) + '%';
+  if (pct != null) { $('fill').style.width = Math.round(pct * 100) + '%'; $('bar').setAttribute('aria-valuenow', Math.round(pct * 100)); }
 }
 
 // Every operation owns a run id taken at its very start (before any await, including the sample fetch).
@@ -327,30 +345,34 @@ function renderResults() {
       return `<div class="grp-h">${esc(tr(GROUPS[g]))}</div><div class="rows">${rs.map(rowHtml).join('')}</div>`;
     }).join('');
 
+  // Order chosen for a reader with little time: summary -> anything to confirm -> patterns -> doctor questions -> every value -> details.
   res.innerHTML = `
   <div class="card">
-    <h2>${l.resTitle} <small style="font-weight:400;color:var(--mut)">(${l.found(rows.length)})</small></h2>
+    <h2 id="resTitle" tabindex="-1">${l.resTitle} <small style="font-weight:400;color:var(--mut)">(${l.found(rows.length)})</small></h2>
     <div class="summary"><span class="chip normal">${nNormal} ${l.normal}</span><span class="chip watch">${nWatch} ${l.watch}</span><span class="chip out">${nOut} ${l.out}</span></div>
-    ${checkCard()}
-    ${state.semNote ? `<p class="note">${esc(state.semNote)}</p>` : ''}
     <div class="disc" role="note"><b>${l.verify}</b><details><summary>${l.discMore}</summary><p>${l.disc}</p></details></div>
-    ${sourceImage()}
+    ${state.semNote ? `<p class="note">${esc(state.semNote)}</p>` : ''}
   </div>
   ${conflictCard()}
   <div class="card"><h2>${l.patterns}</h2>
     ${patterns.length ? patterns.map((p) => `<div class="pat ${p.level}"><h3>${esc(tr(p.title))}</h3><p>${esc(tr(p.body))}</p>${p.nfhs ? `<p class="src">${l.nfhs}</p>` : ''}</div>`).join('') : `<p>${l.none}</p>`}
+    <p class="noprint"><a href="#questions">${l.jumpQ}</a></p>
+  </div>
+  <div class="card"><h2 id="questions">${l.questions}</h2><ol class="q">${questions.map((q) => `<li>${esc(tr(q))}</li>`).join('')}</ol>
+    <div class="row noprint"><button class="btn" id="printBtn" type="button">${l.print}</button><button class="btn ghost" id="clearBtn" type="button">${l.clear}</button></div>
   </div>
   <div class="card"><h2>${l.allValues}</h2>${groups}</div>
-  <div class="card"><h2>${l.questions}</h2><ol class="q">${questions.map((q) => `<li>${esc(tr(q))}</li>`).join('')}</ol>
-    <div class="row noprint"><button class="btn" id="printBtn">${l.print}</button><button class="btn ghost" id="clearBtn">${l.clear}</button></div>
-  </div>
-  <div class="card">${state.mode === 'ocr' ? ocrBox() : ''}
+  <div class="card"><h2>${l.details}</h2>
+    ${checkCard()}
+    ${sourceImage()}
+    ${state.mode === 'ocr' ? ocrBox() : ''}
     <details><summary>${l.sources}</summary><ul class="src-list">${[...usedSources].map((s) => `<li>${esc(SOURCES[s].label)}. <a href="${SOURCES[s].url}" target="_blank" rel="noopener noreferrer">link</a></li>`).join('')}</ul></details>
   </div>`;
   bindOcrBox(); bindConflicts();
   $('printBtn').addEventListener('click', () => window.print());
   $('clearBtn').addEventListener('click', clearAll);
   res.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  $('resTitle')?.focus?.({ preventScroll: true });
 }
 
 function rowHtml(r) {
@@ -427,11 +449,22 @@ function syncSex() {
   $('triWrap').hidden = !(state.sex === 'F' && state.pregnant);
 }
 
-function showTab(which) {
-  for (const [t, p] of [['tabUp', 'paneUp'], ['tabSample', 'paneSample'], ['tabManual', 'paneManual']]) {
+const TABS = [['tabSample', 'paneSample'], ['tabUp', 'paneUp'], ['tabManual', 'paneManual']];
+function showTab(which, focus = false) {
+  for (const [t, p] of TABS) {
     const on = t === which;
-    $(t).classList.toggle('on', on); $(t).setAttribute('aria-selected', on); $(p).hidden = !on;
+    $(t).classList.toggle('on', on); $(t).setAttribute('aria-selected', on); $(t).setAttribute('tabindex', on ? '0' : '-1'); $(p).hidden = !on;
   }
+  if (focus) $(which).focus?.();
+}
+// WAI-ARIA tabs pattern: arrow keys / Home / End move between tabs.
+function tabKeys(e) {
+  const ids = TABS.map(([t]) => t);
+  const i = ids.indexOf(e.currentTarget?.id ?? e.target?.id);
+  const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: ids.length - 1 }[e.key];
+  if (i < 0 || next == null) return;
+  e.preventDefault();
+  showTab(ids[(next + ids.length) % ids.length], true);
 }
 
 function init() {
@@ -444,6 +477,12 @@ function init() {
   $('preg').onchange = (e) => { state.pregnant = e.target.checked; if (!state.pregnant) { state.trimester = ''; $('tri').value = ''; } $('triWrap').hidden = !(state.sex === 'F' && state.pregnant); if (state.items.length) renderResults(); };
   $('tri').onchange = (e) => { state.trimester = e.target.value; if (state.items.length) renderResults(); };
   $('tabUp').onclick = () => showTab('tabUp'); $('tabSample').onclick = () => showTab('tabSample'); $('tabManual').onclick = () => showTab('tabManual');
+  for (const [t] of TABS) $(t).addEventListener('keydown', tabKeys);
+  $('demoBtn').onclick = () => {
+    showTab('tabSample');
+    runSample('sample-iron');
+    $('status').scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+  };
   const pick = (f) => { if (f && f.type.startsWith('image/')) runOcr(f); else if (f) showError('Please choose an image (JPG or PNG).'); };
   $('file').onchange = (e) => pick(e.target.files[0]);
   $('cam').onchange = (e) => pick(e.target.files[0]);

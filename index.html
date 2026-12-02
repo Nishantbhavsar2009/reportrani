@@ -17,7 +17,7 @@
     <div class="top-r">
       <span class="pill priv" id="privBadge"></span>
       <div class="seg" role="group" aria-label="Language">
-        <button id="langEn" class="on" aria-pressed="true">EN</button><button id="langHi" aria-pressed="false">हिन्दी</button>
+        <button type="button" id="langEn" class="on" aria-pressed="true">EN</button><button type="button" id="langHi" aria-pressed="false" lang="hi">हिन्दी</button>
       </div>
     </div>
   </header>
@@ -26,26 +26,38 @@
     <section class="hero">
       <h1 id="h1"></h1>
       <p class="lead" id="lead"></p>
+      <div class="hero-cta">
+        <button class="btn big" id="demoBtn" type="button"></button>
+        <span class="note" id="demoNote"></span>
+      </div>
+      <section class="how" aria-labelledby="howTitle">
+        <h2 id="howTitle"></h2>
+        <ol>
+          <li><b id="how1t"></b><span id="how1"></span></li>
+          <li><b id="how2t"></b><span id="how2"></span></li>
+          <li><b id="how3t"></b><span id="how3"></span></li>
+        </ol>
+      </section>
     </section>
 
     <section class="card" id="inputCard" aria-labelledby="stepTitle">
       <div class="profile">
         <fieldset class="seg-field"><legend id="legSex"></legend>
           <div class="seg" role="group">
-            <button id="sexF" class="on" aria-pressed="true"></button><button id="sexM" aria-pressed="false"></button>
+            <button type="button" id="sexF" class="on" aria-pressed="true"></button><button type="button" id="sexM" aria-pressed="false"></button>
           </div></fieldset>
         <label class="chk" id="pregWrap"><input type="checkbox" id="preg" /> <span id="pregLbl"></span></label>
         <label class="tri" id="triWrap" hidden><span id="triLbl"></span> <select id="tri"><option value="" id="triNone"></option><option value="1" id="tri1"></option><option value="2" id="tri2"></option><option value="3" id="tri3"></option></select></label>
       </div>
 
       <h2 id="stepTitle"></h2>
-      <div class="tabs" role="tablist">
-        <button role="tab" id="tabSample" class="on" aria-selected="true"></button>
-        <button role="tab" id="tabUp" aria-selected="false"></button>
-        <button role="tab" id="tabManual" aria-selected="false"></button>
+      <div class="tabs" role="tablist" aria-labelledby="stepTitle">
+        <button type="button" role="tab" id="tabSample" aria-controls="paneSample" class="on" aria-selected="true"></button>
+        <button type="button" role="tab" id="tabUp" aria-controls="paneUp" tabindex="-1" aria-selected="false"></button>
+        <button type="button" role="tab" id="tabManual" aria-controls="paneManual" tabindex="-1" aria-selected="false"></button>
       </div>
 
-      <div id="paneUp" class="pane" hidden>
+      <div id="paneUp" class="pane" role="tabpanel" aria-labelledby="tabUp" hidden>
         <label class="drop" id="drop" tabindex="0">
           <input type="file" id="file" accept="image/*" hidden />
           <span class="drop-big" id="dropBig"></span>
@@ -57,21 +69,21 @@
         </div>
       </div>
 
-      <div id="paneSample" class="pane">
+      <div id="paneSample" class="pane" role="tabpanel" aria-labelledby="tabSample">
         <p class="note" id="sampleNote"></p>
         <div class="samples" id="samples"></div>
       </div>
 
-      <div id="paneManual" class="pane" hidden>
+      <div id="paneManual" class="pane" role="tabpanel" aria-labelledby="tabManual" hidden>
         <p class="note" id="manualNote"></p>
         <form id="manualForm" autocomplete="off"></form>
-        <div class="row"><button class="btn" id="manualGo"></button></div>
+        <div class="row"><button class="btn" id="manualGo" type="button"></button></div>
       </div>
 
       <div class="row"><button class="btn ghost" id="clearTop" type="button"></button></div>
       <label class="chk ai"><input type="checkbox" id="semOn" /> <span id="semLbl"></span></label>
       <div class="status" id="status" role="status" aria-live="polite" hidden>
-        <div class="bar"><div class="fill" id="fill"></div></div><span id="statusTxt"></span>
+        <div class="bar" role="progressbar" id="bar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="fill" id="fill"></div></div><span id="statusTxt"></span>
       </div>
     </section>
 

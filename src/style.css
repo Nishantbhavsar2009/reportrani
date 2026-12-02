@@ -88,3 +88,16 @@ textarea{width:100%;min-height:180px;font:13px/1.4 ui-monospace,Menlo,monospace;
 .chk-card{background:#f6f1f4;border-radius:12px;padding:10px 14px;font-size:.9rem;margin:10px 0}.chk-card ul{margin:6px 0 0;padding-left:20px}
 .srcimg{max-width:100%;border:1px solid var(--line);border-radius:10px;margin-top:8px}
 @media (max-width:520px){.top{position:static}.hero{padding-top:8px}h1{font-size:1.5rem}.lead{font-size:1rem}}
+/* Hero: one-tap demo + how the AI works */
+.hero-cta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:18px 0 4px}
+.btn.big{font-size:1.08rem;padding:14px 26px;box-shadow:0 4px 14px #8a2b5c33}
+.hero-cta .note{margin:0;max-width:46ch;font-size:.86rem}
+.how{margin:18px 0 0;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px 18px}
+.how h2{font-size:1rem;margin:0 0 8px;color:var(--plum-d)}
+.how ol{margin:0;padding-left:22px;display:grid;gap:8px;font-size:.93rem;color:var(--mut)}
+.how b{color:var(--ink)}
+@media (min-width:860px){.how ol{grid-template-columns:repeat(3,1fr);gap:18px;padding-left:18px}}
+.sample:focus-visible,.drop:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #e8a3c6;outline-offset:2px}
+#resTitle:focus{outline:none}
+@media (max-width:520px){.btn.big{width:100%}.hero-cta .note{max-width:none}}
+@media print{.hero-cta,.how,.noprint{display:none!important}}
