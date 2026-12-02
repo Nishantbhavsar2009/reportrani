@@ -13,7 +13,7 @@ const UI = {
     priv: 'Runs on your device. Nothing uploaded.',
     sex: 'Reference ranges for', F: 'Female', M: 'Male', preg: 'I am pregnant',
     tri: 'Trimester', triNone: 'Select', tri1: '1st', tri2: '2nd', tri3: '3rd',
-    checked: (f, n) => `Checked ${n} supported tests; found ${f}.`, notFound: 'Supported tests not found in this report:', rejHead: 'Lines recognised but NOT used:', recov: 'also read, not used',
+    checked: (f, n) => `Checked ${n} supported tests; found ${f}.`, notFound: 'Supported tests not found in this report:', rejHead: 'Lines recognised but NOT used:', recov: 'Other readings of tests that were recovered from the second pass (not used)',
     unmatchedHead: 'Other lines with numbers that ReportRani does not interpret (not assessed):', notFull: 'This is not an assessment of your whole report: only the supported tests listed here were checked.',
     confHead: 'Please confirm these numbers before we interpret them', confBody: 'The two readings of your report disagreed, so we will not guess. Pick the one that matches your paper report, or type the right number.', confOther: 'Other value:', confGo: 'Confirm and explain',
     typedErr: 'Please fix these entries:', typed: 'typed by you',
@@ -52,7 +52,7 @@ const UI = {
     priv: 'आपके डिवाइस पर चलता है। कुछ अपलोड नहीं।',
     sex: 'सामान्य सीमाएँ किसके लिए', F: 'महिला', M: 'पुरुष', preg: 'मैं गर्भवती हूँ',
     tri: 'तिमाही', triNone: 'चुनें', tri1: 'पहली', tri2: 'दूसरी', tri3: 'तीसरी',
-    checked: (f, n) => `${n} समर्थित टेस्ट जाँचे गए; ${f} मिले।`, notFound: 'इस रिपोर्ट में नहीं मिले समर्थित टेस्ट:', rejHead: 'पहचानी गईं पर इस्तेमाल नहीं की गईं पंक्तियाँ:', recov: 'यह भी पढ़ा गया, इस्तेमाल नहीं',
+    checked: (f, n) => `${n} समर्थित टेस्ट जाँचे गए; ${f} मिले।`, notFound: 'इस रिपोर्ट में नहीं मिले समर्थित टेस्ट:', rejHead: 'पहचानी गईं पर इस्तेमाल नहीं की गईं पंक्तियाँ:', recov: 'दूसरे पास से सुधारे गए टेस्ट की अन्य रीडिंग (इस्तेमाल नहीं)',
     unmatchedHead: 'अन्य पंक्तियाँ जिनमें संख्याएँ हैं पर ReportRani उनकी व्याख्या नहीं करता (आँकी नहीं गईं):', notFull: 'यह आपकी पूरी रिपोर्ट का आकलन नहीं है: केवल यहाँ सूचीबद्ध समर्थित टेस्ट जाँचे गए हैं।',
     confHead: 'व्याख्या से पहले कृपया ये संख्याएँ पक्की करें', confBody: 'आपकी रिपोर्ट की दो रीडिंग आपस में मेल नहीं खाईं, इसलिए हम अंदाज़ा नहीं लगाएँगे। जो आपकी कागज़ी रिपोर्ट से मिले उसे चुनें, या सही संख्या लिखें।', confOther: 'अन्य मान:', confGo: 'पक्का करें और समझाएँ',
     typedErr: 'कृपया ये प्रविष्टियाँ सुधारें:', typed: 'आपने डाला',
@@ -246,7 +246,8 @@ function checkCard() {
   const rej = state.rejected;
   const li = (x) => `<li>${esc(x)}</li>`;
   return `<div class="chk-card"><b>${l.checked(found.size, ANALYTES.length)}</b> ${l.notFull}
-    ${rej.length ? `<p><b>${l.rejHead}</b></p><ul>${rej.map((r) => li(`${r.line}: ${r.reason}${r.recovered ? ' (' + l.recov + ')' : ''}`)).join('')}</ul>` : ''}
+    ${rej.filter((r) => !r.recovered).length ? `<p><b>${l.rejHead}</b></p><ul>${rej.filter((r) => !r.recovered).map((r) => li(`${r.line}: ${r.reason}`)).join('')}</ul>` : ''}
+    ${rej.some((r) => r.recovered) ? `<details><summary>${l.recov}</summary><ul>${rej.filter((r) => r.recovered).map((r) => li(`${r.line}: ${r.reason}`)).join('')}</ul></details>` : ''}
     <details><summary>${l.notFound}</summary><p>${esc(missing.join(', ') || '-')}</p></details>
     ${state.unmatched.length ? `<details><summary>${l.unmatchedHead}</summary><ul>${state.unmatched.map(li).join('')}</ul></details>` : ''}
   </div>`;
