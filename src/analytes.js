@@ -60,7 +60,10 @@ const t = (en, hi) => ({ en, hi });
 // so it carries an alternative reading and the user is asked to confirm. An absent unit is read as the canonical unit (never guessed from magnitude);
 // an unrecognised unit is rejected. First entry of each list is the canonical unit.
 const id = (v) => v;
-const per = (rx, fn = id, alt = null) => ({ re: rx, f: fn, alt });
+const per = (rx, fn = id, alt = null, cuts = null) => ({ re: rx, f: fn, alt, cuts });
+// cuts: [published cut-off in THIS unit, the same cut-off in the canonical unit]. Published SI equivalents are rounded
+// (ADA: 100 mg/dL = 5.6 mmol/L, but 5.58 mmol/L converts to 100.5 mg/dL), so a value between the two is ambiguous
+// and is refused by the parser rather than classified either way.
 const COUNT_PER_UL = /^(\/?(c?u?mm|ul|mm3|cmm)|cells\/(c?u?mm|ul|mm3|cmm))$/;
 export const UNITS = {
   hb: [per(/^(g\/?dl|gm\/?dl|gms?%|gm%)$/), per(/^g\/l$/, (v) => v / 10)],
@@ -79,10 +82,10 @@ export const UNITS = {
   tsh: [per(/^(miu\/l|uiu\/ml|mu\/l|m[il1]u[\/ul1]?l)$/)], // last form: common OCR garbles of mIU/L
   ft4: [per(/^ng\/dl$/), per(/^(pg\/ml|ng\/l)$/, (v) => v / 10), per(/^pmol\/l$/, (v) => v / 12.87)],
   ft3: [per(/^(pg\/ml|ng\/l)$/), per(/^pmol\/l$/, (v) => v / 1.536), per(/^ng\/dl$/, (v) => v * 10)],
-  vitd: [per(/^(ng\/ml|ug\/l)$/), per(/^nmol\/l$/, (v) => v / 2.496)],
+  vitd: [per(/^(ng\/ml|ug\/l)$/), per(/^nmol\/l$/, (v) => v / 2.496, null, [[50, 20], [75, 30]])], // Holick 2011: 20 ng/mL (50 nmol/L), 30 ng/mL (75 nmol/L)
   b12: [per(/^(pg\/ml|ng\/l)$/), per(/^pmol\/l$/, (v) => v * 1.355)],
-  hba1c: [per(/^(%|percent)$/), per(/^mmol\/mol$/, (v) => v / 10.929 + 2.15)],
-  fbs: [per(/^(mg\/dl|mg%)$/), per(/^mmol\/l$/, (v) => v * 18.016)],
+  hba1c: [per(/^(%|percent)$/), per(/^mmol\/mol$/, (v) => v / 10.929 + 2.15, null, [[39, 5.7], [48, 6.5]])], // ADA: 5.7% (39 mmol/mol), 6.5% (48 mmol/mol)
+  fbs: [per(/^(mg\/dl|mg%)$/), per(/^mmol\/l$/, (v) => v * 18.016, null, [[5.6, 100], [7.0, 126]])], // ADA: 100 mg/dL (5.6 mmol/L), 126 mg/dL (7.0 mmol/L)
   chol: [per(/^(mg\/dl|mg%)$/), per(/^mmol\/l$/, (v) => v * 38.67)],
   ldl: [per(/^(mg\/dl|mg%)$/), per(/^mmol\/l$/, (v) => v * 38.67)],
   hdl: [per(/^(mg\/dl|mg%)$/), per(/^mmol\/l$/, (v) => v * 38.67)],
@@ -103,7 +106,7 @@ export function toCanonical(a, value, unitTok) {
 export function toCanonicalDetail(a, value, unitTok) {
   const u = normaliseUnit(unitTok);
   if (!u) return { v: value, alt: null };
-  for (const x of a.units) if (x.re.test(u)) return { v: x.f(value), alt: x.alt ? x.alt(value) : null };
+  for (const x of a.units) if (x.re.test(u)) return { v: x.f(value), alt: x.alt ? x.alt(value) : null, cuts: x.cuts };
   return null;
 }
 
@@ -239,7 +242,7 @@ export const ANALYTES = [
   {
     id: 'iron', group: 'iron', unit: 'ug/dL', plaus: [5, 600], dec: 0,
     name: t('Serum iron', 'सीरम आयरन'),
-    aliases: ['(serum\\s+)?iron(?=\\s*(,\\s*serum)?\\s*(\\(|[<>]?\\d|\\s|$))(?!\\s+(binding|sat|stor|defic|studies|profile))'],
+    aliases: ['(serum\\s+)?iron(?=\\s*(,\\s*serum)?\\s*[:=]?\\s*(\\(|\\[|[<>]?\\d|\\s|$)|,\\s*(u|mc)g(\\/|%)|,\\s*umol\\/)(?!\\s+(binding|sat|stor|defic|studies|profile))'],
     ranges: { F: f(40, 150), M: f(65, 175) },
     src: ['medlineplus'],
     units: UNITS.iron,

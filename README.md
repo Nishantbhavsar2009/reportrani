@@ -71,6 +71,30 @@ node scripts/make-samples.mjs                    # regenerate the synthetic samp
 
 The UI integration tests execute the real page and application code with a small DOM and mocked browser/OCR/model APIs. They do not establish actual image OCR, model accuracy, layout, printing or network behavior. `scripts/e2e.mjs` and `scripts/demo-smoke.mjs` cover the real browser path (OCR on the three synthetic samples, layout order, keyboard tabs, mobile overflow, network hosts).
 
+## Evaluation / Testing
+**Invariant suite (`tests/invariants.test.js`): "the same lab value written different ways gets the same interpretation; anything ambiguous is refused, never silently changed".** A small seeded generator (seed 20261202, no extra dependencies) writes 6 random values for each of the 24 supported tests. Values stay at least 4% away from every cut-off. Each value is written in many equivalent ways:
+- the unit before or after the value, in `()` or `[]`, or glued to the number;
+- other spellings and letter cases of the unit (`g/dL`, `gm%`, `G/DL`; `x10^3/uL`, `K/uL`; and so on);
+- SI or conventional units where the app converts them (g/L and g/dL, mmol/L and mg/dL for glucose and lipids, mmol/mol and % for HbA1c, nmol/L, pmol/L, umol/L, /cumm, lakhs);
+- extra whitespace, tabs, `:` and `=` separators, decimal commas, trailing zeros, and western or Indian digit grouping (`1,50,000`);
+- the printed reference range present or absent, in five notations.
+
+One run produces **38,936 text forms**. Each form is checked under 3 profiles (woman, man, pregnant woman in the second trimester). Forms are grouped into 270 same-number groups and 126 cross-unit comparisons, and each group must give the same canonical value, status, anaemia severity and patterns. The run also has:
+- **2,178 refusal cases:** unknown units (bare or bracketed, before or after the value), conflicting units, and malformed, signed or bounded numbers must each be listed as refused, never interpreted or converted;
+- **568 threshold cases:** every cut-off the app cites, through both the text (OCR) path and manual entry, plus the published SI cut-offs. Each cut-off is tested exactly at the value and a hair (0.001) below it (or above, for inclusive upper limits). The suite covers HbA1c 5.7/6.5 %, fasting glucose 100/126 mg/dL, lipid cut-offs, WHO haemoglobin and severity cut-offs including pregnancy trimesters, ferritin, B12 and vitamin D;
+- **19 ambiguity cases:** `1,500` ferritin (thousands separator or decimal comma?) and iron/TIBC `ug/L` must go to the confirmation card.
+
+Against the previous revision, 29 of the 35 invariant tests failed. Fixes made from those failures:
+- Unknown single-word units in brackets before the value were dropped; they are now refused.
+- `L/L` lost its first `L` as a "low" flag.
+- A number glued to an exponent (`265.610^3/uL`) was misread as 265.61.
+- Converted values were rounded to 3 decimals, so 119.999 g/L became 12.000 g/dL, on the anaemia cut-off.
+- A value between a published SI cut-off and the converted conventional one (for example 5.58 mmol/L: below ADA's 5.6 mmol/L, but 100.5 mg/dL) was classified. It is now refused with an explanation. The same applies to HbA1c 39/48 mmol/mol and vitamin D 50/75 nmol/L.
+- `1,500` was read silently as 1500; both readings are now offered when both are plausible.
+- A known unit written before the value (`Haemoglobin, g/dL 12.4`), "Iron:" with a colon, iron with a bracketed unit, and 7-digit counts were not read. Those were safe refusals, and they are now supported.
+
+These are synthetic text inputs that test the parser and the rules. They are not an accuracy measurement on real reports or photos, and they are not a clinical validation.
+
 ## Stack
 Vite, vanilla JS (no framework), tesseract.js 7, @huggingface/transformers (opt-in), Vercel static hosting.
 

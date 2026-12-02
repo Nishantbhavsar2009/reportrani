@@ -306,7 +306,7 @@ function conflictCard() {
   return `<div class="card"><div class="conf" role="alert"><h3>${l.confHead}</h3><p>${l.confBody}</p>
     <form id="confForm">${state.conflicts.map((c) => {
       const a = ANALYTES.find((x) => x.id === c.id);
-      return `<fieldset><legend><b>${esc(tr(a.name))}</b> (${esc(a.unit)})</legend>${c.candidates.map((k, n) => `<label><input type="radio" name="c-${c.id}" value="${k.value}" ${n === 0 ? '' : ''}/> <b>${k.value}</b> <code>${esc(k.line)}</code></label>`).join('')}
+      return `<fieldset><legend><b>${esc(tr(a.name))}</b> (${esc(a.unit)})</legend>${c.candidates.map((k, n) => `<label><input type="radio" name="c-${c.id}" value="${k.value}" ${n === 0 ? '' : ''}/> <b>${+k.value.toFixed(4)}</b> <code>${esc(k.line)}</code></label>`).join('')}
       <label><input type="radio" name="c-${c.id}" value="other" /> ${l.confOther} <input type="text" inputmode="decimal" data-other="${c.id}" aria-label="${esc(tr(a.name))}" /></label></fieldset>`;
     }).join('')}<div class="row"><button class="btn" type="submit">${l.confGo}</button></div></form></div></div>`;
 }
@@ -385,7 +385,7 @@ function rowHtml(r) {
   const same = r.labRange && r.labRange.low != null && r.labRange.high != null && Math.abs(r.labRange.low - r.range.low) < 0.01 && Math.abs(r.labRange.high - r.range.high) < 0.01;
   const labR = r.labRange && !same ? ` &nbsp;|&nbsp; ${l.yourLab}: ${esc(formatLabRange(r.labRange))}` : '';
   return `<div class="rw st-${r.status}">
-    <div class="rw-h"><span><b>${esc(tr(a.name))}</b>${badge(r.status)}</span><span class="val">${r.value} <small>${esc(a.unit)}</small></span></div>
+    <div class="rw-h"><span><b>${esc(tr(a.name))}</b>${badge(r.status)}</span><span class="val">${+r.value.toFixed(4)} <small>${esc(a.unit)}</small></span></div>
     ${gauge(r.range, r.value)}
     <div class="rng"><span>${l.range}: ${esc(fmtRange(r.range, a.unit))}${labR}</span></div>
     <p class="what">${esc(tr(a.what))}</p>

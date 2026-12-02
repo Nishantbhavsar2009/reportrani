@@ -17,9 +17,10 @@ export function normaliseLine(raw) {
 }
 
 // Number syntax: plain, decimal comma (5,6), thousands separators incl. Indian grouping (1,50,000 / 150,000).
-const NUM = String.raw`((?:\d{1,3}(?:,\d{3})+|\d{1,2}(?:,\d{2})+,\d{3})(?:\.\d+)?|\d{1,6}(?:[.,]\d{1,3})?)`;
+const NUM = String.raw`((?:\d{1,3}(?:,\d{3})+|\d{1,2}(?:,\d{2})+,\d{3})(?:\.\d+)?|\d{1,7}(?:[.,]\d{1,3})?)`;
 const EXACT_NUM = new RegExp(`^${NUM}$`);
-const roundValue = (v) => Math.round(v * 1000) / 1000;
+// Converted values keep 6 decimals: rounding to 3 could move 119.999 g/L (11.9999 g/dL) onto the 12.0 cut-off.
+const roundValue = (v) => Math.round(v * 1e6) / 1e6;
 
 export function toNum(s) {
   const commas = (s.match(/,/g) || []).length;
@@ -56,7 +57,7 @@ export function matchAnalyte(line) {
   return best;
 }
 
-const DESCRIPTOR = /^(l|h|low|high|normal|abnormal|critical|borderline|ultra\s*sensitive|ultrasensitive|calculated|method|ecl|cmia|clia|hplc|pcv|cv|total|serum|plasma|blood|cbc|fasting|random|pp)$/i;
+const DESCRIPTOR = /^(l|h|low|high|normal|abnormal|critical|borderline|ultra\s*sensitive|ultrasensitive|sensitive|direct|indirect|calculated|method|ecl|cmia|clia|hplc|ifcc|ngsp|dcct|pcv|cv|total|serum|plasma|blood|edta|fluoride|venous|capillary|automated|cbc|fasting|random|pp)$/i;
 const UNIT_TOKEN = /^(?:[xX]\s*)?[A-Za-z0-9%^*.]*(?:\/[A-Za-z0-9^*.]+)?/;
 
 // Reference intervals are separate from the measured value. Never salvage a numeric suffix of a
@@ -84,6 +85,14 @@ export function extractValue(line, m) {
   const groups = [];
   rest = rest.replace(/[(\[]([^)\]]*)[)\]]?/g, (g, c, idx) => { groups.push({ content: c.trim(), idx }); return ' '.repeat(g.length); });
   rest = rest.replace(/\b(method|ecl|cmia|clia|hplc|calculated|serum|plasma|blood|total)\b[:\s]*/gi, (w) => ' '.repeat(w.length));
+  // An unwrapped unit BEFORE the value ("Haemoglobin, g/dL  12.4") is accepted only if it is a known unit of this
+  // test; it is remembered like a bracketed unit (so a different unit after the value is still a conflict).
+  // Anything else before the value is not a unit we understand, and the line is refused below.
+  const pre = /^(\s*,?\s*)((?:[xX]\s*)?[A-Za-z0-9%^*.µ]*(?:\/[A-Za-z0-9^*.µ]+)?)(\s*[:=]?\s*)(?=[\d<>≤≥+-])/.exec(rest);
+  if (pre && /[A-Za-z%]/.test(pre[2]) && m.a.units.some((u) => u.re.test(normaliseUnit(pre[2])))) {
+    groups.push({ content: pre[2], idx: 0 });
+    rest = ' '.repeat(pre[0].length) + rest.slice(pre[0].length);
+  }
   // Take the WHOLE first numeric token (with any sign/bound), then validate it completely.
   const vm = /^\s*[:=]?\s*([<>≤≥]=?)?\s*([-+])?\s*([\d.,]+(?:[/:][\d.,]+)*)/.exec(rest);
   if (!vm) return { a: m.a, line, reject: 'no exact measurement at the start of the result field' };
@@ -94,8 +103,10 @@ export function extractValue(line, m) {
   if (!EXACT_NUM.test(tok)) return { a: m.a, line, reject: `malformed number "${tok}"` };
   const value = toNum(tok);
   if (!Number.isFinite(value)) return { a: m.a, line, reject: 'unreadable number' };
-  const after = rest.slice(vm[0].length).replace(/^\s*(?:normal|[HL]|\*|↑|↓)(?![A-Za-z])\s*/i, '');
-  if (/^\s*(?:[+-]|[.,:/]\s*\d)/.test(after)) return { a: m.a, line, reject: 'measurement has an ambiguous numeric continuation' };
+  // A flag (H/L/*) may follow the value; "L/L" is a unit, not a low flag.
+  const after = rest.slice(vm[0].length).replace(/^\s*(?:normal|[HL]|\*|↑|↓)(?![A-Za-z/])\s*/i, '');
+  // "265.610^3/uL": digits glued to an exponent cannot be split safely.
+  if (/^\s*(?:[+-]|[.,:/]\s*\d)|^\^/.test(after)) return { a: m.a, line, reject: 'measurement has an ambiguous numeric continuation' };
   const tm = UNIT_TOKEN.exec(after.trimStart());
   let unitTok = tm ? tm[0] : '';
   if (!/[A-Za-z%]/.test(unitTok)) unitTok = '';
@@ -108,7 +119,10 @@ export function extractValue(line, m) {
     const post = g.idx >= vm[0].length;
     if (/^\d/.test(c)) { if (post) postRanges.push(c); continue; } // a printed range / number, not a unit
     const unitish = /[\/%]/.test(c) || m.a.units.some((u) => u.re.test(normaliseUnit(c)));
-    if (unitish || (post && /^[A-Za-z]{2,15}$/.test(c) && !DESCRIPTOR.test(c))) ctx.push(c);
+    // A single word in brackets may be a unit ("(banana)" must be refused, not dropped). Before the value it may
+    // also be a name of the test ("Haematocrit (PCV)"), which is allowed.
+    const word = /^[A-Za-z]{2,15}$/.test(c) && !DESCRIPTOR.test(c) && (post || !m.a._re.some((re) => re.test(c)));
+    if (unitish || word) ctx.push(c);
   }
   const distinct = [...new Set(ctx.map(normaliseUnit))];
   if (distinct.length > 1) return { a: m.a, line, reject: `conflicting units in brackets: ${ctx.join(' / ')}` };
@@ -118,7 +132,9 @@ export function extractValue(line, m) {
   }
   const labRange = printedRange(after.trimStart().slice(tm && /[A-Za-z%]/.test(tm[0]) ? tm[0].length : 0)) || printedRange(postRanges.join(' '));
   if (!unitTok && /^\s*\d/.test(after) && !labRange) return { a: m.a, line, reject: 'split numeric tokens are not an exact measurement' };
-  return { a: m.a, value, unitTok, labRange, line };
+  // "1,500": thousands separator (1500) or decimal comma (1.5)? Both are kept; parseReport asks if both are plausible.
+  const commaAlt = /^\d{1,3},\d{3}$/.test(tok) ? parseFloat(tok.replace(',', '.')) : null;
+  return { a: m.a, value, commaAlt, unitTok, labRange, line };
 }
 
 export function parseLine(rawLine, matcher = matchAnalyte) {
@@ -176,6 +192,8 @@ export function parseReport(text, opts = {}) {
     const v = det ? det.v : null;
     if (v == null) { rejected.push({ id: a.id, line, reason: `unrecognised unit "${hit.unitTok}"`, pass }); continue; }
     if (!(v >= a.plaus[0] && v <= a.plaus[1])) { rejected.push({ id: a.id, line, reason: `value outside plausible range (${hit.value} ${hit.unitTok || a.unit})`, pass }); continue; }
+    const gap = (det.cuts || []).find(([si, canon]) => (hit.value >= si) !== (v >= canon));
+    if (gap) { rejected.push({ id: a.id, line, reason: `${hit.value} ${hit.unitTok} is on one side of the published ${gap[0]} ${hit.unitTok} cut-off but converts to ${roundValue(v)} ${a.unit}, on the other side of ${gap[1]} ${a.unit}; not interpreted, ask your doctor or check your lab's own range`, pass }); continue; }
     let labRange = null;
     if (hit.labRange) {
       const lo = hit.labRange.low == null ? null : roundValue(toCanonical(a, hit.labRange.low, hit.unitTok));
@@ -187,7 +205,11 @@ export function parseReport(text, opts = {}) {
     cands.get(a.id).push({ value: r3, labRange, line, pass });
     if (det.alt != null && det.alt >= a.plaus[0] && det.alt <= a.plaus[1]) {
       // Ambiguous unit (e.g. ug/L vs ug/dL after an OCR drop): offer the alternative so the user confirms.
-      cands.get(a.id).push({ value: Math.round(det.alt * 1000) / 1000, labRange: null, line: `${line}  (unit "${hit.unitTok}" is ambiguous; if it was really ${a.unit}: ${Math.round(det.alt * 1000) / 1000})`, pass });
+      cands.get(a.id).push({ value: roundValue(det.alt), labRange: null, line: `${line}  (unit "${hit.unitTok}" is ambiguous; if it was really ${a.unit}: ${roundValue(det.alt)})`, pass });
+    }
+    if (hit.commaAlt != null) {
+      const alt = toCanonical(a, hit.commaAlt, hit.unitTok);
+      if (alt != null && alt >= a.plaus[0] && alt <= a.plaus[1]) cands.get(a.id).push({ value: roundValue(alt), labRange: null, line: `${line}  (if the comma is a decimal comma: ${roundValue(alt)})`, pass });
     }
   }
   const items = [];
@@ -198,7 +220,7 @@ export function parseReport(text, opts = {}) {
     // alternative reading so the user is asked to confirm (nothing is silently repaired).
     for (const c of [...list]) {
       const f = scaleSuspect(a, c.labRange);
-      if (f && c.value / f >= a.plaus[0]) list.push({ value: Math.round((c.value / f) * 1000) / 1000, labRange: null, line: c.line + `  (if a decimal point was lost: ${Math.round((c.value / f) * 1000) / 1000})`, pass: 0 });
+      if (f && c.value / f >= a.plaus[0]) list.push({ value: roundValue(c.value / f), labRange: null, line: c.line + `  (if a decimal point was lost: ${roundValue(c.value / f)})`, pass: 0 });
     }
     if (id in resolved && Number.isFinite(resolved[id]) && resolved[id] >= a.plaus[0] && resolved[id] <= a.plaus[1]) {
       items.push({ id, value: resolved[id], labRange: null, source: 'confirmed by you', readings: list });
