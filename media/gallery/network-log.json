@@ -1,0 +1,67 @@
+{
+  "url": "https://hackathon-girls-who-code.vercel.app/",
+  "recorded": "2026-12-02T17:06:15.957Z",
+  "aiBoost": "off",
+  "requests": [
+    {
+      "host": "hackathon-girls-who-code.vercel.app",
+      "path": "/",
+      "type": "document"
+    },
+    {
+      "host": "hackathon-girls-who-code.vercel.app",
+      "path": "/assets/index-BFESPjeX.js",
+      "type": "script"
+    },
+    {
+      "host": "hackathon-girls-who-code.vercel.app",
+      "path": "/assets/index-DEaZUPog.css",
+      "type": "stylesheet"
+    },
+    {
+      "host": "hackathon-girls-who-code.vercel.app",
+      "path": "/samples/thumbs/sample-iron.jpg",
+      "type": "image"
+    },
+    {
+      "host": "hackathon-girls-who-code.vercel.app",
+      "path": "/samples/thumbs/sample-thyroid.jpg",
+      "type": "image"
+    },
+    {
+      "host": "hackathon-girls-who-code.vercel.app",
+      "path": "/samples/thumbs/sample-metabolic.jpg",
+      "type": "image"
+    },
+    {
+      "host": "hackathon-girls-who-code.vercel.app",
+      "path": "/samples/sample-iron.png",
+      "type": "fetch"
+    },
+    {
+      "host": "hackathon-girls-who-code.vercel.app",
+      "path": "/assets/ocr-VoKZN_Kh.js",
+      "type": "script"
+    },
+    {
+      "host": "hackathon-girls-who-code.vercel.app",
+      "path": "/assets/rolldown-runtime-CjsWsgF0.js",
+      "type": "script"
+    },
+    {
+      "host": "hackathon-girls-who-code.vercel.app",
+      "path": "/tesseract/worker.min.js",
+      "type": "script"
+    },
+    {
+      "host": "hackathon-girls-who-code.vercel.app",
+      "path": "/tesseract/tesseract-core-relaxedsimd-lstm.wasm.js",
+      "type": "other"
+    },
+    {
+      "host": "hackathon-girls-who-code.vercel.app",
+      "path": "/tesseract/lang/eng.traineddata.gz",
+      "type": "fetch"
+    }
+  ]
+}

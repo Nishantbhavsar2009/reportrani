@@ -4,6 +4,10 @@ Photograph or upload a lab report. ReportRani reads it **on your device**, compa
 reference ranges**, explains it in plain **English and Hindi**, spots women-relevant patterns (iron-deficiency anaemia,
 thyroid, vitamin D/B12, sugar, lipids) and writes a list of **questions to ask your doctor**. Nothing is uploaded.
 
+![One tap on a SYNTHETIC sample report: the on-device reader runs and the results open with a pattern to discuss with a doctor](media/hero.gif)
+
+<sub>Recorded from the live site in headless Chromium on 2 December 2026, first visit (reader not cached), played at 2× speed. Synthetic sample, fictional patient. Not a diagnosis.</sub>
+
 - **Live demo:** https://hackathon-girls-who-code.vercel.app (no sign-up; tap **"See it work on a sample report"**, one tap to a full result)
 - **Track:** Women's Health & Wellness (InnovateHER, Girls Who Code)
 - **Not medical advice and not a diagnosis.** Educational only.
@@ -11,8 +15,9 @@ thyroid, vitamin D/B12, sugar, lipids) and writes a list of **questions to ask y
 
 **30-second judge path:** open the link → read the 3-step "How the AI works" box → tap the button → the result opens with the pattern ("Anaemia with signs of low iron") and the questions for your doctor → tap हिन्दी.
 
-![first screen](screenshots/00-first-screen-desktop.png)
-![results on a phone-sized screen](screenshots/00-demo-results-mobile.png)
+![Results for a synthetic sample: summary, check-every-number reminder and patterns to discuss with a doctor](media/gallery/02-sample-results-pattern.png)
+
+More screenshots (with captions) are in [`media/gallery/`](media/gallery/CAPTIONS.md); older ones are in `screenshots/`.
 
 ## How it works
 1. **OCR in the browser:** tesseract.js; the wasm engine, worker and English language data are self-hosted in `/tesseract`, so there is no CDN call and no upload. Two preprocessing passes (contrast-stretched grayscale and adaptive-threshold black/white) are run. Two passes can recover missing reads; **if they disagree on a number, the app does not pick one: it asks you to confirm** against your paper report.
@@ -58,7 +63,10 @@ node scripts/demo-smoke.mjs http://localhost:4173/ --shots  # judge path: one-ta
 node scripts/e2e.mjs http://localhost:4173/      # headless E2E with assertions (values, Hindi, clear, conflict flow, hosts, errors)
 node scripts/semantic-test.mjs                   # optional AI boost check (needs network)
 node scripts/photo-test.mjs                      # degraded-photo robustness probe
-node scripts/make-samples.mjs                    # regenerate the synthetic sample images
+node scripts/a11y-audit.mjs http://localhost:4173/  # axe-core audit: home, manual form, results (EN/HI), conflict card
+node scripts/gallery.mjs [url]                   # Devpost gallery PNGs -> media/gallery/
+node scripts/draft-video.mjs [url] && node scripts/video-post.mjs   # silent draft demo video, .srt, captioned copy, hero GIF
+node scripts/make-samples.mjs                    # regenerate the synthetic sample images (and card thumbnails)
 ```
 
 The UI integration tests execute the real page and application code with a small DOM and mocked browser/OCR/model APIs. They do not establish actual image OCR, model accuracy, layout, printing or network behavior. `scripts/e2e.mjs` and `scripts/demo-smoke.mjs` cover the real browser path (OCR on the three synthetic samples, layout order, keyboard tabs, mobile overflow, network hosts).
