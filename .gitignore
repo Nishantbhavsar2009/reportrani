@@ -5,3 +5,4 @@ public/tesseract
 .env
 *.log
 .DS_Store
+media/video/

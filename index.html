@@ -5,6 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>ReportRani: understand your blood report, privately</title>
   <meta name="description" content="Upload or photograph a lab report and get a plain English and Hindi explanation, flagged against sourced reference ranges. Runs entirely on your device. Not medical advice." />
+  <meta name="theme-color" content="#8a2b5c" />
+  <link rel="canonical" href="https://hackathon-girls-who-code.vercel.app/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="ReportRani" />
+  <meta property="og:title" content="ReportRani: understand your blood report, privately" />
+  <meta property="og:description" content="A private, on-device blood-report literacy prototype in English and Hindi: check the extracted numbers, read cited explanations and take better questions to a clinician. Not a diagnosis." />
+  <meta property="og:url" content="https://hackathon-girls-who-code.vercel.app/" />
+  <meta property="og:image" content="https://hackathon-girls-who-code.vercel.app/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="ReportRani results for a synthetic sample report: patterns flagged to discuss with a doctor (not a diagnosis)" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="ReportRani: understand your blood report, privately" />
+  <meta name="twitter:description" content="On-device blood-report explainer in English and Hindi. Nothing uploaded. Not a diagnosis." />
+  <meta name="twitter:image" content="https://hackathon-girls-who-code.vercel.app/og.png" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%238a2b5c'/%3E%3Cpath d='M32 14c8 10 13 16 13 23a13 13 0 0 1-26 0c0-7 5-13 13-23z' fill='%23fff'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="/src/style.css" />
 </head>
@@ -15,7 +30,7 @@
       <svg viewBox="0 0 64 64" width="30" height="30"><rect width="64" height="64" rx="14" fill="#8a2b5c"/><path d="M32 14c8 10 13 16 13 23a13 13 0 0 1-26 0c0-7 5-13 13-23z" fill="#fff"/></svg></span>
       <span class="name">ReportRani</span></div>
     <div class="top-r">
-      <span class="pill priv" id="privBadge"></span>
+      <span class="pill priv" id="privBadge">Runs on your device. Nothing uploaded.</span>
       <div class="seg" role="group" aria-label="Language">
         <button type="button" id="langEn" class="on" aria-pressed="true">EN</button><button type="button" id="langHi" aria-pressed="false" lang="hi">हिन्दी</button>
       </div>
@@ -24,18 +39,18 @@
 
   <main id="main">
     <section class="hero">
-      <h1 id="h1"></h1>
-      <p class="lead" id="lead"></p>
+      <h1 id="h1">Understand your blood report. Privately.</h1>
+      <p class="lead" id="lead">Photograph or upload a lab report. ReportRani reads it on your device, flags each value against cited reference ranges, explains it in plain English and Hindi, and suggests questions to ask your doctor. Nothing is uploaded.</p>
       <div class="hero-cta">
-        <button class="btn big" id="demoBtn" type="button"></button>
-        <span class="note" id="demoNote"></span>
+        <button class="btn big" id="demoBtn" type="button">See it work on a sample report</button>
+        <span class="note" id="demoNote">One tap. A synthetic report (fictional patient) goes through the same on-device reader as your photo. The first run downloads the reader once.</span>
       </div>
       <section class="how" aria-labelledby="howTitle">
-        <h2 id="howTitle"></h2>
+        <h2 id="howTitle">How the AI works, and why it asks instead of guessing</h2>
         <ol>
-          <li><b id="how1t"></b><span id="how1"></span></li>
-          <li><b id="how2t"></b><span id="how2"></span></li>
-          <li><b id="how3t"></b><span id="how3"></span></li>
+          <li><b id="how1t">It reads on your device. </b><span id="how1">Tesseract OCR, a neural-network text reader, runs inside this page and reads the image twice with two different image treatments. Nothing is uploaded.</span></li>
+          <li><b id="how2t">It checks against cited ranges. </b><span id="how2">Transparent rules match each number and its unit to published adult ranges (WHO, ADA, NIH and others) and look for patterns worth raising, such as low haemoglobin with low ferritin.</span></li>
+          <li><b id="how3t">It asks when unsure. </b><span id="how3">If the two readings disagree, a unit is unclear or a number is implausible, it shows you the exact line and asks you to confirm. We chose not to let a chatbot write health explanations, because a confident wrong answer is worse than a question.</span></li>
         </ol>
       </section>
     </section>

@@ -138,7 +138,7 @@ function applyChrome() {
 function renderSamples() {
   $('samples').innerHTML = SAMPLES.map((s) => `
     <button class="sample" type="button" data-id="${s.id}">
-      <img src="${import.meta.env.BASE_URL}samples/${s.id}.png" alt="" loading="lazy" width="400" height="300" />
+      <img src="${import.meta.env.BASE_URL}samples/thumbs/${s.id}.jpg" alt="" loading="lazy" width="800" height="345" />
       <span class="s"><span class="tag">${L().syn}</span><b>${esc(state.lang === 'hi' ? s.title_hi : s.title)}</b><small>${esc(state.lang === 'hi' ? s.blurb_hi : s.blurb)}</small></span>
     </button>`).join('');
   document.querySelectorAll('.sample').forEach((b) => b.addEventListener('click', () => runSample(b.dataset.id)));
@@ -366,7 +366,7 @@ function renderResults() {
     ${checkCard()}
     ${sourceImage()}
     ${state.mode === 'ocr' ? ocrBox() : ''}
-    <details><summary>${l.sources}</summary><ul class="src-list">${[...usedSources].map((s) => `<li>${esc(SOURCES[s].label)}. <a href="${SOURCES[s].url}" target="_blank" rel="noopener noreferrer">link</a></li>`).join('')}</ul></details>
+    <details><summary>${l.sources}</summary><ul class="src-list">${[...usedSources].map((s) => `<li><a href="${SOURCES[s].url}" target="_blank" rel="noopener noreferrer">${esc(SOURCES[s].label)}</a></li>`).join('')}</ul></details>
   </div>`;
   bindOcrBox(); bindConflicts();
   $('printBtn').addEventListener('click', () => window.print());
@@ -396,7 +396,7 @@ function rowHtml(r) {
 
 function ocrBox() {
   const l = L();
-  return `<details ${state.items.length ? '' : 'open'}><summary>${l.ocrText}</summary><textarea id="ocrText" spellcheck="false"></textarea><div class="row"><button class="btn ghost" id="reBtn">${l.reanalyse}</button></div></details>`;
+  return `<details ${state.items.length ? '' : 'open'}><summary>${l.ocrText}</summary><textarea id="ocrText" spellcheck="false" aria-label="${esc(l.ocrText)}"></textarea><div class="row"><button class="btn ghost" id="reBtn">${l.reanalyse}</button></div></details>`;
 }
 function bindConflicts() {
   const f = document.getElementById('confForm');

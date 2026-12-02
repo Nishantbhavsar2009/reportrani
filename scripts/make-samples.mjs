@@ -27,6 +27,11 @@ for (const s of SAMPLES) {
   await p.setContent(html(s));
   await p.locator('body').screenshot({ path: `public/samples/${s.id}.png` });
   await p.close();
+  // Small card thumbnail (top of the report, 800x345 JPEG) so the sample buttons don't download the full OCR image.
+  const t = await b.newPage({ viewport: { width: 1100, height: 800 }, deviceScaleFactor: 800 / 1100 });
+  await t.setContent(html(s));
+  await t.screenshot({ path: `public/samples/thumbs/${s.id}.jpg`, type: 'jpeg', quality: 80, clip: { x: 0, y: 0, width: 1100, height: 474 } });
+  await t.close();
 }
 await b.close();
 console.log('samples written');
