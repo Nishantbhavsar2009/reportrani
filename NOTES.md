@@ -30,3 +30,6 @@ Record + link video (R6/M7), run the live flow on a phone, have a Hindi speaker 
 
 ## Historical live check log (prior revision)
 Earlier developer notes reported passing E2E and semantic tests on the previous deployment, after transient timeouts. This is historical, not evidence for the current local changes. This session's E2E, semantic and degraded-image scripts all stop before navigation: macOS denies Chromium bootstrap registration. Do not keep retrying this sandbox failure or equate it with an app outage; run the scripts in an authorized browser-capable environment and then verify on a phone.
+
+## Round 3 (REVIEW3.md)
+FIXED with tests: N1 (units in (...)/[...] before/after the value are parsed via remembered groups; unknown/conflicting wrapped units rejected; descriptors like (Ultrasensitive)/(L) and ranges in parentheses are not units), N2 (exclusiveHigh bands: HbA1c <5.7 / [5.7,6.5) / >=6.5, glucose <100 / [100,126) / >=126, lipids at published >= cut-offs; boundary tests below/at/above incl. converted units and manual path). 52 unit tests; full e2e passed on a local `python3 -m http.server` serve of dist/. G1 (video) is an owner gate. Wording around thresholds still needs clinician review.

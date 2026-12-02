@@ -119,6 +119,8 @@ export const GROUPS = {
 // ranges: F = female (non-pregnant adult), M = male. alertLow/alertHigh create a "borderline" band:
 //   value < alertLow  -> low        alertLow <= value < low  -> borderline-low
 //   value > alertHigh -> high       high < value <= alertHigh -> borderline-high
+// With exclusiveHigh the cut-offs are the published "at or above" values and apply to continuous numbers:
+//   value >= alertHigh -> high      high <= value < alertHigh -> borderline-high   (e.g. HbA1c >= 6.5, fasting glucose >= 126, >= 5.7 / >= 100 prediabetes range)
 export const ANALYTES = [
   {
     id: 'hb', group: 'blood', unit: 'g/dL', plaus: [3, 25], dec: 1,
@@ -328,31 +330,31 @@ export const ANALYTES = [
     id: 'hba1c', group: 'sugar', unit: '%', plaus: [3, 20], dec: 1,
     name: t('HbA1c (3-month sugar)', 'HbA1c (3 महीने की शुगर)'),
     aliases: ['glyc(o)?(sylated|ated)\\s+(h(a)?emoglobin|hb)(\\s*a1c)?', 'h(a)?emoglobin\\s+a1c', 'hba1c', 'hb\\s*a1c', 'a1c'],
-    ranges: { F: f(0, 5.6, { alertHigh: 6.4 }), M: f(0, 5.6, { alertHigh: 6.4 }) },
+    ranges: { F: f(0, 5.7, { alertHigh: 6.5, exclusiveHigh: true }), M: f(0, 5.7, { alertHigh: 6.5, exclusiveHigh: true }) },
     src: ['ada'],
     units: UNITS.hba1c,
     what: t('HbA1c reflects your average blood sugar over the last 2 to 3 months.', 'HbA1c पिछले 2-3 महीनों की औसत ब्लड शुगर दर्शाता है।'),
     lowT: t('A low HbA1c is usually not a concern, but can occur with some types of anaemia.', 'कम HbA1c आमतौर पर चिंता की बात नहीं है, पर कुछ तरह के एनीमिया में हो सकता है।'),
-    highT: t('A raised HbA1c means blood sugar has been higher than ideal. 5.7 to 6.4% is the prediabetes range and 6.5% or more is in the diabetes range. This is a result to discuss with your doctor, who will confirm with repeat tests.', 'HbA1c बढ़ा होने का मतलब है कि शुगर आदर्श से ज़्यादा रही है। 5.7 से 6.4% प्रीडायबिटीज़ की सीमा है और 6.5% या ज़्यादा डायबिटीज़ की सीमा। इस पर डॉक्टर से बात करें; वे दोबारा जाँच से पुष्टि करेंगे।'),
-    borderlineHighNote: t('5.7 to 6.4% is the prediabetes range (ADA). Food, activity and sleep changes can help; your doctor will guide you.', '5.7 से 6.4% प्रीडायबिटीज़ की सीमा है (ADA)। खान-पान, गतिविधि और नींद में बदलाव से मदद मिल सकती है; डॉक्टर मार्गदर्शन करेंगे।'),
+    highT: t('A raised HbA1c means blood sugar has been higher than ideal. 5.7% up to below 6.5% is the prediabetes range and 6.5% or more is in the diabetes range. This is a result to discuss with your doctor, who will confirm with repeat tests.', 'HbA1c बढ़ा होने का मतलब है कि शुगर आदर्श से ज़्यादा रही है। 5.7% से 6.5% से कम प्रीडायबिटीज़ की सीमा है और 6.5% या ज़्यादा डायबिटीज़ की सीमा। इस पर डॉक्टर से बात करें; वे दोबारा जाँच से पुष्टि करेंगे।'),
+    borderlineHighNote: t('5.7% up to below 6.5% is the prediabetes range (ADA). Food, activity and sleep changes can help; your doctor will guide you.', '5.7% से 6.5% से कम प्रीडायबिटीज़ की सीमा है (ADA)। खान-पान, गतिविधि और नींद में बदलाव से मदद मिल सकती है; डॉक्टर मार्गदर्शन करेंगे।'),
   },
   {
     id: 'fbs', group: 'sugar', unit: 'mg/dL', plaus: [20, 700], dec: 0,
     name: t('Fasting glucose', 'फास्टिंग ग्लूकोज़'),
     aliases: ['(fasting\\s+(blood\\s+)?(glucose|sugar)|fbs|fbg|glucose\\s*[-,]?\\s*fasting|blood\\s+sugar\\s*[-,]?\\s*fasting)'],
-    ranges: { F: f(70, 99, { alertHigh: 125 }), M: f(70, 99, { alertHigh: 125 }) },
+    ranges: { F: f(70, 100, { alertHigh: 126, exclusiveHigh: true }), M: f(70, 100, { alertHigh: 126, exclusiveHigh: true }) },
     src: ['ada'],
     units: UNITS.fbs,
     what: t('Blood sugar after at least 8 hours without food.', 'कम से कम 8 घंटे खाली पेट रहने के बाद की ब्लड शुगर।'),
     lowT: t('A low fasting glucose can cause shakiness, sweating or dizziness. Ask your doctor, especially if you take diabetes medicine.', 'कम फास्टिंग शुगर से कंपकंपी, पसीना या चक्कर आ सकते हैं। डॉक्टर से पूछें, खासकर अगर आप डायबिटीज़ की दवा लेती हैं।'),
-    highT: t('Fasting glucose of 100 to 125 mg/dL is the prediabetes range; 126 or more on repeat tests is the diabetes range. Discuss with your doctor.', 'फास्टिंग ग्लूकोज़ 100 से 125 mg/dL प्रीडायबिटीज़ की सीमा है; दोबारा जाँच में 126 या ज़्यादा डायबिटीज़ की सीमा है। डॉक्टर से बात करें।'),
-    borderlineHighNote: t('100 to 125 mg/dL is the prediabetes range (ADA). One reading is not a diagnosis; your doctor may repeat it.', '100 से 125 mg/dL प्रीडायबिटीज़ की सीमा है (ADA)। एक रीडिंग निदान नहीं है; डॉक्टर दोबारा जाँच कर सकते हैं।'),
+    highT: t('Fasting glucose of 100 up to below 126 mg/dL is the prediabetes range; 126 or more on repeat tests is the diabetes range. Discuss with your doctor.', 'फास्टिंग ग्लूकोज़ 100 से 126 mg/dL से कम प्रीडायबिटीज़ की सीमा है; दोबारा जाँच में 126 या ज़्यादा डायबिटीज़ की सीमा है। डॉक्टर से बात करें।'),
+    borderlineHighNote: t('100 up to below 126 mg/dL is the prediabetes range (ADA). One reading is not a diagnosis; your doctor may repeat it.', '100 से 126 mg/dL से कम प्रीडायबिटीज़ की सीमा है (ADA)। एक रीडिंग निदान नहीं है; डॉक्टर दोबारा जाँच कर सकते हैं।'),
   },
   {
     id: 'chol', group: 'lipids', unit: 'mg/dL', plaus: [50, 600], dec: 0,
     name: t('Total cholesterol', 'कुल कोलेस्ट्रॉल'),
     aliases: ['total\\s+cholesterol', 'cholesterol\\s*[-,]?\\s*total', 'serum\\s+cholesterol', 'cholesterol(?!\\s*[-,]?\\s*(hdl|ldl|vldl))'],
-    ranges: { F: f(0, 199, { alertHigh: 239 }), M: f(0, 199, { alertHigh: 239 }) },
+    ranges: { F: f(0, 200, { alertHigh: 240, exclusiveHigh: true }), M: f(0, 200, { alertHigh: 240, exclusiveHigh: true }) },
     src: ['ncep'],
     units: UNITS.chol,
     what: t('The total amount of cholesterol (a blood fat) in your blood.', 'आपके खून में कोलेस्ट्रॉल (खून की चर्बी) की कुल मात्रा।'),
@@ -363,7 +365,7 @@ export const ANALYTES = [
     id: 'ldl', group: 'lipids', unit: 'mg/dL', plaus: [10, 400], dec: 0,
     name: t('LDL cholesterol (“bad”)', 'एलडीएल कोलेस्ट्रॉल (“खराब”)'),
     aliases: ['ldl(\\s*[-,]?\\s*(cholesterol|chol\\.?|direct|calculated))?', 'cholesterol\\s*[-,]?\\s*ldl', 'low\\s+density\\s+lipoprotein'],
-    ranges: { F: f(0, 129, { alertHigh: 159 }), M: f(0, 129, { alertHigh: 159 }) },
+    ranges: { F: f(0, 130, { alertHigh: 160, exclusiveHigh: true }), M: f(0, 130, { alertHigh: 160, exclusiveHigh: true }) },
     src: ['ncep'],
     units: UNITS.ldl,
     what: t('LDL is the cholesterol that can build up in artery walls.', 'LDL वह कोलेस्ट्रॉल है जो धमनियों की दीवारों में जम सकता है।'),
@@ -385,7 +387,7 @@ export const ANALYTES = [
     id: 'tg', group: 'lipids', unit: 'mg/dL', plaus: [10, 3000], dec: 0,
     name: t('Triglycerides', 'ट्राइग्लिसराइड्स'),
     aliases: ['triglyceride(s)?', 'tg(?![a-z])'],
-    ranges: { F: f(0, 149, { alertHigh: 199 }), M: f(0, 149, { alertHigh: 199 }) },
+    ranges: { F: f(0, 150, { alertHigh: 200, exclusiveHigh: true }), M: f(0, 150, { alertHigh: 200, exclusiveHigh: true }) },
     src: ['ncep'],
     units: UNITS.tg,
     what: t('Triglycerides are another blood fat, raised by sugar, refined carbs, alcohol and being overweight.', 'ट्राइग्लिसराइड्स खून की एक और चर्बी है, जो चीनी, रिफाइंड कार्ब, शराब और मोटापे से बढ़ती है।'),

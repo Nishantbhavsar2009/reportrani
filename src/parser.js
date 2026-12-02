@@ -1,7 +1,7 @@
 // Rule-based parser: OCR text -> readings per supported test.
 // Principles: never guess units from magnitude, never turn bounds (<15) into exact values, never silently
 // pick between conflicting readings, and always keep what was rejected visible.
-import { ANALYTES, ANALYTE_BY_ID, toCanonical, toCanonicalDetail } from './analytes.js';
+import { ANALYTES, ANALYTE_BY_ID, toCanonical, toCanonicalDetail, normaliseUnit } from './analytes.js';
 
 const SKIP_LINE = /\b(ratio|non[-\s]?hdl|vldl|uibc|unsaturated|estimated\s+average|eag|mpv|pdw|pct\b|neutrophil|lymphocyte|monocyte|eosinophil|basophil)/i;
 export const PASS_MARK = /^={3}/;
@@ -56,6 +56,7 @@ export function matchAnalyte(line) {
   return best;
 }
 
+const DESCRIPTOR = /^(l|h|low|high|normal|abnormal|critical|borderline|ultra\s*sensitive|ultrasensitive|calculated|method|ecl|cmia|clia|hplc|pcv|cv|total|serum|plasma|blood|cbc|fasting|random|pp)$/i;
 const UNIT_TOKEN = /^(?:[xX]\s*)?[A-Za-z0-9%^*.]*(?:\/[A-Za-z0-9^*.]+)?/;
 
 // Reference intervals are separate from the measured value. Never salvage a numeric suffix of a
@@ -78,7 +79,11 @@ function printedRange(text) {
 // Returns {a, value, unitTok, labRange, line} or {a, line, reject: reason}.
 export function extractValue(line, m) {
   let rest = line.slice(m.end);
-  rest = rest.replace(/\([^)]*\)?/g, ' ').replace(/\b(method|ecl|cmia|clia|hplc|calculated|serum|plasma|blood|total)\b[:\s]*/gi, ' ');
+  // Bracketed/parenthesised text is blanked out (same length, so positions stay valid) but REMEMBERED: it may be an
+  // explicit unit ("(g/dL)", "[mmol/L]") or a printed range, and must never be silently discarded.
+  const groups = [];
+  rest = rest.replace(/[(\[]([^)\]]*)[)\]]?/g, (g, c, idx) => { groups.push({ content: c.trim(), idx }); return ' '.repeat(g.length); });
+  rest = rest.replace(/\b(method|ecl|cmia|clia|hplc|calculated|serum|plasma|blood|total)\b[:\s]*/gi, (w) => ' '.repeat(w.length));
   // Take the WHOLE first numeric token (with any sign/bound), then validate it completely.
   const vm = /^\s*[:=]?\s*([<>≤≥]=?)?\s*([-+])?\s*([\d.,]+(?:[/:][\d.,]+)*)/.exec(rest);
   if (!vm) return { a: m.a, line, reject: 'no exact measurement at the start of the result field' };
@@ -94,7 +99,24 @@ export function extractValue(line, m) {
   const tm = UNIT_TOKEN.exec(after.trimStart());
   let unitTok = tm ? tm[0] : '';
   if (!/[A-Za-z%]/.test(unitTok)) unitTok = '';
-  const labRange = printedRange(after.trimStart().slice(unitTok.length));
+  // explicit units written in parentheses/brackets, before or after the value
+  const ctx = [];
+  const postRanges = [];
+  for (const g of groups) {
+    const c = g.content;
+    if (!c) continue;
+    const post = g.idx >= vm[0].length;
+    if (/^\d/.test(c)) { if (post) postRanges.push(c); continue; } // a printed range / number, not a unit
+    const unitish = /[\/%]/.test(c) || m.a.units.some((u) => u.re.test(normaliseUnit(c)));
+    if (unitish || (post && /^[A-Za-z]{2,15}$/.test(c) && !DESCRIPTOR.test(c))) ctx.push(c);
+  }
+  const distinct = [...new Set(ctx.map(normaliseUnit))];
+  if (distinct.length > 1) return { a: m.a, line, reject: `conflicting units in brackets: ${ctx.join(' / ')}` };
+  if (ctx.length) {
+    if (unitTok && normaliseUnit(unitTok) !== distinct[0]) return { a: m.a, line, reject: `conflicting units "${unitTok}" and "${ctx[0]}"` };
+    if (!unitTok) unitTok = ctx[0];
+  }
+  const labRange = printedRange(after.trimStart().slice(tm && /[A-Za-z%]/.test(tm[0]) ? tm[0].length : 0)) || printedRange(postRanges.join(' '));
   if (!unitTok && /^\s*\d/.test(after) && !labRange) return { a: m.a, line, reject: 'split numeric tokens are not an exact measurement' };
   return { a: m.a, value, unitTok, labRange, line };
 }

@@ -315,3 +315,60 @@ test('S4: malformed reference intervals never become valid partial intervals', (
     assert.equal(r.items[0].labRange, null, text);
   }
 });
+
+// ---- Round 3 regressions (REVIEW3.md N1, N2) ----
+test('N1: units in parentheses/brackets are parsed or the value is refused, never discarded', () => {
+  const v = (t, id) => parseReport(t).items.find((i) => i.id === id)?.value;
+  assert.ok(Math.abs(v('Fasting glucose 20 (mmol/L)', 'fbs') - 360.32) < 0.05);
+  assert.equal(v('Fasting glucose 360.32 mg/dL', 'fbs'), 360.32);
+  assert.ok(Math.abs(v('Serum Iron 50 [umol/L]', 'iron') - 279.25) < 0.05);
+  assert.ok(Math.abs(v('Ferritin (pmol/L) 30', 'ferritin') - 13.351) < 0.01);
+  assert.equal(v('Haemoglobin 98 (g/L)', 'hb'), 9.8);
+  assert.equal(v('Hb 9.6 (g/dL)', 'hb'), 9.6);
+  assert.equal(v('Hb 9.6 [g/dL]', 'hb'), 9.6);
+  // wrapped and unwrapped equivalents agree
+  for (const [wrapped, plain, id] of [['Fasting glucose 5.6 (mmol/L)', 'Fasting glucose 5.6 mmol/L', 'fbs'], ['Vitamin D 40 [nmol/L]', 'Vitamin D 40 nmol/L', 'vitd'], ['HbA1c 53 (mmol/mol)', 'HbA1c 53 mmol/mol', 'hba1c']]) assert.equal(v(wrapped, id), v(plain, id));
+  // unknown or conflicting wrapped units are refused
+  for (const t of ['Haemoglobin 12.4 (banana)', 'Haemoglobin 12.4 g/dL (mmol/L)', 'Haemoglobin 12.4 [mg/dL] (g/L)']) {
+    const r = parseReport(t);
+    assert.equal(r.items.length, 0, t);
+    assert.equal(r.rejected.length, 1, t);
+  }
+  // descriptive/method parentheses and printed ranges in parentheses are not mistaken for units
+  assert.equal(v('HbA1c (Glycosylated Hemoglobin) 5.9 %', 'hba1c'), 5.9);
+  assert.equal(v('TSH (Ultrasensitive) 8.92 mIU/L', 'tsh'), 8.92);
+  assert.equal(v('Hb 9.6 (L) g/dL', 'hb'), 9.6);
+  assert.deepEqual(parseReport('Hb 9.6 g/dL (12.0 - 15.0)').items[0].labRange, { low: 12, high: 15 });
+});
+
+test('N2: diabetes-range wording uses exact sourced thresholds on continuous values (boundaries below/at/above)', () => {
+  const st = (t) => analyse(parseReport(t).items, F);
+  const sugar = (t) => st(t).patterns.find((p) => p.id === 'sugar')?.title.en || null;
+  const status = (t) => st(t).rows[0].status;
+  // HbA1c: <5.7 normal, [5.7,6.5) prediabetes range, >=6.5 diabetes range
+  for (const [x, s] of [[5.6, 'normal'], [5.65, 'normal'], [5.69, 'normal'], [5.7, 'borderline-high'], [6.0, 'borderline-high'], [6.45, 'borderline-high'], [6.49, 'borderline-high'], [6.5, 'high'], [6.51, 'high']]) assert.equal(status(`HbA1c ${x} %`), s, 'HbA1c ' + x);
+  assert.equal(sugar('HbA1c 6.45 %'), 'Blood sugar in the prediabetes range');
+  assert.equal(sugar('HbA1c 6.5 %'), 'Blood sugar in the diabetes range');
+  assert.equal(sugar('HbA1c 5.65 %'), null);
+  // fasting glucose: <100 normal, [100,126) prediabetes range, >=126 diabetes range
+  for (const [x, s] of [[99, 'normal'], [99.5, 'normal'], [100, 'borderline-high'], [125, 'borderline-high'], [125.5, 'borderline-high'], [125.99, 'borderline-high'], [126, 'high'], [126.5, 'high']]) assert.equal(status(`Fasting glucose ${x} mg/dL`), s, 'FBS ' + x);
+  assert.equal(sugar('Fasting glucose 125.5 mg/dL'), 'Blood sugar in the prediabetes range');
+  assert.equal(sugar('Fasting glucose 126 mg/dL'), 'Blood sugar in the diabetes range');
+  assert.equal(sugar('Fasting glucose 99.5 mg/dL'), null);
+  // converted units and the manual path agree
+  assert.equal(sugar('HbA1c 47 mmol/mol'), 'Blood sugar in the prediabetes range'); // 6.45 %
+  assert.equal(sugar('HbA1c 48 mmol/mol'), 'Blood sugar in the diabetes range'); // 6.5 %
+  assert.equal(sugar('Fasting glucose 7.0 mmol/L'), 'Blood sugar in the diabetes range'); // 126.1 mg/dL
+  assert.equal(sugar('Fasting glucose 6.9 mmol/L'), 'Blood sugar in the prediabetes range'); // 124.3
+  const man = (id, s) => analyse(manualItems([{ id, str: s }]).items, F).patterns.find((p) => p.id === 'sugar')?.title.en || null;
+  assert.equal(man('hba1c', '6.45'), 'Blood sugar in the prediabetes range');
+  assert.equal(man('hba1c', '6.5'), 'Blood sugar in the diabetes range');
+  assert.equal(man('fbs', '125.5'), 'Blood sugar in the prediabetes range');
+  // lipids use the same published "at or above" cut-offs
+  assert.equal(status('Total Cholesterol 199.5 mg/dL'), 'normal');
+  assert.equal(status('Total Cholesterol 240 mg/dL'), 'high');
+  assert.equal(status('Triglycerides 149.5 mg/dL'), 'normal');
+  assert.equal(status('Triglycerides 200 mg/dL'), 'high');
+  assert.equal(status('LDL Cholesterol 129.9 mg/dL'), 'normal');
+  assert.equal(status('LDL Cholesterol 160 mg/dL'), 'high');
+});

@@ -23,8 +23,8 @@ export function classify(a, value, profile) {
   let status = 'normal';
   if (value < alertLow) status = 'low';
   else if (value < r.low) status = 'borderline-low';
-  else if (value > alertHigh) status = 'high';
-  else if (value > r.high) status = 'borderline-high';
+  else if (r.exclusiveHigh ? value >= alertHigh : value > alertHigh) status = 'high';
+  else if (r.exclusiveHigh ? value >= r.high : value > r.high) status = 'borderline-high';
   return { status, range: r };
 }
 
