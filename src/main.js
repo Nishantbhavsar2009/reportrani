@@ -2,6 +2,7 @@ import { ANALYTES, GROUPS, SOURCES, NFHS5_FIGURE } from './analytes.js';
 import { parseReport, manualItems, parseStrictNumber } from './parser.js';
 import { analyse } from './analyze.js';
 import { SAMPLES } from './samples.js';
+import { formatLabRange } from './lab-range.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -15,7 +16,8 @@ const UI = {
     tri: 'Trimester', triNone: 'Select', tri1: '1st', tri2: '2nd', tri3: '3rd',
     checked: (f, n) => `Checked ${n} supported tests; found ${f}.`, notFound: 'Supported tests not found in this report:', rejHead: 'Lines recognised but NOT used:', recov: 'Other readings of tests that were recovered from the second pass (not used)',
     unmatchedHead: 'Other lines with numbers that ReportRani does not interpret (not assessed):', notFull: 'This is not an assessment of your whole report: only the supported tests listed here were checked.',
-    confHead: 'Please confirm these numbers before we interpret them', confBody: 'The two readings of your report disagreed, so we will not guess. Pick the one that matches your paper report, or type the right number.', confOther: 'Other value:', confGo: 'Confirm and explain',
+    confHead: 'Please confirm these numbers before we interpret them', confBody: 'The readings, units or printed range need checking, so we will not guess. Pick the number that matches your report, or type the right number in the unit shown.', confOther: 'Other value:', confGo: 'Confirm and explain',
+    confInvalid: (lo, hi, unit) => `Enter a number from ${lo} to ${hi} ${unit}. This reading remains unconfirmed.`,
     typedErr: 'Please fix these entries:', typed: 'typed by you',
     sevNone: '', readFrom: 'Read from your report as',
     verify: 'Check every number below against your paper report. Educational only, not medical advice or a diagnosis.', discMore: 'Full disclaimer', yourImage: 'Your report image (stays on this device)',
@@ -54,7 +56,8 @@ const UI = {
     tri: 'तिमाही', triNone: 'चुनें', tri1: 'पहली', tri2: 'दूसरी', tri3: 'तीसरी',
     checked: (f, n) => `${n} समर्थित टेस्ट जाँचे गए; ${f} मिले।`, notFound: 'इस रिपोर्ट में नहीं मिले समर्थित टेस्ट:', rejHead: 'पहचानी गईं पर इस्तेमाल नहीं की गईं पंक्तियाँ:', recov: 'दूसरे पास से सुधारे गए टेस्ट की अन्य रीडिंग (इस्तेमाल नहीं)',
     unmatchedHead: 'अन्य पंक्तियाँ जिनमें संख्याएँ हैं पर ReportRani उनकी व्याख्या नहीं करता (आँकी नहीं गईं):', notFull: 'यह आपकी पूरी रिपोर्ट का आकलन नहीं है: केवल यहाँ सूचीबद्ध समर्थित टेस्ट जाँचे गए हैं।',
-    confHead: 'व्याख्या से पहले कृपया ये संख्याएँ पक्की करें', confBody: 'आपकी रिपोर्ट की दो रीडिंग आपस में मेल नहीं खाईं, इसलिए हम अंदाज़ा नहीं लगाएँगे। जो आपकी कागज़ी रिपोर्ट से मिले उसे चुनें, या सही संख्या लिखें।', confOther: 'अन्य मान:', confGo: 'पक्का करें और समझाएँ',
+    confHead: 'व्याख्या से पहले कृपया ये संख्याएँ पक्की करें', confBody: 'रीडिंग, यूनिट या छपी सीमा की जाँच चाहिए, इसलिए हम अंदाज़ा नहीं लगाएँगे। जो संख्या आपकी रिपोर्ट से मिले उसे चुनें, या दिखाई गई यूनिट में सही संख्या लिखें।', confOther: 'अन्य मान:', confGo: 'पक्का करें और समझाएँ',
+    confInvalid: (lo, hi, unit) => `${lo} से ${hi} ${unit} के बीच संख्या डालें। इस रीडिंग की अभी पुष्टि नहीं हुई है।`,
     typedErr: 'कृपया ये प्रविष्टियाँ सुधारें:', typed: 'आपने डाला',
     verify: 'नीचे की हर संख्या अपनी कागज़ी रिपोर्ट से मिलाएँ। केवल शैक्षिक, चिकित्सा सलाह या निदान नहीं।', discMore: 'पूरी चेतावनी', yourImage: 'आपकी रिपोर्ट की इमेज (इसी डिवाइस पर रहती है)',
     sevNone: '', readFrom: 'आपकी रिपोर्ट से इस रूप में पढ़ा गया',
@@ -147,10 +150,26 @@ function setStatus(msg, pct) {
 // Every operation owns a run id taken at its very start (before any await, including the sample fetch).
 // Clear/manual-entry/a newer operation bump state.runId, and every await point, progress callback, error and
 // completion below checks ownership, so a cancelled operation can never repaint, set errors or restore results.
-async function runOcr(blob, run = ++state.runId) {
+function releaseImage() {
+  if (state.imageUrl) URL.revokeObjectURL(state.imageUrl);
+  state.imageUrl = '';
+}
+
+function startReport() {
+  const run = ++state.runId;
+  releaseImage();
+  Object.assign(state, { text: '', items: [], conflicts: [], rejected: [], unmatched: [], typedErrors: [], resolved: {}, semNote: '' });
+  $('results').hidden = true; $('results').innerHTML = '';
+  document.querySelector('.err')?.remove();
+  setStatus(L().ocrLoad, 0.02);
+  return run;
+}
+
+async function runOcr(blob, run = startReport()) {
   const mine = () => run === state.runId;
   try {
-    if (state.imageUrl) URL.revokeObjectURL(state.imageUrl);
+    if (!mine()) return;
+    releaseImage();
     state.imageUrl = URL.createObjectURL(blob);
     setStatus(L().ocrLoad, 0.02);
     const { recognise } = await import('./ocr.js');
@@ -164,42 +183,52 @@ async function runOcr(blob, run = ++state.runId) {
     state.text = text; state.mode = 'ocr'; state.resolved = {};
     await analyseText(text, run);
   } catch (e) {
-    console.error(e);
     if (!mine()) return;
+    console.error(e);
     setStatus('');
     showError(L().errOcr);
   }
 }
 
 async function runSample(id) {
-  const run = ++state.runId;
+  const run = startReport();
   try {
     const res = await fetch(`${import.meta.env.BASE_URL}samples/${id}.png`);
+    if (run !== state.runId) return;
+    if (!res.ok) throw new Error('Sample image unavailable');
     const blob = await res.blob();
     if (run !== state.runId) return; // cleared or superseded while fetching
     const sample = SAMPLES.find((s) => s.id === id);
     state.sex = sample.sex; syncSex();
     await runOcr(blob, run);
   } catch (e) {
-    console.error(e);
-    if (run === state.runId) { setStatus(''); showError(L().errOcr); }
+    if (run === state.runId) { console.error(e); setStatus(''); showError(L().errOcr); }
   }
 }
 
-async function analyseText(text, run = state.runId) {
+async function analyseText(text, run = ++state.runId) {
+  if (run !== state.runId) return;
   setStatus(L().analysing, 0.97);
-  let matcher; state.semNote = '';
+  let matcher, semNote = '';
   if ($('semOn').checked) {
     try {
       const sem = await import('./semantic.js');
+      if (run !== state.runId) return;
       setStatus(L().semLoad, 0.5);
       await sem.loadModel();
+      if (run !== state.runId) return;
       const built = await sem.buildMatcher(text);
+      if (run !== state.runId) return;
       matcher = built.matcher;
-      if (built.matchedLines.length) state.semNote = L().semFound(built.matchedLines.length);
-    } catch (e) { console.error('semantic matcher unavailable', e); state.semNote = 'AI boost unavailable (could not load model); used rule-based reading only.'; }
+      if (built.matchedLines.length) semNote = L().semFound(built.matchedLines.length);
+    } catch (e) {
+      if (run !== state.runId) return;
+      console.error('semantic matcher unavailable', e);
+      semNote = 'AI boost unavailable (could not load model); used rule-based reading only.';
+    }
   }
   if (run !== state.runId) return;
+  state.semNote = semNote;
   const res = parseReport(text, { ...(matcher ? { matcher } : {}), resolved: state.resolved });
   state.items = res.items; state.conflicts = res.conflicts; state.rejected = res.rejected; state.unmatched = res.unmatched; state.typedErrors = [];
   setStatus('');
@@ -249,7 +278,7 @@ function checkCard() {
     ${rej.filter((r) => !r.recovered).length ? `<p><b>${l.rejHead}</b></p><ul>${rej.filter((r) => !r.recovered).map((r) => li(`${r.line}: ${r.reason}`)).join('')}</ul>` : ''}
     ${rej.some((r) => r.recovered) ? `<details><summary>${l.recov}</summary><ul>${rej.filter((r) => r.recovered).map((r) => li(`${r.line}: ${r.reason}`)).join('')}</ul></details>` : ''}
     <details><summary>${l.notFound}</summary><p>${esc(missing.join(', ') || '-')}</p></details>
-    ${state.unmatched.length ? `<details><summary>${l.unmatchedHead}</summary><ul>${state.unmatched.map(li).join('')}</ul></details>` : ''}
+    ${state.unmatched.length ? `<details class="unmatched-lines"><summary>${l.unmatchedHead}</summary><ul>${state.unmatched.map(li).join('')}</ul></details>` : ''}
   </div>`;
 }
 
@@ -264,17 +293,21 @@ function conflictCard() {
     }).join('')}<div class="row"><button class="btn" type="submit">${l.confGo}</button></div></form></div></div>`;
 }
 
+function sourceImage() {
+  return state.imageUrl ? `<details class="source-image"><summary>${L().yourImage}</summary><img class="srcimg" src="${state.imageUrl}" alt="${esc(L().yourImage)}" /></details>` : '';
+}
+
 function renderResults() {
   const l = L();
   const profile = { sex: state.sex, pregnant: state.pregnant, trimester: state.trimester };
   const res = $('results');
   res.hidden = false;
   if (state.typedErrors.length) {
-    res.innerHTML = `<div class="card"><div class="err" role="alert"><b>${l.typedErr}</b><ul>${state.typedErrors.map((e) => `<li>${esc(tr(ANALYTES.find((a) => a.id === e.id).name))}: "${esc(e.str)}" (${esc(e.reason)})</li>`).join('')}</ul></div></div>`;
+    res.innerHTML = `<div class="card"><div class="err" role="alert"><b>${l.typedErr}</b><ul>${state.typedErrors.map((e) => `<li>${esc(tr(ANALYTES.find((a) => a.id === e.id).name))}: "${esc(e.str)}" (${esc(e.reason)})</li>`).join('')}</ul></div>${checkCard()}</div>`;
     return;
   }
   if (!state.items.length) {
-    res.innerHTML = `${conflictCard()}<div class="card">${state.conflicts.length ? '' : `<div class="err" role="alert">${l.noneFound}</div>`}${checkCard()}${state.mode === 'ocr' ? ocrBox() : ''}</div>`;
+    res.innerHTML = `<div class="card"><div class="disc" role="note">${l.verify}</div>${sourceImage()}</div>${conflictCard()}<div class="card">${state.conflicts.length ? '' : `<div class="err" role="alert">${l.noneFound}</div>`}${checkCard()}${state.mode === 'ocr' ? ocrBox() : ''}</div>`;
     bindOcrBox(); bindConflicts();
     return;
   }
@@ -301,7 +334,7 @@ function renderResults() {
     ${checkCard()}
     ${state.semNote ? `<p class="note">${esc(state.semNote)}</p>` : ''}
     <div class="disc" role="note"><b>${l.verify}</b><details><summary>${l.discMore}</summary><p>${l.disc}</p></details></div>
-    ${state.imageUrl ? `<details><summary>${l.yourImage}</summary><img class="srcimg" src="${state.imageUrl}" alt="${esc(l.yourImage)}" /></details>` : ''}
+    ${sourceImage()}
   </div>
   ${conflictCard()}
   <div class="card"><h2>${l.patterns}</h2>
@@ -327,8 +360,8 @@ function rowHtml(r) {
   const expl = r.status.includes('low') ? a.lowT : r.status.includes('high') ? a.highT : null;
   const sev = r.severity ? `<p class="what"><b>${l.sevLbl}:</b> ${l[r.severity]}</p>` : '';
   const labn = r.labNote ? `<div class="lab-note">${esc(l.labDiff(l[r.labNote.labStatus] || r.labNote.labStatus, l[r.labNote.ours] || r.labNote.ours))}</div>` : '';
-  const same = r.labRange && Math.abs(r.labRange.low - r.range.low) < 0.01 && Math.abs(r.labRange.high - r.range.high) < 0.01;
-  const labR = r.labRange && !same ? ` &nbsp;|&nbsp; ${l.yourLab}: ${r.labRange.low} - ${r.labRange.high}` : '';
+  const same = r.labRange && r.labRange.low != null && r.labRange.high != null && Math.abs(r.labRange.low - r.range.low) < 0.01 && Math.abs(r.labRange.high - r.range.high) < 0.01;
+  const labR = r.labRange && !same ? ` &nbsp;|&nbsp; ${l.yourLab}: ${esc(formatLabRange(r.labRange))}` : '';
   return `<div class="rw st-${r.status}">
     <div class="rw-h"><span><b>${esc(tr(a.name))}</b>${badge(r.status)}</span><span class="val">${r.value} <small>${esc(a.unit)}</small></span></div>
     ${gauge(r.range, r.value)}
@@ -353,10 +386,15 @@ function bindConflicts() {
       const pick = f.querySelector(`input[name="c-${c.id}"]:checked`);
       if (!pick) return alert(L().confBody);
       const v = pick.value === 'other' ? parseStrictNumber(f.querySelector(`input[data-other="${c.id}"]`).value) : parseFloat(pick.value);
-      if (!Number.isFinite(v)) return alert(L().confBody);
+      const a = ANALYTES.find((a) => a.id === c.id);
+      if (!Number.isFinite(v) || v < a.plaus[0] || v > a.plaus[1]) {
+        showError(L().confInvalid(...a.plaus, a.unit));
+        return;
+      }
       resolved[c.id] = v;
     }
     state.resolved = resolved;
+    document.querySelector('.err')?.remove();
     await analyseText(state.text);
   });
 }
@@ -370,8 +408,7 @@ function bindOcrBox() {
 function clearAll() {
   state.runId++; // cancels any fetch/OCR/model-load/analysis still in flight
   Object.assign(state, { text: '', mode: 'ocr', items: [], conflicts: [], rejected: [], unmatched: [], typedErrors: [], resolved: {}, semNote: '', sex: 'F', pregnant: false, trimester: '' });
-  if (state.imageUrl) URL.revokeObjectURL(state.imageUrl);
-  state.imageUrl = '';
+  releaseImage();
   $('results').hidden = true; $('results').innerHTML = '';
   $('file').value = ''; $('cam').value = '';
   $('preg').checked = false; $('tri').value = '';
@@ -419,6 +456,7 @@ function init() {
   $('manualGo').onclick = (e) => {
     e.preventDefault();
     state.runId++;
+    releaseImage(); setStatus('');
     const entries = [...document.querySelectorAll('#manualForm input')].map((i) => ({ id: i.dataset.id, str: i.value }));
     const { items, errors } = manualItems(entries);
     Object.assign(state, { mode: 'manual', text: '', items, conflicts: [], rejected: [], unmatched: [], resolved: {}, typedErrors: errors, semNote: '' });

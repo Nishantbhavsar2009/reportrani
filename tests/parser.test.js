@@ -4,6 +4,7 @@ import { parseReport, matchAnalyte, manualItems, parseStrictNumber } from '../sr
 import { SOURCES, ANALYTE_BY_ID } from '../src/analytes.js';
 import { analyse, anaemiaSeverity } from '../src/analyze.js';
 import { SAMPLES, sampleText } from '../src/samples.js';
+import { labStatus, formatLabRange } from '../src/lab-range.js';
 
 const F = { sex: 'F', pregnant: false };
 const get = (res, id) => res.items.find((i) => i.id === id);
@@ -215,12 +216,12 @@ test('R1: a valid unit is never silently replaced by a different unit (ug/L vs u
     assert.equal(r.items.length, 0, id + ' must not be accepted as 500 ug/dL');
     assert.equal(r.conflicts.length, 1);
     assert.deepEqual(r.conflicts[0].candidates.map((c) => c.value).sort((a, b) => a - b), [50, 500]);
+    const ranged = only(`${name} 500 ug/L 400 - 1500`);
+    assert.deepEqual(ranged.conflicts[0].candidates.find((c) => c.value === 50).labRange, { low: 40, high: 150 }, id);
     assert.equal(val(`${name} 50 ug/dL`, id), 50);
   }
   // once confirmed, the chosen value is used
   assert.equal(parseReport('Serum Iron 280 ug/L', { resolved: { iron: 28 } }).items[0].value, 28);
-  // printed ranges use the same converter: 400-1500 ug/L is 40-150 ug/dL
-  assert.deepEqual(only('Serum Iron 500 ug/L 400 - 1500').conflicts[0].id, 'iron');
   // equivalent concentrations across supported units agree
   assert.ok(Math.abs(val('Serum Iron 8.95 umol/L', 'iron') - val('Serum Iron 50 ug/dL', 'iron')) < 0.1);
   assert.ok(Math.abs(val('Ferritin 22.47 pmol/L', 'ferritin') - 10) < 0.05);
@@ -263,4 +264,54 @@ test('R3: unknown trimester never yields a definite "no anaemia" conclusion', ()
   // low Hb with no low iron markers does not claim iron tests are absent
   const unclear = analyse(parseReport('Haemoglobin 9 g/dL\nFerritin 100 ng/mL\nSerum Iron 100 ug/dL').items, F).patterns.find((p) => p.id === 'anaemia-unclear');
   assert.doesNotMatch(unclear.body.en, /does not include enough iron tests/);
+});
+
+test('R2 follow-up: complete measurement tokens cannot become numeric prefixes', () => {
+  for (const token of ['12..', '12,,', '12.4..', '12.4/6', '12.4:6', '12.4+6', '12.4-15', '12 .4', '12 4', '.9', '1,500,00', '1,23,45']) {
+    const r = only(`Haemoglobin ${token} g/dL`);
+    assert.equal(r.items.length, 0, token);
+    assert.equal(r.rejected.length, 1, token);
+  }
+  for (const text of ['Haemoglobin N/A 12 - 15 g/dL', 'Haemoglobin not detected 12 - 15 g/dL']) {
+    const r = only(text);
+    assert.equal(r.items.length, 0, text);
+    assert.equal(r.rejected.length, 1, text);
+  }
+  assert.equal(val('Haemoglobin 12.4. Normal', 'hb'), 12.4);
+  assert.equal(val('Haemoglobin 12.4 12 - 15', 'hb'), 12.4, 'unitless value may be followed by a complete range');
+  assert.equal(val('Platelet Count 1,50,000 /cumm', 'plt'), 150);
+  assert.equal(val('Platelet Count 150,000 /cumm', 'plt'), 150);
+});
+
+test('S4: one-sided printed intervals preserve strict/inclusive limits without driving generic badges', () => {
+  for (const [op, inclusive] of [['<', false], ['<=', true], ['≤', true]]) {
+    const r = only(`Total cholesterol 200 mg/dL ${op}200`);
+    assert.deepEqual(get(r, 'chol').labRange, { low: null, high: 200, highInclusive: inclusive });
+    const row = analyse(r.items, F).rows[0];
+    assert.equal(row.status, 'borderline-high');
+    assert.equal(labStatus(row.value, row.labRange), inclusive ? 'normal' : 'high');
+    assert.equal(formatLabRange(row.labRange), `${inclusive ? '≤' : '<'} 200`);
+  }
+  for (const [op, inclusive] of [['>', false], ['>=', true], ['≥', true]]) {
+    const r = only(`HDL cholesterol 50 mg/dL ${op}50`);
+    assert.deepEqual(get(r, 'hdl').labRange, { low: 50, high: null, lowInclusive: inclusive });
+    assert.equal(analyse(r.items, F).rows[0].labNote?.labStatus ?? 'normal', inclusive ? 'normal' : 'low');
+    assert.equal(formatLabRange(r.items[0].labRange), `${inclusive ? '≥' : '>'} 50`);
+  }
+  assert.deepEqual(get(only('Haemoglobin 120 g/L 110 - 150'), 'hb').labRange, { low: 11, high: 15 });
+  assert.equal(formatLabRange(get(only('Haemoglobin 120 g/L 110 - 150'), 'hb').labRange), '11 - 15');
+  assert.deepEqual(get(only('Haemoglobin 120 g/L >=110'), 'hb').labRange, { low: 11, high: null, lowInclusive: true });
+  for (const [op, expected] of [['<=', 'normal'], ['<', 'high'], ['>=', 'normal'], ['>', 'low']]) {
+    const row = get(only(`Fasting glucose 5.6 mmol/L ${op}5.6`), 'fbs');
+    assert.equal(labStatus(row.value, row.labRange), expected, 'converted bounds and values use identical precision');
+  }
+  assert.equal(only('Ferritin <15 ng/mL 10 - 200').items.length, 0, 'a bounded result is still refused');
+});
+
+test('S4: malformed reference intervals never become valid partial intervals', () => {
+  for (const text of ['Haemoglobin 12.4 g/dL 12.0.6 - 15.0', 'Total cholesterol 180 mg/dL <200.5.6', 'Haemoglobin 12.4 g/dL -12 - 15']) {
+    const r = only(text);
+    assert.equal(r.items.length, 1, text);
+    assert.equal(r.items[0].labRange, null, text);
+  }
 });

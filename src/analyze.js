@@ -1,5 +1,6 @@
 // Classification, pattern detection and doctor-question generation. Pure functions.
 import { ANALYTE_BY_ID, NFHS5_FIGURE } from './analytes.js';
+import { labStatus } from './lab-range.js';
 
 const t = (en, hi) => ({ en, hi });
 
@@ -43,9 +44,9 @@ export function analyse(items, profile, ctx = {}) {
     const { status, range } = classify(a, it.value, profile);
     let labNote = null;
     if (it.labRange) {
-      const labStatus = it.value < it.labRange.low ? 'low' : it.value > it.labRange.high ? 'high' : 'normal';
+      const printedStatus = labStatus(it.value, it.labRange);
       const ours = status.includes('low') ? 'low' : status.includes('high') ? 'high' : 'normal';
-      if (labStatus !== ours) labNote = { labStatus, ours };
+      if (printedStatus !== ours) labNote = { labStatus: printedStatus, ours };
     }
     return { ...it, a, status, range, labNote, severity: it.id === 'hb' && status === 'low' ? anaemiaSeverity(it.value, profile) : null };
   });

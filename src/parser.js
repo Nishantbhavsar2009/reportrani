@@ -17,7 +17,9 @@ export function normaliseLine(raw) {
 }
 
 // Number syntax: plain, decimal comma (5,6), thousands separators incl. Indian grouping (1,50,000 / 150,000).
-const NUM = String.raw`(\d{1,3}(?:,\d{2,3})+(?:\.\d+)?|\d{1,6}(?:[.,]\d{1,3})?)`;
+const NUM = String.raw`((?:\d{1,3}(?:,\d{3})+|\d{1,2}(?:,\d{2})+,\d{3})(?:\.\d+)?|\d{1,6}(?:[.,]\d{1,3})?)`;
+const EXACT_NUM = new RegExp(`^${NUM}$`);
+const roundValue = (v) => Math.round(v * 1000) / 1000;
 
 export function toNum(s) {
   const commas = (s.match(/,/g) || []).length;
@@ -56,31 +58,44 @@ export function matchAnalyte(line) {
 
 const UNIT_TOKEN = /^(?:[xX]\s*)?[A-Za-z0-9%^*.]*(?:\/[A-Za-z0-9^*.]+)?/;
 
+// Reference intervals are separate from the measured value. Never salvage a numeric suffix of a
+// malformed interval. Strict/inclusive one-sided bounds are retained for display and comparison only.
+function printedRange(text) {
+  const tail = text.replace(/^[^\d<>≤≥+.-]*/, '').trim();
+  const bound = /^(<=|>=|[<>≤≥])\s*([\d.,]+)(?=\s|$)/.exec(tail);
+  if (bound && EXACT_NUM.test(bound[2])) {
+    const value = toNum(bound[2]);
+    const inclusive = /[=≤≥]/.test(bound[1]);
+    return /^[<≤]/.test(bound[1]) ? { low: null, high: value, highInclusive: inclusive }
+      : { low: value, high: null, lowInclusive: inclusive };
+  }
+  const interval = /^([\d.,]+)\s*(?:-|to)\s*([\d.,]+)(?=\s|$)/i.exec(tail);
+  if (!interval || !EXACT_NUM.test(interval[1]) || !EXACT_NUM.test(interval[2])) return null;
+  const low = toNum(interval[1]), high = toNum(interval[2]);
+  return low < high ? { low, high } : null;
+}
+
 // Returns {a, value, unitTok, labRange, line} or {a, line, reject: reason}.
 export function extractValue(line, m) {
   let rest = line.slice(m.end);
   rest = rest.replace(/\([^)]*\)?/g, ' ').replace(/\b(method|ecl|cmia|clia|hplc|calculated|serum|plasma|blood|total)\b[:\s]*/gi, ' ');
   // Take the WHOLE first numeric token (with any sign/bound), then validate it completely.
-  const vm = /(?<![\w.])([<>≤≥]=?)?\s*([-+])?\s*(\d[\d.,]*)/.exec(rest);
-  if (!vm) return null;
-  const tok = vm[3].replace(/[.,]+$/, ''); // a trailing full stop is punctuation, not part of the number
+  const vm = /^\s*[:=]?\s*([<>≤≥]=?)?\s*([-+])?\s*([\d.,]+(?:[/:][\d.,]+)*)/.exec(rest);
+  if (!vm) return { a: m.a, line, reject: 'no exact measurement at the start of the result field' };
+  // Permit one sentence-ending full stop, but never repeated punctuation or fractional tokens.
+  const tok = /^\d+(?:[.,]\d+)?\.$/.test(vm[3]) ? vm[3].slice(0, -1) : vm[3];
   if (vm[1]) return { a: m.a, line, reject: `bounded result "${vm[1]}${tok}" is not an exact value` };
   if (vm[2]) return { a: m.a, line, reject: `signed number "${vm[2]}${tok}" (negative or malformed)` };
-  if (!new RegExp(`^${NUM}$`).test(tok)) return { a: m.a, line, reject: `malformed number "${tok}"` };
+  if (!EXACT_NUM.test(tok)) return { a: m.a, line, reject: `malformed number "${tok}"` };
   const value = toNum(tok);
   if (!Number.isFinite(value)) return { a: m.a, line, reject: 'unreadable number' };
-  let after = rest.slice(vm.index + vm[0].length - (vm[3].length - tok.length)).replace(/^\s*(?:[HL]|\*|↑|↓)(?![A-Za-z])\s*/, '');
+  const after = rest.slice(vm[0].length).replace(/^\s*(?:normal|[HL]|\*|↑|↓)(?![A-Za-z])\s*/i, '');
+  if (/^\s*(?:[+-]|[.,:/]\s*\d)/.test(after)) return { a: m.a, line, reject: 'measurement has an ambiguous numeric continuation' };
   const tm = UNIT_TOKEN.exec(after.trimStart());
   let unitTok = tm ? tm[0] : '';
   if (!/[A-Za-z%]/.test(unitTok)) unitTok = '';
-  // printed reference interval: "12.0 - 15.5" or "12.0 to 15.5" (one-sided intervals are not parsed)
-  const rm = new RegExp(String.raw`${NUM}\s*(?:-|to)\s*${NUM}`, 'i').exec(after);
-  let labRange = null;
-  if (rm) {
-    const lo = toNum(rm[1]);
-    const hi = toNum(rm[2]);
-    if (Number.isFinite(lo) && Number.isFinite(hi) && lo < hi) labRange = { low: lo, high: hi };
-  }
+  const labRange = printedRange(after.trimStart().slice(unitTok.length));
+  if (!unitTok && /^\s*\d/.test(after) && !labRange) return { a: m.a, line, reject: 'split numeric tokens are not an exact measurement' };
   return { a: m.a, value, unitTok, labRange, line };
 }
 
@@ -94,7 +109,7 @@ export function parseLine(rawLine, matcher = matchAnalyte) {
 
 // If the lab's printed range is ~10x or ~100x our typical range on both ends, a decimal point was probably lost.
 function scaleSuspect(a, lr) {
-  if (!lr) return 0;
+  if (!lr || lr.low == null || lr.high == null) return 0;
   for (const f of [10, 100]) {
     for (const r of Object.values(a.ranges)) {
       const hiOk = r.high > 0 && Math.abs(lr.high / r.high / f - 1) < 0.2;
@@ -141,11 +156,11 @@ export function parseReport(text, opts = {}) {
     if (!(v >= a.plaus[0] && v <= a.plaus[1])) { rejected.push({ id: a.id, line, reason: `value outside plausible range (${hit.value} ${hit.unitTok || a.unit})`, pass }); continue; }
     let labRange = null;
     if (hit.labRange) {
-      const lo = toCanonical(a, hit.labRange.low, hit.unitTok);
-      const hi = toCanonical(a, hit.labRange.high, hit.unitTok);
-      if (lo != null && hi != null && lo >= a.plaus[0] && hi <= a.plaus[1]) labRange = { low: lo, high: hi };
+      const lo = hit.labRange.low == null ? null : roundValue(toCanonical(a, hit.labRange.low, hit.unitTok));
+      const hi = hit.labRange.high == null ? null : roundValue(toCanonical(a, hit.labRange.high, hit.unitTok));
+      if ((lo == null || Number.isFinite(lo) && lo >= 0) && (hi == null || Number.isFinite(hi) && hi >= 0)) labRange = { ...hit.labRange, low: lo, high: hi };
     }
-    const r3 = Math.round(v * 1000) / 1000;
+    const r3 = roundValue(v);
     if (!cands.has(a.id)) cands.set(a.id, []);
     cands.get(a.id).push({ value: r3, labRange, line, pass });
     if (det.alt != null && det.alt >= a.plaus[0] && det.alt <= a.plaus[1]) {

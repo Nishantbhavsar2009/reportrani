@@ -4,6 +4,7 @@ import { createWorker } from 'tesseract.js';
 
 let workerPromise = null;
 let currentProgress = () => {};
+let pending = Promise.resolve();
 
 async function getWorker() {
   if (!workerPromise) {
@@ -77,12 +78,20 @@ function adaptiveThreshold(d, w, h) {
 }
 
 // Two passes (contrast-stretched grayscale, then locally-thresholded black/white) and the texts are joined.
-// The parser keeps the first plausible value per test, so the second pass fills gaps and fixes misreads.
-export async function recognise(blob, onProgress) {
-  currentProgress = (m) => onProgress && onProgress(m);
-  const w = await getWorker();
-  const a = await w.recognize(await preprocess(blob, false));
-  currentProgress = (m) => onProgress && onProgress({ ...m, progress: m.progress });
-  const b = await w.recognize(await preprocess(blob, true));
-  return a.data.text + '\n=== second reading ===\n' + b.data.text;
+// Missing reads may be recovered; disagreeing values require confirmation in the parser.
+// One shared worker handles one complete report at a time, including both preprocessing passes.
+export function recognise(blob, onProgress) {
+  const result = pending.then(async () => {
+    currentProgress = (m) => onProgress && onProgress(m);
+    try {
+      const w = await getWorker();
+      const a = await w.recognize(await preprocess(blob, false));
+      const b = await w.recognize(await preprocess(blob, true));
+      return a.data.text + '\n=== second reading ===\n' + b.data.text;
+    } finally {
+      currentProgress = () => {};
+    }
+  });
+  pending = result.catch(() => {}); // a failed report must not block the next queued report
+  return result;
 }

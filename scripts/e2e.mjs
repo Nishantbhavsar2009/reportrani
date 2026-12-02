@@ -77,15 +77,26 @@ ok(await p.locator('.conf').count() === 1, 'conflict card shown');
 ok(JSON.stringify(await rowNames()) === JSON.stringify(['Ferritin (iron stores)']), 'unconfirmed Hb has NO interpreted row (only ferritin shown)');
 const pageTxt = await p.locator('#results').innerText();
 ok(pageTxt.includes('anaemia cannot be assessed without haemoglobin') && !pageTxt.includes('Anaemia with signs of low iron') && !pageTxt.includes('not below the anaemia'), 'no Hb-dependent conclusion while Hb is unconfirmed');
+ok(await p.locator('.source-image .srcimg').count() === 1, 'source image available while checking conflicts');
+await p.check('input[name="c-hb"][value="other"]');
+await p.fill('input[data-other="hb"]', '120'); await p.click('#confForm button');
+ok(await p.locator('.conf').count() === 1 && (await p.locator('.err').innerText()).includes('unconfirmed'), 'implausible confirmation remains unconfirmed with corrective feedback');
 await p.check('input[name="c-hb"][value="4.6"]'); await p.click('#confForm button');
 await p.waitForSelector('#results .pat');
 ok((await p.locator('#results').innerText()).includes('Anaemia with signs of low iron') && (await rowValues())['Haemoglobin'] === '4.6', 'after confirming Hb 4.6 the pattern appears and Hb row shows 4.6');
+
+await p.evaluate(() => document.querySelectorAll('#results details').forEach((d) => (d.open = true)));
+await p.fill('#ocrText', 'Total cholesterol 200 mg/dL <=200\nHDL cholesterol 50 mg/dL >50'); await p.click('#reBtn');
+await p.waitForSelector('#results .rw');
+const labText = await p.locator('#results .rows').allTextContents();
+ok(labText.join(' ').includes('≤ 200') && labText.join(' ').includes('> 50'), 'one-sided printed ranges preserve their operators');
 
 // Rejected-only / unsupported-only / invalid-manual states all keep a working Clear
 const clearVisible = async () => await p.locator('#clearTop').isVisible();
 await p.evaluate(() => document.querySelectorAll('#results details').forEach((d) => (d.open = true)));
 await p.fill('#ocrText', 'Haemoglobin 120 g/dL'); await p.click('#reBtn'); await p.waitForSelector('#results .err');
 ok(await clearVisible() && (await p.locator('.rw').count()) === 0, 'rejected-only state: Clear available, nothing interpreted');
+ok(await p.locator('.source-image .srcimg').count() === 1, 'source image available for rejected-only results');
 await p.evaluate(() => document.querySelectorAll('#results details').forEach((d) => (d.open = true)));
 await p.fill('#ocrText', 'Sodium 139 mmol/L'); await p.click('#reBtn'); await p.waitForTimeout(400);
 ok(await clearVisible(), 'unsupported-only state: Clear available');

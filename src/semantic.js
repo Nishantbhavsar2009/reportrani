@@ -33,20 +33,28 @@ const SYN = {
 
 let extractor = null;
 let catalog = null;
+let modelPromise = null;
 
 const dot = (a, b) => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * b[i]; return s; };
 
 export async function loadModel(onStatus) {
-  if (extractor) return;
+  if (extractor && catalog) return;
   onStatus && onStatus('Downloading small language model (about 25 MB, one time)...');
-  const { pipeline, env } = await import('@huggingface/transformers');
-  env.allowLocalModels = false;
-  extractor = await pipeline('feature-extraction', 'Xenova/all-MiniLM-L6-v2', { dtype: 'q8' });
-  const phrases = [];
-  for (const a of ANALYTES) for (const p of [a.name.en.replace(/\s*\(.*\)/, ''), ...(SYN[a.id] || [])]) phrases.push({ id: a.id, p });
-  const out = await extractor(phrases.map((x) => x.p), { pooling: 'mean', normalize: true });
-  const dim = out.dims[1];
-  catalog = phrases.map((x, i) => ({ id: x.id, v: out.data.slice(i * dim, (i + 1) * dim) }));
+  if (!modelPromise) {
+    modelPromise = (async () => {
+      const { pipeline, env } = await import('@huggingface/transformers');
+      env.allowLocalModels = false;
+      const loaded = await pipeline('feature-extraction', 'Xenova/all-MiniLM-L6-v2', { dtype: 'q8' });
+      const phrases = [];
+      for (const a of ANALYTES) for (const p of [a.name.en.replace(/\s*\(.*\)/, ''), ...(SYN[a.id] || [])]) phrases.push({ id: a.id, p });
+      const out = await loaded(phrases.map((x) => x.p), { pooling: 'mean', normalize: true });
+      const dim = out.dims[1];
+      catalog = phrases.map((x, i) => ({ id: x.id, v: out.data.slice(i * dim, (i + 1) * dim) }));
+      extractor = loaded;
+    })();
+  }
+  try { await modelPromise; }
+  catch (error) { modelPromise = null; throw error; }
 }
 
 // Returns a matcher usable by parseReport: rule-based first, semantic fallback.
