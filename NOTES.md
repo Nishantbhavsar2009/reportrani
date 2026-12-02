@@ -25,3 +25,6 @@ SKIPPED: one-sided printed ranges (<200), lab-range-driven badges (clinical word
 
 ## Owner actions
 Record + link video (R6/M7), run the live flow on a phone, have a Hindi speaker and ideally a clinician review the text, submit on Devpost before Mon 14 Dec 03:30 IST. See SUBMISSION_PACKAGE.md checklist.
+
+## Live check log
+Final live E2E (all assertions) and semantic test passed on the last deploy. Two earlier live runs hit transient timeouts right after deploy/network drop (CDN not yet serving the new bundle); re-running passed. If a live run times out, re-run before debugging.
