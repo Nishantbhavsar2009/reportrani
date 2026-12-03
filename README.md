@@ -38,6 +38,8 @@ On 2 December a headless Chromium run of `scripts/e2e.mjs` against the live URL 
 Hb, RBC, haematocrit, MCV, MCH, MCHC, RDW, WBC, platelets, ferritin, serum iron, TIBC, transferrin saturation, TSH, Free T4,
 Free T3, vitamin D (25-OH), vitamin B12, HbA1c, fasting glucose, total cholesterol, LDL, HDL, triglycerides.
 
+Only **total** vitamin B12 and glucose **stated to be fasting** (e.g. fasting glucose/blood sugar, FBS, FPG) are interpreted. Non-fasting, random, post-meal and unlabelled glucose results, and active B12 (holotranscobalamin, a different assay), are listed as refused with the reason; they get no category and no prediabetes/diabetes or low-B12 label, because fasting and total-B12 cut-offs do not apply to them.
+
 ## Reference ranges and sources
 Listed in the app ("Sources for reference ranges") and in `src/analytes.js`: WHO 2024 (haemoglobin/pregnancy), WHO 2020 (ferritin),
 ADA Standards of Care, Endocrine Society 2011 (vitamin D), NIH ODS (B12), ATA/AACE 2012 (thyroid), NCEP ATP III and AHA/NHLBI 2005 (lipids),
@@ -93,7 +95,7 @@ Against the previous revision, 29 of the 35 invariant tests failed. Fixes made f
 - `1,500` was read silently as 1500; both readings are now offered when both are plausible.
 - A known unit written before the value (`Haemoglobin, g/dL 12.4`), "Iron:" with a colon, iron with a bracketed unit, and 7-digit counts were not read. Those were safe refusals, and they are now supported.
 
-Round-4 extensions leave the original generator and assertions intact. They add digit-leading scientific/multiword unit refusals, visible unsupported near-neighbor identities, same-row additional measurements in both orders across all 24 analytes, and equivalent mixed-unit interval comparisons. The suite prints current counts on every run.
+Round-4 extensions leave the original generator and assertions intact. They add digit-leading scientific/multiword unit refusals, visible unsupported near-neighbor identities, same-row additional measurements in both orders across all 24 analytes, and equivalent mixed-unit interval comparisons. The suite prints current counts on every run. Round-5 extensions add test-identity refusals: non-fasting/random/post-meal/unlabelled glucose names and active-B12/holotranscobalamin names, in every supported unit, at values below, at and above the fasting and B12 cut-offs, with and without printed ranges or flags, must be refused visibly and must produce no sugar or B12 pattern (including when a supported reading of the same test is on another line). Positive controls keep fasting glucose (including FPG and fasting plasma glucose) and total B12 interpreted. Before this fix, `Non-fasting glucose 130 mg/dL` was read as fasting glucose in the diabetes range, and `Active Vitamin B12 100 pmol/L` was read as low total B12.
 
 For image evidence, `scripts/photo-test.mjs` preserves the historical `evidence/photo-test.json`. New runs use `evidence/photo-test-current.json` (or a supplied path), a fixed noise seed, exact value/unit maps, separate wrong/missing/refused/unconfirmed outcomes, raw OCR, elapsed times, source hashes and served JavaScript hashes. It also renders a separate synthetic Free T3 **2.9 pg/mL** fixture; the existing 3.1 sample is unchanged. This tooling is prepared, but has not produced current-build OCR measurements in this sandbox.
 

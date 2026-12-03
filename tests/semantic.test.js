@@ -77,3 +77,18 @@ test('semantic similarity cannot assign oxygen or bare saturation to an iron ass
     assert.equal(parseReport(line, { matcher: supported.matcher }).items[0]?.id, 'tsat', name);
   }
 });
+
+test('semantic similarity cannot restore a refused glucose or active-B12 identity', async () => {
+  const m = await modelHarness();
+  m.catalog.resolve(); await m.loadModel();
+  // The mock scores every phrase as a perfect match, so only the rule-based identity refusal can stop it.
+  const lines = ['Non-fasting glucose 130 mg/dL', 'Random blood sugar 130 mg/dL', 'Glucose PP 160 mg/dL',
+    'Active Vitamin B12 100 pmol/L', 'Holotranscobalamin 100 pmol/L', 'HoloTC 60 pmol/L'];
+  const built = await m.buildMatcher(lines.join('\n'));
+  assert.equal(built.matchedLines.length, 0);
+  for (const line of lines) {
+    const r = parseReport(line, { matcher: built.matcher });
+    assert.deepEqual(r.items, [], line);
+    assert.equal(r.rejected.length, 1, line);
+  }
+});

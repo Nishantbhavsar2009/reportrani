@@ -345,7 +345,7 @@ export const ANALYTES = [
   {
     id: 'fbs', group: 'sugar', unit: 'mg/dL', plaus: [20, 700], dec: 0,
     name: t('Fasting glucose', 'फास्टिंग ग्लूकोज़'),
-    aliases: ['(fasting\\s+(blood\\s+)?(glucose|sugar)|fbs|fbg|glucose\\s*[-,]?\\s*fasting|blood\\s+sugar\\s*[-,]?\\s*fasting)'],
+    aliases: ['(fasting\\s+((blood|plasma|serum)\\s+)?(glucose|sugar)|fbs|fbg|fpg|(plasma\\s+)?glucose\\s*[-,]?\\s*fasting|blood\\s+sugar\\s*[-,]?\\s*fasting)'],
     ranges: { F: f(70, 100, { alertHigh: 126, exclusiveHigh: true }), M: f(70, 100, { alertHigh: 126, exclusiveHigh: true }) },
     src: ['ada'],
     units: UNITS.fbs,

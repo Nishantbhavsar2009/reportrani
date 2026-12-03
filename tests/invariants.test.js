@@ -5,7 +5,7 @@
 // INDEPENDENT copy (not imported from the app) so a wiring mistake in the app cannot hide itself.
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseReport, manualItems } from '../src/parser.js';
+import { parseReport, manualItems, REFUSE_NOT_FASTING, REFUSE_ACTIVE_B12 } from '../src/parser.js';
 import { ANALYTES, ANALYTE_BY_ID } from '../src/analytes.js';
 import { labStatus } from '../src/lab-range.js';
 import { analyse, rangeFor } from '../src/analyze.js';
@@ -23,7 +23,7 @@ const SEED = 20261202;
 const rnd = mulberry32(SEED);
 const pick = (arr) => arr[Math.floor(rnd() * arr.length)];
 
-const COUNTS = { equivalenceForms: 0, equivalenceGroups: 0, crossUnitGroups: 0, refusals: 0, thresholdCases: 0, ambiguityCases: 0 };
+const COUNTS = { identityRefusals: 0, equivalenceForms: 0, equivalenceGroups: 0, crossUnitGroups: 0, refusals: 0, thresholdCases: 0, ambiguityCases: 0 };
 after(() => console.log(`INVARIANT CASES (seed ${SEED}): ${JSON.stringify(COUNTS)} total=${Object.values(COUNTS).reduce((s, n) => s + n, 0) - COUNTS.equivalenceGroups - COUNTS.crossUnitGroups}`));
 
 // ---------- independent unit table ----------
@@ -50,7 +50,7 @@ const SPEC = {
   vitd: { names: ['Vitamin D', '25-OH Vitamin D'], canon: ['ng/mL', 'ug/L'], conv: [{ units: ['nmol/L', 'NMOL/L'], ...lin(1 / 2.496), dp: 1 }] },
   b12: { names: ['Vitamin B12', 'Vit B12'], canon: ['pg/mL', 'ng/L'], conv: [{ units: ['pmol/L'], ...lin(1.355), dp: 0 }] },
   hba1c: { names: ['HbA1c', 'Glycated Haemoglobin'], canon: ['%', 'percent'], conv: [{ units: ['mmol/mol'], to: (v) => v / 10.929 + 2.15, from: (v) => (v - 2.15) * 10.929, dp: 0 }] },
-  fbs: { names: ['Fasting Blood Sugar', 'Fasting Glucose', 'FBS'], canon: ['mg/dL', 'mg/dl', 'MG/DL', 'mg%'], conv: [{ units: ['mmol/L', 'mmol/l', 'MMOL/L'], ...lin(18.016), dp: 1 }] },
+  fbs: { names: ['Fasting Blood Sugar', 'Fasting Glucose', 'FBS', 'Fasting Plasma Glucose', 'FPG', 'Glucose, Fasting'], canon: ['mg/dL', 'mg/dl', 'MG/DL', 'mg%'], conv: [{ units: ['mmol/L', 'mmol/l', 'MMOL/L'], ...lin(18.016), dp: 1 }] },
   chol: { names: ['Total Cholesterol'], canon: ['mg/dL', 'mg/dl', 'mg%'], conv: [{ units: ['mmol/L'], ...lin(38.67), dp: 2 }] },
   ldl: { names: ['LDL Cholesterol', 'LDL'], canon: ['mg/dL', 'mg/dl'], conv: [{ units: ['mmol/L'], ...lin(38.67), dp: 2 }] },
   hdl: { names: ['HDL Cholesterol', 'HDL'], canon: ['mg/dL', 'mg/dl'], conv: [{ units: ['mmol/L'], ...lin(38.67), dp: 2 }] },
@@ -470,4 +470,59 @@ test('F4: equivalent explicit interval units preserve lab comparison', () => {
   }
   for (const text of ['Haemoglobin 12.4 g/dL (120 - 150 banana unit)',
     'Haemoglobin 12.4 g/dL (120 - 150 mmol/L)']) assertRefused(text, 'hb', 'unknown interval unit');
+});
+
+// ---------- test identity (REVIEW5 F1/F2) ----------
+// A modifier that changes the test (non-fasting/random/post-meal glucose; active B12 = holotranscobalamin) must never
+// borrow the supported test's cut-offs, in any unit, spelling or value, and must stay visibly refused.
+const NON_FASTING_NAMES = ['Non-fasting glucose', 'Non fasting blood sugar', 'Non-Fasting Glucose', 'NON FASTING BLOOD SUGAR',
+  'Nonfasting glucose', 'Not fasting glucose', 'Random blood sugar', 'Random glucose', 'Glucose random', 'RBS', 'Glucose',
+  'Blood sugar', 'Plasma glucose', 'Post prandial blood sugar', 'Glucose PP', 'PPBS', 'Glucose (post-meal)',
+  'Glucose fasting (non-fasting sample)', 'Fasting glucose - random', 'Blood Sugar (Random)', 'Unfasted glucose'];
+const ACTIVE_B12_NAMES = ['Active Vitamin B12', 'Active B12', 'Active Vit B12', 'ACTIVE VITAMIN B12', 'Holotranscobalamin',
+  'Holo-transcobalamin', 'HoloTC', 'Holo TC', 'Vitamin B12 (Active)', 'Vitamin B12, active', 'Serum Active B-12', 'Transcobalamin'];
+function assertIdentityRefused(line, id, reason) {
+  const res = parseReport(line);
+  COUNTS.identityRefusals++;
+  assert.deepEqual(res.items, [], `${JSON.stringify(line)} was interpreted as ${JSON.stringify(res.items)}`);
+  assert.deepEqual(res.conflicts, [], `${JSON.stringify(line)} produced a confirmation offer`);
+  assert.ok(res.rejected.some((r) => r.id === null && r.line && r.reason === reason && !r.recovered), `${JSON.stringify(line)} was not visibly refused: ${JSON.stringify(res.rejected)}`);
+  for (const profile of PROFILES) assert.deepEqual(analyse(res.items, profile).patterns.filter((p) => p.id === 'sugar' || p.id === id), [], line);
+  // A supported reading of the same id elsewhere must not hide this refusal as "recovered".
+  const mixed = parseReport(`${line}\n${SPEC[id].names[0]} ${id === 'fbs' ? 90 : 450} ${SPEC[id].canon[0]}`);
+  assert.ok(mixed.rejected.some((r) => r.reason === reason && !r.recovered), `${line}: refusal hidden next to a supported reading`);
+}
+
+test('non-fasting, random, post-meal and unspecified glucose never use fasting cut-offs', () => {
+  const fbs = ANALYTE_BY_ID.fbs;
+  const units = [...SPEC.fbs.canon, ...SPEC.fbs.conv.flatMap((c) => c.units)];
+  for (const name of NON_FASTING_NAMES) {
+    for (const v of [90, 104, 126, 130, 250, Number(fixed(randomCanonical(fbs), 0))]) {
+      for (const unit of units) {
+        const num = /mmol/i.test(unit) ? fixed(v / 18.016, 1) : String(v);
+        for (const line of [`${name} ${num} ${unit}`, `${name}: ${num} ${unit}  70 - 140`, `${name}  ${num}  ${unit}  H`]) assertIdentityRefused(line, 'fbs', REFUSE_NOT_FASTING);
+      }
+    }
+  }
+});
+
+test('active vitamin B12 (holotranscobalamin) is never judged against total-B12 bands', () => {
+  const units = [...SPEC.b12.canon, ...SPEC.b12.conv.flatMap((c) => c.units)];
+  for (const name of ACTIVE_B12_NAMES) {
+    for (const v of [20, 50, 100, 150, 400, 900]) {
+      for (const unit of units) {
+        for (const line of [`${name} ${v} ${unit}`, `${name}: ${v} ${unit}  25 - 165`, `${name}  ${v}  ${unit}  L`]) assertIdentityRefused(line, 'b12', REFUSE_ACTIVE_B12);
+      }
+    }
+  }
+});
+
+test('identity controls: stated fasting glucose and total B12 are still interpreted', () => {
+  for (const [line, id, value] of [['Fasting glucose 130 mg/dL', 'fbs', 130], ['Fasting Plasma Glucose 7.5 mmol/L', 'fbs', 135.12],
+    ['FPG 126 mg/dL', 'fbs', 126], ['Glucose, Fasting 99 mg/dL', 'fbs', 99], ['Vitamin B12 100 pmol/L', 'b12', 135.5],
+    ['Serum Vitamin B12 412 pg/mL', 'b12', 412], ['Cobalamin 250 pg/mL', 'b12', 250], ['HbA1c 6.0 %', 'hba1c', 6]]) {
+    const res = parseReport(line);
+    assert.deepEqual(res.items.map((i) => [i.id, i.value]), [[id, value]], line);
+    assert.deepEqual(res.rejected, [], line);
+  }
 });

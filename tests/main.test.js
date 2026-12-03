@@ -348,3 +348,28 @@ test('round 4 parser refusals and mixed-unit intervals reach the actual applicat
     assert.equal(h.document.querySelector('.lab-note'), null, text);
   }
 });
+
+test('REVIEW5: non-fasting glucose and active B12 stay unassessed through the edited-text reanalysis', async () => {
+  for (const [text, why] of [['Non-fasting glucose 130 mg/dL', /not stated to be a fasting test/],
+    ['Non fasting blood sugar 130 mg/dL', /not stated to be a fasting test/],
+    ['Active Vitamin B12 100 pmol/L', /active vitamin B12 \(holotranscobalamin\)/]]) {
+    const h = await mainHarness({ recognise: async () => 'Haemoglobin 12.4 g/dL' });
+    await h.upload();
+    h.$('ocrText').value = text;
+    await h.$('reBtn').click();
+    const shown = visibleText(h);
+    assert.equal(h.document.querySelectorAll('.rw').length, 0, text);
+    assert.deepEqual(h.document.querySelectorAll('.pat h3').map((x) => x.textContent).filter((t) => /sugar|B12/i.test(t)), [], text);
+    assert.doesNotMatch(shown, /diabetes range|Fasting glucose\s*[-—]|Vitamin B12\s*[-—]\s*Low/, text);
+    assert.match(shown, /Lines recognised but NOT used/, text);
+    assert.ok(shown.includes(text), text);
+    assert.match(shown, why, text);
+  }
+  // Positive control through the same handler.
+  const h = await mainHarness({ recognise: async () => 'Haemoglobin 12.4 g/dL' });
+  await h.upload();
+  h.$('ocrText').value = 'Fasting glucose 130 mg/dL';
+  await h.$('reBtn').click();
+  assert.equal(h.document.querySelectorAll('.rw').length, 1);
+  assert.ok(h.document.querySelectorAll('.pat h3').map((x) => x.textContent).includes('Blood sugar in the diabetes range'));
+});

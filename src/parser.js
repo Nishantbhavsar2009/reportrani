@@ -56,7 +56,33 @@ export function matchAnalyte(line) {
   }
   // A contradictory oxygen modifier cannot establish an iron assay, even when TSAT is present.
   if (best?.a.id === 'tsat' && /\b(?:oxygen|o2|spo2|sao2)\b/i.test(line.slice(0, best.end))) return null;
+  // Test identity is validated on the WHOLE line, not just the matched alias: a modifier before or after the alias
+  // can make it a different test ("Non-fasting glucose", "Active Vitamin B12"). These lines are returned as refusals
+  // (never null), so they stay visible and the optional semantic matcher cannot re-assign them.
+  const refusal = identityRefusal(line, best);
+  if (refusal) return { a: null, idx: best ? best.idx : 0, len: 0, end: best ? best.end : 0, refuse: refusal };
   return best;
+}
+
+// Fasting-glucose cut-offs (ADA 100/126 mg/dL) apply ONLY to a sample stated to be fasting. Any negation or
+// non-fasting context refuses the line; ReportRani applies no random/post-meal glucose rule.
+const NOT_FASTING = /\b(?:non|not|un)[-\s]*fast(?:ing|ed)?\b|\brandom\b|\b(?:rbs|rbg|ppbs|ppbg|ppg|pp|gtt|ogtt)\b|\bpost[-\s]*(?:prandial|meal|lunch|breakfast|dinner|food|load)|\bafter\s+(?:food|meal|lunch|breakfast|dinner)|\bglucose\s+(?:tolerance|challenge)|\bcasual\b/i;
+// Any glucose/blood-sugar line (excluding HbA1c/glycated haemoglobin and G6PD, which are different tests).
+const GLUCOSE_WORD = /\b(?:glucose|sugar|gluc|rbs|rbg|ppbs|ppbg|fbs|fbg|fpg|bsl)\b/i;
+const NOT_GLUCOSE_TEST = /glucose[-\s]*6[-\s]*p|g6pd|glyc(?:o)?(?:sylated|ated)|a1c/i;
+// Active B12 (holotranscobalamin, "HoloTC") is a different assay from total vitamin B12, with its own lab-specific
+// interval. ReportRani has no cited range for it, so it is refused rather than judged against total-B12 bands.
+const ACTIVE_B12 = /\bactive\s*(?:vit(?:amin)?\.?\s*)?b[-\s]?12\b|\bb[-\s]?12\s*[-,(]?\s*active\b|holo[-\s]*(?:tc\b|trans[-\s]*cobalamin)|\btrans[-\s]*cobalamin|\bholotc\b/i;
+export const REFUSE_NOT_FASTING = 'this glucose result is not stated to be a fasting test (non-fasting, random, post-meal or unspecified). Fasting-glucose cut-offs only apply to a fasting sample, and ReportRani has no rule for other glucose tests, so no prediabetes or diabetes label is given. Ask your doctor, or compare with the range printed by your lab';
+export const REFUSE_ACTIVE_B12 = 'active vitamin B12 (holotranscobalamin) is a different test from total vitamin B12, and ReportRani has no cited range for it, so it is not interpreted. Compare with the range printed by your lab and ask your doctor';
+
+function identityRefusal(line, best) {
+  const id = best?.a.id;
+  const hasDigit = /\d/.test(line.replace(/\bb[-\s]?12\b|\bt[34]\b|\bg6pd\b|glucose[-\s]*6[-\s]*p/gi, ''));
+  if ((id === 'b12' || (!best && hasDigit)) && ACTIVE_B12.test(line)) return REFUSE_ACTIVE_B12;
+  if (id === 'fbs' && NOT_FASTING.test(line)) return REFUSE_NOT_FASTING;
+  if (!best && hasDigit && GLUCOSE_WORD.test(line) && !NOT_GLUCOSE_TEST.test(line)) return REFUSE_NOT_FASTING;
+  return null;
 }
 
 const DESCRIPTOR = /^(l|h|low|high|normal|abnormal|critical|borderline|ultra\s*sensitive|ultrasensitive|sensitive|direct|indirect|calculated|method|ecl|cmia|clia|hplc|ifcc|ngsp|dcct|pcv|cv|total|serum|plasma|blood|edta|fluoride|venous|capillary|automated|cbc|fasting|random|pp)$/i;
@@ -162,6 +188,7 @@ export function parseLine(rawLine, matcher = matchAnalyte) {
   if (line.length < 3 || SKIP_LINE.test(line)) return null;
   const m = matcher(line);
   if (!m) return null;
+  if (m.refuse) return { a: null, line, reject: m.refuse };
   return extractValue(line, m);
 }
 
@@ -204,6 +231,9 @@ export function parseReport(text, opts = {}) {
       if (LOOKS_LIKE_TEST.test(line) && !unmatched.includes(line) && unmatched.length < 15) unmatched.push(line);
       continue;
     }
+    // Identity refusals have no analyte id: they are a different test, so they can never be "recovered" by a
+    // supported reading of the same id on another line.
+    if (m.refuse) { rejected.push({ id: null, line, reason: m.refuse, pass }); continue; }
     const hit = extractValue(line, m);
     if (!hit) continue;
     const a = hit.a;
