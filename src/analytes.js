@@ -264,7 +264,8 @@ export const ANALYTES = [
   {
     id: 'tsat', group: 'iron', unit: '%', plaus: [1, 100], dec: 1,
     name: t('Transferrin saturation', 'ट्रांसफ़रिन सैचुरेशन'),
-    aliases: ['transferrin\\s+saturation', 'iron\\s+saturation', '%?\\s*saturation', 'tsat'],
+    // Saturation alone can mean oxygen saturation: only explicit iron names or TSAT identify this assay.
+    aliases: ['transferrin\\s+saturation\\b', 'iron\\s+saturation\\b', 'tsat(?![a-z0-9])'],
     ranges: { F: f(20, 50), M: f(20, 50) },
     src: ['medlineplus'],
     units: UNITS.tsat,

@@ -18,7 +18,7 @@ const UI = {
     unmatchedHead: 'Other lines with numbers that ReportRani does not interpret (not assessed):', notFull: 'This is not an assessment of your whole report: only the supported tests listed here were checked.',
     confHead: 'Please confirm these numbers before we interpret them', confBody: 'The readings, units or printed range need checking, so we will not guess. Pick the number that matches your report, or type the right number in the unit shown.', confOther: 'Other value:', confGo: 'Confirm and explain',
     confInvalid: (lo, hi, unit) => `Enter a number from ${lo} to ${hi} ${unit}. This reading remains unconfirmed.`,
-    typedErr: 'Please fix these entries:', typed: 'typed by you',
+    typedErr: 'Please fix these entries:', typed: 'typed by you', confirmed: 'confirmed by you',
     sevNone: '', readFrom: 'Read from your report as',
     verify: 'Check every number below against your paper report. Educational only, not medical advice or a diagnosis.', discMore: 'Full disclaimer', yourImage: 'Your report image (stays on this device)',
     step: 'Step 1: add your report',
@@ -49,12 +49,14 @@ const UI = {
     semFound: (n) => `AI matched ${n} unusual test name(s).`,
     demo: 'See it work on a sample report',
     demoNote: 'One tap. A synthetic report (fictional patient) goes through the same on-device reader as your photo. The first run downloads the reader once.',
-    howTitle: 'How the AI works, and why it asks instead of guessing',
+    howTitle: 'How the AI works, and when it pauses',
     how1t: 'It reads on your device. ', how1: 'Tesseract OCR, a neural-network text reader, runs inside this page and reads the image twice with two different image treatments. Nothing is uploaded.',
     how2t: 'It checks against cited ranges. ', how2: 'Transparent rules match each number and its unit to published adult ranges (WHO, ADA, NIH and others) and look for patterns worth raising, such as low haemoglobin with low ferritin.',
-    how3t: 'It asks when unsure. ', how3: 'If the two readings disagree, a unit is unclear or a number is implausible, it shows you the exact line and asks you to confirm. We chose not to let a chatbot write health explanations, because a confident wrong answer is worse than a question.',
+    how3t: 'It pauses when unsure. ', how3: 'Conflicting readings and supported ambiguous units need your confirmation. Lines with unknown units, implausible numbers or multiple measurements are not interpreted; edit the reader text and re-analyse. Health explanations follow fixed rules, not a chatbot.',
     jumpQ: 'Jump to questions for your doctor',
-    details: 'Details: what was checked, your image and what the reader saw',
+    details: 'Details: what was checked and what the reader saw',
+    verifyTitle: 'Check these values first', verifyHelp: 'These accepted values are used below. Compare the number and unit with your report before reading the explanation.',
+    imageFull: 'Open image at full size', firstQuestion: 'A question to start with',
   },
   hi: {
     h1: 'अपनी ब्लड रिपोर्ट समझें। निजी तौर पर।',
@@ -66,7 +68,7 @@ const UI = {
     unmatchedHead: 'अन्य पंक्तियाँ जिनमें संख्याएँ हैं पर ReportRani उनकी व्याख्या नहीं करता (आँकी नहीं गईं):', notFull: 'यह आपकी पूरी रिपोर्ट का आकलन नहीं है: केवल यहाँ सूचीबद्ध समर्थित टेस्ट जाँचे गए हैं।',
     confHead: 'व्याख्या से पहले कृपया ये संख्याएँ पक्की करें', confBody: 'रीडिंग, यूनिट या छपी सीमा की जाँच चाहिए, इसलिए हम अंदाज़ा नहीं लगाएँगे। जो संख्या आपकी रिपोर्ट से मिले उसे चुनें, या दिखाई गई यूनिट में सही संख्या लिखें।', confOther: 'अन्य मान:', confGo: 'पक्का करें और समझाएँ',
     confInvalid: (lo, hi, unit) => `${lo} से ${hi} ${unit} के बीच संख्या डालें। इस रीडिंग की अभी पुष्टि नहीं हुई है।`,
-    typedErr: 'कृपया ये प्रविष्टियाँ सुधारें:', typed: 'आपने डाला',
+    typedErr: 'कृपया ये प्रविष्टियाँ सुधारें:', typed: 'आपने डाला', confirmed: 'आपने पुष्टि की',
     verify: 'नीचे की हर संख्या अपनी कागज़ी रिपोर्ट से मिलाएँ। केवल शैक्षिक, चिकित्सा सलाह या निदान नहीं।', discMore: 'पूरी चेतावनी', yourImage: 'आपकी रिपोर्ट की इमेज (इसी डिवाइस पर रहती है)',
     sevNone: '', readFrom: 'आपकी रिपोर्ट से इस रूप में पढ़ा गया',
     step: 'चरण 1: अपनी रिपोर्ट जोड़ें',
@@ -97,12 +99,14 @@ const UI = {
     semFound: (n) => `AI ने ${n} असामान्य टेस्ट नाम पहचाने।`,
     demo: 'नमूना रिपोर्ट पर इसे काम करते देखें',
     demoNote: 'एक टैप। एक काल्पनिक रिपोर्ट (काल्पनिक मरीज़) उसी ऑन-डिवाइस रीडर से पढ़ी जाती है जिससे आपकी फ़ोटो। पहली बार रीडर एक बार डाउनलोड होता है।',
-    howTitle: 'AI कैसे काम करता है, और अंदाज़ा लगाने के बजाय पूछता क्यों है',
+    howTitle: 'AI कैसे काम करता है, और कब रुकता है',
     how1t: 'यह आपके डिवाइस पर पढ़ता है। ', how1: 'Tesseract OCR, एक न्यूरल-नेटवर्क टेक्स्ट रीडर, इसी पेज में चलता है और इमेज को दो अलग तरीकों से दो बार पढ़ता है। कुछ भी अपलोड नहीं होता।',
     how2t: 'यह स्रोत-सहित सीमाओं से मिलाता है। ', how2: 'साफ़, जाँचे जा सकने वाले नियम हर संख्या और उसकी यूनिट को प्रकाशित वयस्क सीमाओं (WHO, ADA, NIH आदि) से मिलाते हैं और ऐसे पैटर्न ढूँढते हैं जिन पर बात करनी चाहिए, जैसे कम हीमोग्लोबिन के साथ कम फ़ेरिटिन।',
-    how3t: 'शक होने पर यह पूछता है। ', how3: 'अगर दोनों रीडिंग अलग हों, यूनिट साफ़ न हो या संख्या असंभव लगे, तो यह आपको वही पंक्ति दिखाकर पुष्टि माँगता है। हमने स्वास्थ्य की व्याख्या चैटबॉट से नहीं लिखवाई, क्योंकि भरोसे से दिया गया गलत जवाब एक सवाल से बुरा है।',
+    how3t: 'शक होने पर यह रुकता है। ', how3: 'अलग रीडिंग और समर्थित अस्पष्ट यूनिट के लिए आपकी पुष्टि चाहिए। अज्ञात यूनिट, असंभव संख्याएँ या एक से अधिक माप वाली पंक्तियों की व्याख्या नहीं होती; रीडर का टेक्स्ट सुधारें और दोबारा विश्लेषण करें। स्वास्थ्य की व्याख्या तय नियमों से होती है, चैटबॉट से नहीं।',
     jumpQ: 'डॉक्टर से पूछने के सवालों पर जाएँ',
-    details: 'विवरण: क्या जाँचा गया, आपकी इमेज और रीडर ने क्या पढ़ा',
+    details: 'विवरण: क्या जाँचा गया और रीडर ने क्या पढ़ा',
+    verifyTitle: 'पहले इन मानों को मिलाएँ', verifyHelp: 'नीचे की व्याख्या में इन स्वीकार किए गए मानों का इस्तेमाल हुआ है। व्याख्या पढ़ने से पहले संख्या और यूनिट अपनी रिपोर्ट से मिलाएँ।',
+    imageFull: 'इमेज पूरे आकार में खोलें', firstQuestion: 'बात शुरू करने का एक सवाल',
   },
 };
 
@@ -311,8 +315,19 @@ function conflictCard() {
     }).join('')}<div class="row"><button class="btn" type="submit">${l.confGo}</button></div></form></div></div>`;
 }
 
-function sourceImage() {
-  return state.imageUrl ? `<details class="source-image"><summary>${L().yourImage}</summary><img class="srcimg" src="${state.imageUrl}" alt="${esc(L().yourImage)}" /></details>` : '';
+function sourceImage(open = false) {
+  return state.imageUrl ? `<details class="source-image" ${open ? 'open' : ''}><summary>${L().yourImage}</summary><div class="source-preview" role="region" tabindex="0" aria-label="${esc(L().yourImage)}"><img class="srcimg" src="${state.imageUrl}" alt="${esc(L().yourImage)}" /></div><a class="image-full" href="${state.imageUrl}" target="_blank" rel="noopener noreferrer">${L().imageFull}</a></details>` : '';
+}
+
+function verificationCard(rows) {
+  const l = L();
+  const ironRows = rows.filter((r) => r.a.id === 'hb' || r.a.id === 'ferritin');
+  const selected = ironRows.length ? ironRows : rows.slice(0, 2);
+  return `<div class="card verify-values"><h2>${l.verifyTitle}</h2><p class="note">${l.verifyHelp}</p>
+    <div class="verification-grid"><div>${selected.map((r) => {
+      const provenance = state.mode === 'manual' ? l.typed : r.source === 'confirmed by you' ? l.confirmed : `${l.readFrom}: ${r.source}`;
+      return `<div class="verify-value"><b>${esc(tr(r.a.name))}</b><span class="check-number">${+r.value.toFixed(4)} ${esc(r.a.unit)}</span><p class="what">${esc(provenance)}</p></div>`;
+    }).join('')}</div>${sourceImage(true)}</div></div>`;
 }
 
 function renderResults() {
@@ -345,7 +360,7 @@ function renderResults() {
       return `<div class="grp-h">${esc(tr(GROUPS[g]))}</div><div class="rows">${rs.map(rowHtml).join('')}</div>`;
     }).join('');
 
-  // Order chosen for a reader with little time: summary -> anything to confirm -> patterns -> doctor questions -> every value -> details.
+  // Check accepted values against their source before interpreting a pattern.
   res.innerHTML = `
   <div class="card">
     <h2 id="resTitle" tabindex="-1">${l.resTitle} <small style="font-weight:400;color:var(--mut)">(${l.found(rows.length)})</small></h2>
@@ -354,8 +369,9 @@ function renderResults() {
     ${state.semNote ? `<p class="note">${esc(state.semNote)}</p>` : ''}
   </div>
   ${conflictCard()}
+  ${verificationCard(rows)}
   <div class="card"><h2>${l.patterns}</h2>
-    ${patterns.length ? patterns.map((p) => `<div class="pat ${p.level}"><h3>${esc(tr(p.title))}</h3><p>${esc(tr(p.body))}</p>${p.nfhs ? `<p class="src">${l.nfhs}</p>` : ''}</div>`).join('') : `<p>${l.none}</p>`}
+    ${patterns.length ? patterns.map((p, i) => `<div class="pat ${p.level}"><h3>${esc(tr(p.title))}</h3><p>${esc(tr(p.body))}</p>${p.nfhs ? `<p class="src">${l.nfhs}</p>` : ''}</div>${i === 0 && questions.length ? `<div class="first-question"><b>${l.firstQuestion}</b><p>${esc(tr(questions[0]))}</p></div>` : ''}`).join('') : `<p>${l.none}</p><div class="first-question"><b>${l.firstQuestion}</b><p>${esc(tr(questions[0]))}</p></div>`}
     <p class="noprint"><a href="#questions">${l.jumpQ}</a></p>
   </div>
   <div class="card"><h2 id="questions">${l.questions}</h2><ol class="q">${questions.map((q) => `<li>${esc(tr(q))}</li>`).join('')}</ol>
@@ -364,7 +380,6 @@ function renderResults() {
   <div class="card"><h2>${l.allValues}</h2>${groups}</div>
   <div class="card"><h2>${l.details}</h2>
     ${checkCard()}
-    ${sourceImage()}
     ${state.mode === 'ocr' ? ocrBox() : ''}
     <details><summary>${l.sources}</summary><ul class="src-list">${[...usedSources].map((s) => `<li><a href="${SOURCES[s].url}" target="_blank" rel="noopener noreferrer">${esc(SOURCES[s].label)}</a></li>`).join('')}</ul></details>
   </div>`;

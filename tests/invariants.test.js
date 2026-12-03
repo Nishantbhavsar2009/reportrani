@@ -7,6 +7,7 @@ import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseReport, manualItems } from '../src/parser.js';
 import { ANALYTES, ANALYTE_BY_ID } from '../src/analytes.js';
+import { labStatus } from '../src/lab-range.js';
 import { analyse, rangeFor } from '../src/analyze.js';
 
 // ---------- tiny seeded PRNG ----------
@@ -406,4 +407,67 @@ test('iron/TIBC ug/L stays a confirmation in every wrapping and position', () =>
       assert.deepEqual(res.conflicts.find((c) => c.id === id)?.candidates.map((c) => c.value).sort((x, y) => x - y), [50, 500], line);
     }
   }
+});
+
+// Round 4: add adversarial grammar/identity coverage without changing the seeded baseline above.
+test('F1: scientific and multiword wrapped units cannot disappear', () => {
+  for (const [id, name, value, unit] of [
+    ['plt', 'Platelets', 150, '10^6/L'], ['wbc', 'WBC', 7, '10^3/mL'],
+    ['fbs', 'Fasting glucose', 20, 'mmol per L'], ['hb', 'Haemoglobin', 12.4, 'banana unit'],
+  ]) {
+    for (const [left, right] of [['(', ')'], ['[', ']']]) {
+      for (const text of [`${name} ${value} ${left}${unit}${right}`, `${name} ${left}${unit}${right} ${value}`,
+        `${name} ${value} ${SPEC[id].canon[0]} ${left}${unit}${right}`]) assertRefused(text, id, 'explicit wrapped unit');
+    }
+  }
+});
+
+test('F2: unsupported near-neighbor identities stay unassessed', () => {
+  for (const name of ['Oxygen Saturation', 'O2 Saturation', 'SpO2', 'SaO2', 'Oxygen TSAT', 'Saturation', '% Saturation', 'Serum Saturation']) {
+    for (const value of [24, 92, 98]) {
+      const line = `${name} ${value} %`;
+      const r = parseReport(line);
+      COUNTS.refusals++;
+      assert.equal(r.items.length, 0, line);
+      assert.equal(r.conflicts.length, 0, line);
+      assert.ok(r.unmatched.includes(line), `unsupported identity must be visible: ${line}`);
+    }
+  }
+});
+
+test('F3: unexplained additional measurements are refused in every order', () => {
+  for (const a of ANALYTES) {
+    const spec = SPEC[a.id];
+    const value = Number(((a.plaus[0] + a.plaus[1]) / 2).toFixed(1));
+    const unit = spec.canon[0];
+    for (const [first, second] of [[value, value / 2], [value / 2, value]]) {
+      for (const suffix of [`${second} ${unit}`, `Previous: ${second} ${unit}`, `(${second} ${unit})`,
+        `${second}`, `12 - 15 ${unit} previous ${second} ${unit}`, `12 - 15 ${unit} (${second})`]) {
+        assertRefused(`${spec.names[0]} ${first} ${unit} ${suffix}`, a.id, 'additional measurement');
+      }
+    }
+  }
+  for (const text of ['Haemoglobin 14.6 g/dL 46 g/L', 'Haemoglobin 46 g/L 14.6 g/dL',
+    'Haemoglobin 14.6 g/dL current 4.6 g/dL', 'Haemoglobin 14.6 g/dL (4.6)',
+    'Haemoglobin 14.6 g/dL (12 - 15) 4.6 g/dL']) assertRefused(text, 'hb', 'mixed units/history');
+});
+
+test('F4: equivalent explicit interval units preserve lab comparison', () => {
+  for (const [id, base, mixed, low, high] of [
+    ['hb', 'Haemoglobin 12.4 g/dL', '120 - 150 g/L', 12, 15],
+    ['iron', 'Iron 100 ug/dL', '10 - 30 umol/L', 55.85, 167.55],
+    ['fbs', 'Fasting glucose 108.096 mg/dL', '5 - 7 mmol/L', 90.08, 126.112],
+  ]) {
+    for (const interval of [mixed, `(${mixed})`, `[${mixed}]`, `Reference: ${mixed}`]) {
+      const r = parseReport(`${base} ${interval}`);
+      const item = r.items.find((i) => i.id === id);
+      COUNTS.equivalenceForms++;
+      assert.ok(item, JSON.stringify(r));
+      assert.deepEqual(item.labRange, { low, high });
+      assert.equal(labStatus(item.value, item.labRange), 'normal', `${base} ${interval}`);
+      if (id !== 'fbs') assert.equal(analyse([item], PROFILES[0]).rows[0].labNote, null, `${base} ${interval}`);
+    }
+  }
+  for (const text of ['Haemoglobin 12.4 g/dL (120 - 150 banana unit)',
+    'Haemoglobin 12.4 g/dL (120 - 150 mmol/L)']) assertRefused(text, 'hb', 'unknown interval unit');
 });

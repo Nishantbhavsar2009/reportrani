@@ -91,6 +91,26 @@ await p.waitForSelector('#results .rw');
 const labText = await p.locator('#results .rows').allTextContents();
 ok(labText.join(' ').includes('≤ 200') && labText.join(' ').includes('> 50'), 'one-sided printed ranges preserve their operators');
 
+// Round-4 delivered-path regressions (editable OCR text uses the actual parser and UI).
+for (const text of ['Platelets 150 [10^6/L]', 'WBC 7 (10^3/mL)', 'Fasting glucose 20 (mmol per L)',
+  'Haemoglobin 12.4 (banana unit)', 'Haemoglobin 14.6 g/dL 4.6 g/dL',
+  'Haemoglobin 4.6 g/dL Previous: 146 g/L']) {
+  await p.evaluate(() => document.querySelectorAll('#results details').forEach((d) => (d.open = true)));
+  await p.fill('#ocrText', text); await p.click('#reBtn');
+  ok(await p.locator('.rw').count() === 0 && (await p.locator('#results').innerText()).includes('Lines recognised but NOT used'), `round 4 refuses: ${text}`);
+}
+for (const text of ['Oxygen Saturation 98 %', 'O2 Saturation 92 %', 'Saturation 24 %']) {
+  await p.evaluate(() => document.querySelectorAll('#results details').forEach((d) => (d.open = true)));
+  await p.fill('#ocrText', text); await p.click('#reBtn');
+  await p.waitForTimeout(300); await p.evaluate(() => document.querySelectorAll('#results details').forEach((d) => (d.open = true)));
+  ok(await p.locator('.rw').count() === 0 && (await p.locator('#results').innerText()).includes(text), `unsupported identity stays visible: ${text}`);
+}
+for (const text of ['Iron 100 ug/dL (10 - 30 umol/L)', 'Haemoglobin 12.4 g/dL (120 - 150 g/L)']) {
+  await p.evaluate(() => document.querySelectorAll('#results details').forEach((d) => (d.open = true)));
+  await p.fill('#ocrText', text); await p.click('#reBtn');
+  ok(await p.locator('.rw').count() === 1 && await p.locator('.lab-note').count() === 0, `interval unit converted without false disagreement: ${text}`);
+}
+
 // Rejected-only / unsupported-only / invalid-manual states all keep a working Clear
 const clearVisible = async () => await p.locator('#clearTop').isVisible();
 await p.evaluate(() => document.querySelectorAll('#results details').forEach((d) => (d.open = true)));

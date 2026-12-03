@@ -1,0 +1,87 @@
+{
+  "when": "2026-12-03T01:12:39.518735+00:00",
+  "scope": "Local Node/build checks only. No current-build browser/OCR accuracy, phone, print, model-inference or network measurement.",
+  "gitRevision": "591ad55fa55f2d12cf3a06c7efe4921b2002b88a",
+  "uncommittedChanges": true,
+  "sourceFilesSha256": {
+    "index.html": "0016f53203b67d25e9c88139ff008278cfd4b25ac9ad03fb3698e6854df54d95",
+    "package-lock.json": "014c7dcea3fb3d621a567b121d44f9028b4bb56802d99a80741dc2f56317b7ee",
+    "package.json": "914088eda3b81319e3628adc005bdc3580447daabe2e27fd796315427614b4f7",
+    "scripts/a11y-audit.mjs": "8eacc5fa378f145e58792739b286783c59a76251899388da6d4635f85af67f89",
+    "scripts/copy-assets.mjs": "e3a9d5410c371bd4e61925f1e368eec2806aaf03ea6be7ff6f0cd39c28bb34bd",
+    "scripts/demo-smoke.mjs": "5b164e39f04adf5ede717faa34f6b95ed54a757e30548de2c213151a59df109a",
+    "scripts/draft-video.mjs": "c18870b73b67b1e754acc8235207bbddfa790b7c89f56093962f60bda76dd5fe",
+    "scripts/e2e.mjs": "a03585cb46665dd169ec977d6de329ae8cb2814f571ffaf1ba4dace8f22945d8",
+    "scripts/gallery.mjs": "f227c8f0e97dad592552d70d912be4d154f249cd982c996dbe8045b1ea1ed744",
+    "scripts/make-samples.mjs": "420510690632c21e84de8819141b26a09f1586562a665b615fdb7a2448378224",
+    "scripts/photo-test.mjs": "0ea2b6ab6ea9153efa7dbc94b7c07f19858a4a1e3ce43973a62adcf660c72f96",
+    "scripts/semantic-test.mjs": "938ba3b840a8fbd76a4f05cd878dbd53815dab9f26c14b6b2dc56d8a7e84575c",
+    "scripts/shots.mjs": "f29bdfefd00523ee98af979515038dbc2c3df5db0c8f9330ac3fcb481d493375",
+    "scripts/video-post.mjs": "83f5d3524f04220c43de5149ecdf0f3302ce8b1f3c51998edd3c016752e702f3",
+    "src/analytes.js": "d6a2346cd1526627913354a6299659a595ff9780ca5b9cc854599f8af54a89c1",
+    "src/analyze.js": "fc1e27fcccf7a720fd92565566f01677fc2334793a62fac86799bce501d5e0b6",
+    "src/lab-range.js": "f936016a18d9d53c5f21c219b277e17e27909bdfdf9cc72212dd2573f81a3c4e",
+    "src/main.js": "3b5cad69736170ce11d5479cff040db14d20ccbd82e45202ad5d61d058f6c1de",
+    "src/ocr.js": "6d072a609e2ba2da28d7f7f833492201c867a58aeef8ec38ca0e593d963d1612",
+    "src/parser.js": "06e395b3ee0de66ba62030a8bbff43d102ecd80747db33cb75e6ac4b4f560b07",
+    "src/samples.js": "f05549b5285f664a35326328ffd3d9cb2fbd3dad5e7c01c78f1be37fafc2e79f",
+    "src/semantic.js": "da4bb92122a4f373b00997a4c273e64343a5f54d6ac52f102733ef27533fc078",
+    "src/style.css": "9f11d768e219589882186e0fd25cfb14a554cf5f4769b6ca1d421e7f2c801a80",
+    "tests/a11y.test.js": "e67edca339767b125caa0c243eda1290cbfd909c1cebc4d81789f448410804c7",
+    "tests/helpers/main-harness.js": "89861cbe313bb712235ad04032bb56314b1bf9cd1bcb2793c422101526c567f6",
+    "tests/identity.test.js": "873926a128cb0161b5777b2f544ed7197fa73f4a1284dc1637769cfcb4f7778f",
+    "tests/invariants.test.js": "23636b86380d79400d49044870ba8afc65533da07c23672a66b76e368fa8e832",
+    "tests/main.test.js": "86616fbc59a3de012f5b990d8683d1f8c52ad0c02f68f52ddc749450c1333c81",
+    "tests/ocr.test.js": "e21a95a6aac26eb6093d542d26f3e7c8c944e51a4f03ae2f17d19019a84954e7",
+    "tests/parser.test.js": "e60dcd42d30f45f61afd7c7b47088693332dca180a849f7b37c494e80a63f4a2",
+    "tests/semantic.test.js": "934f8a8577c5f40ae3cca6aacc30770f881913439842977a3182a3ec2e9fabf5",
+    "vercel.json": "498b66d1d8d5396b7ec6be11a682bc328824cebe56a9a15a6d8767d784915ad5"
+  },
+  "generatedBuildFilesSha256": {
+    "dist/assets/index-C9ALpVDO.js": "d5593c52e243e3534f8a4dc2b6252447aa7c3607698293e3cb8baf8101c355ee",
+    "dist/assets/index-DndV4kvj.css": "1c4a66ced60e40a53509ef868a567fcdb031006c929db42a8ef7ddab447599d4",
+    "dist/assets/ocr-VoKZN_Kh.js": "246e6e7f3981122a2f4ff3180c057ef3aae70329ac9aba5d9e80c0fef39e886d",
+    "dist/assets/rolldown-runtime-CjsWsgF0.js": "3524577bc71b44294b92f5d0f4183e0020af75ccac75ceae0dfd4a2b43f054e1",
+    "dist/assets/semantic-Cl6FJ4Q_.js": "2ffbcffabcc72969f142c8274e7bb245198aa988fb51908e3c3300fb00a2842e",
+    "dist/assets/transformers.web-DKf-yZo-.js": "f06433529fa7d0efef688f80ffb8846321289ff15cfd5abea911464c92ee3358",
+    "dist/index.html": "f4207a3edd306485c711a674067c34507668829d1d508aa9f7652ffa8861fa04",
+    "dist/tesseract/tesseract-core-lstm.wasm.js": "eef5f8b2f8e20e150680b20adaec4a60babafee3adbe8a94583c81fee46e8680",
+    "dist/tesseract/tesseract-core-relaxedsimd-lstm.wasm.js": "861a536cf9ef8e63cb644d57bab39c388f37f7d6b6f60024b741c5f6b39a59b3",
+    "dist/tesseract/tesseract-core-simd-lstm.wasm.js": "c58b46a4c796c0b8afccf77591d5b875b6896b45d402bbce8caa6f5362447b38",
+    "dist/tesseract/worker.min.js": "576b7df7e3393e137e51849357c9adb53fe7ac1bb69bfa06cf3d61520f182c6d"
+  },
+  "checks": {
+    "npm test": {
+      "passed": 102,
+      "failed": 0
+    },
+    "npm run build": {
+      "passed": true,
+      "warning": "Optional Transformers chunk exceeds 500 kB; ONNX WASM is 26.9 MB uncompressed. No cold-start measurement."
+    },
+    "seededInvariants": {
+      "seed": 20261202,
+      "equivalenceForms": 38948,
+      "equivalenceGroups": 270,
+      "crossUnitGroups": 126,
+      "refusals": 2521,
+      "thresholdCases": 568,
+      "ambiguityCases": 19
+    },
+    "git diff --check": "passed",
+    "browserAttempt": {
+      "status": "blocked before navigation",
+      "server": "Python http.server bind 127.0.0.1:4173: PermissionError EPERM",
+      "playwright": "Chromium MachPortRendezvousServer bootstrap_check_in Permission denied (1100)",
+      "siteAvailabilityConclusion": "none"
+    }
+  },
+  "pending": [
+    "Current-build image and optional-model browser checks",
+    "Real phone cold/cached timing and opt-in download",
+    "Controlled photos of printed synthetic samples",
+    "Human usability/Hindi/clinician reviews",
+    "Final video and corrected-build screenshots",
+    "Owner-authorized deployment and source/deployment parity"
+  ]
+}

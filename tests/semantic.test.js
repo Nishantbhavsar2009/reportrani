@@ -3,16 +3,19 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFile } from 'node:fs/promises';
 import { ANALYTES } from '../src/analytes.js';
-import { matchAnalyte, normaliseLine } from '../src/parser.js';
+import { matchAnalyte, normaliseLine, parseReport } from '../src/parser.js';
 
 const deferred = () => { let resolve, reject; const promise = new Promise((a, b) => { resolve = a; reject = b; }); return { promise, resolve, reject }; };
 const flush = async () => { for (let i = 0; i < 10; i++) await Promise.resolve(); };
-async function modelHarness() {
+async function modelHarness({ forceTsat = false } = {}) {
   const catalog = deferred();
   let downloads = 0;
+  let embeddings = 0;
   const extractor = async (phrases) => {
     await catalog.promise;
-    return { dims: [phrases.length, 2], data: new Float32Array(phrases.flatMap(() => [1, 0])) };
+    const isCatalog = embeddings++ === 0;
+    return { dims: [phrases.length, 2], data: new Float32Array(phrases.flatMap((phrase) =>
+      forceTsat && isCatalog && !/transferrin saturation|iron saturation/i.test(phrase) ? [0, 1] : [1, 0])) };
   };
   const source = (await readFile(new URL('../src/semantic.js', import.meta.url), 'utf8'))
     .replace(/^import .*;$/gm, '').replaceAll('export ', '')
@@ -46,4 +49,31 @@ test('catalogue failure is shared and a subsequent attempt can retry', async () 
   m.catalog.reject(new Error('embedding failed')); await failures;
   await assert.rejects(m.loadModel(), /embedding failed/);
   assert.equal(m.downloads(), 2, 'retry starts a fresh pipeline after failed catalogue construction');
+});
+
+test('semantic similarity cannot assign oxygen or bare saturation to an iron assay', async () => {
+  const m = await modelHarness({ forceTsat: true });
+  m.catalog.resolve(); await m.loadModel();
+  // Every candidate has cosine similarity 1 with TSAT. This must still be refused
+  // for unsupported names: a model score cannot establish the test's identity.
+  const negative = ['Oxygen Saturation 98 %', 'O2 Saturation 92 %', 'SpO2 98 %',
+    'SaO2 98 %', 'O2 Sat 92 %', 'Oxygen TSAT 98 %', 'Saturation 98 %', '% Saturation 92 %',
+    'Serum Saturation 92 %', 'Creatinine 98 %'];
+  const built = await m.buildMatcher(negative.join('\n'));
+  for (const line of negative) {
+    assert.equal(built.matcher(line), null, line);
+    assert.equal(parseReport(line, { matcher: built.matcher }).items.length, 0, line);
+  }
+  assert.equal(built.matchedLines.length, 0);
+  // Positive control proves both that the mock favours TSAT and that a clear
+  // transferrin context can still use the optional unusual-name path.
+  const positive = await m.buildMatcher('Saturation of transferrin 24 %');
+  assert.equal(positive.matchedLines.length, 1);
+  assert.equal(positive.matcher('Saturation of transferrin 24 %').a.id, 'tsat');
+  assert.equal(positive.matcher('Saturation of transferrin 24 %').semantic, 1);
+  for (const name of ['Transferrin Saturation', 'Iron Saturation', 'TSAT']) {
+    const line = `${name} 24 %`;
+    const supported = await m.buildMatcher(line);
+    assert.equal(parseReport(line, { matcher: supported.matcher }).items[0]?.id, 'tsat', name);
+  }
 });

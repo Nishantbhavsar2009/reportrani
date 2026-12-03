@@ -54,6 +54,8 @@ export function matchAnalyte(line) {
       if (!best || idx < best.idx || (idx === best.idx && len > best.len)) best = { a, idx, len, end: idx + len };
     }
   }
+  // A contradictory oxygen modifier cannot establish an iron assay, even when TSAT is present.
+  if (best?.a.id === 'tsat' && /\b(?:oxygen|o2|spo2|sao2)\b/i.test(line.slice(0, best.end))) return null;
   return best;
 }
 
@@ -62,19 +64,23 @@ const UNIT_TOKEN = /^(?:[xX]\s*)?[A-Za-z0-9%^*.]*(?:\/[A-Za-z0-9^*.]+)?/;
 
 // Reference intervals are separate from the measured value. Never salvage a numeric suffix of a
 // malformed interval. Strict/inclusive one-sided bounds are retained for display and comparison only.
-function printedRange(text) {
-  const tail = text.replace(/^[^\d<>≤≥+.-]*/, '').trim();
-  const bound = /^(<=|>=|[<>≤≥])\s*([\d.,]+)(?=\s|$)/.exec(tail);
-  if (bound && EXACT_NUM.test(bound[2])) {
+function printedField(text) {
+  const tail = text.trim().replace(/^(?:reference(?:\s+(?:range|interval))?|ref(?:erence)?\.?\s*range|range)\s*:?\s*/i, '')
+    .replace(/\s+(?:[HL]|normal|high|low|\*)$/i, '').trim();
+  const bound = /^(<=|>=|[<>≤≥])\s*([\d.,]+)(?=\s|$)(.*)$/.exec(tail);
+  const interval = /^(-?[\d.,]+)\s*(?:-|to)\s*([\d.,]+)(?=\s|$)(.*)$/i.exec(tail);
+  if (bound) {
     const value = toNum(bound[2]);
     const inclusive = /[=≤≥]/.test(bound[1]);
-    return /^[<≤]/.test(bound[1]) ? { low: null, high: value, highInclusive: inclusive }
+    const range = !EXACT_NUM.test(bound[2]) ? null : /^[<≤]/.test(bound[1])
+      ? { low: null, high: value, highInclusive: inclusive }
       : { low: value, high: null, lowInclusive: inclusive };
+    return { range, unitTok: bound[3].trim() };
   }
-  const interval = /^([\d.,]+)\s*(?:-|to)\s*([\d.,]+)(?=\s|$)/i.exec(tail);
-  if (!interval || !EXACT_NUM.test(interval[1]) || !EXACT_NUM.test(interval[2])) return null;
+  if (!interval) return null;
   const low = toNum(interval[1]), high = toNum(interval[2]);
-  return low < high ? { low, high } : null;
+  const valid = EXACT_NUM.test(interval[1]) && EXACT_NUM.test(interval[2]) && low < high;
+  return { range: valid ? { low, high } : null, unitTok: interval[3].trim() };
 }
 
 // Returns {a, value, unitTok, labRange, line} or {a, line, reject: reason}.
@@ -112,17 +118,19 @@ export function extractValue(line, m) {
   if (!/[A-Za-z%]/.test(unitTok)) unitTok = '';
   // explicit units written in parentheses/brackets, before or after the value
   const ctx = [];
-  const postRanges = [];
+  const ranges = [];
   for (const g of groups) {
     const c = g.content;
-    if (!c) continue;
+    if (!c || DESCRIPTOR.test(c)) continue;
     const post = g.idx >= vm[0].length;
-    if (/^\d/.test(c)) { if (post) postRanges.push(c); continue; } // a printed range / number, not a unit
-    const unitish = /[\/%]/.test(c) || m.a.units.some((u) => u.re.test(normaliseUnit(c)));
-    // A single word in brackets may be a unit ("(banana)" must be refused, not dropped). Before the value it may
-    // also be a name of the test ("Haematocrit (PCV)"), which is allowed.
-    const word = /^[A-Za-z]{2,15}$/.test(c) && !DESCRIPTOR.test(c) && (post || !m.a._re.some((re) => re.test(c)));
-    if (unitish || word) ctx.push(c);
+    const field = printedField(c);
+    // A range requires complete interval syntax. A digit-leading scientific unit or a second
+    // scalar result is never discarded as a range just because it starts with a digit.
+    if (field && post) { ranges.push(field); continue; }
+    if (!post && m.a.id === 'vitd' && /^25[- ]?OH$/i.test(c)) continue;
+    if (!post && m.a._re.some((re) => { const match = re.exec(c); return match && match[0].length === c.length; })) continue;
+    if (/^[\d.,]+$/.test(c)) return { a: m.a, line, reject: 'additional measurement in brackets; edit the result field' };
+    ctx.push(c);
   }
   const distinct = [...new Set(ctx.map(normaliseUnit))];
   if (distinct.length > 1) return { a: m.a, line, reject: `conflicting units in brackets: ${ctx.join(' / ')}` };
@@ -130,11 +138,23 @@ export function extractValue(line, m) {
     if (unitTok && normaliseUnit(unitTok) !== distinct[0]) return { a: m.a, line, reject: `conflicting units "${unitTok}" and "${ctx[0]}"` };
     if (!unitTok) unitTok = ctx[0];
   }
-  const labRange = printedRange(after.trimStart().slice(tm && /[A-Za-z%]/.test(tm[0]) ? tm[0].length : 0)) || printedRange(postRanges.join(' '));
-  if (!unitTok && /^\s*\d/.test(after) && !labRange) return { a: m.a, line, reject: 'split numeric tokens are not an exact measurement' };
+  const remainder = after.trimStart().slice(tm && /[A-Za-z%]/.test(tm[0]) ? tm[0].length : 0).trim();
+  if (remainder && !DESCRIPTOR.test(remainder)) {
+    const field = printedField(remainder);
+    if (!field) return { a: m.a, line, reject: 'unexplained result fields or additional measurements; edit the text before interpretation' };
+    ranges.push(field);
+  }
+  if (ranges.length > 1) return { a: m.a, line, reject: 'multiple printed intervals or measurements; edit the result field' };
+  const field = ranges[0];
+  const labUnitTok = field?.unitTok || '';
+  if (labUnitTok) {
+    const detail = toCanonicalDetail(m.a, 1, labUnitTok);
+    if (!detail || detail.alt != null) return { a: m.a, line, reject: `unrecognised or ambiguous printed interval unit "${labUnitTok}"` };
+  }
+  const labRange = field?.range || null;
   // "1,500": thousands separator (1500) or decimal comma (1.5)? Both are kept; parseReport asks if both are plausible.
   const commaAlt = /^\d{1,3},\d{3}$/.test(tok) ? parseFloat(tok.replace(',', '.')) : null;
-  return { a: m.a, value, commaAlt, unitTok, labRange, line };
+  return { a: m.a, value, commaAlt, unitTok, labRange, labUnitTok, line };
 }
 
 export function parseLine(rawLine, matcher = matchAnalyte) {
@@ -158,7 +178,7 @@ function scaleSuspect(a, lr) {
   return 0;
 }
 
-const LOOKS_LIKE_TEST = /^[A-Za-z][A-Za-z .,()/-]{3,40}?\s+[<>]?\d+([.,]\d+)?\s*[A-Za-z%/]/;
+const LOOKS_LIKE_TEST = /^[A-Za-z%][A-Za-z0-9% .,()/-]{1,40}?\s+[<>]?\d+([.,]\d+)?\s*[A-Za-z%/]/;
 const same = (x, y) => Math.abs(x - y) < 1e-6 * Math.max(1, Math.abs(x));
 
 /**
@@ -196,8 +216,8 @@ export function parseReport(text, opts = {}) {
     if (gap) { rejected.push({ id: a.id, line, reason: `${hit.value} ${hit.unitTok} is on one side of the published ${gap[0]} ${hit.unitTok} cut-off but converts to ${roundValue(v)} ${a.unit}, on the other side of ${gap[1]} ${a.unit}; not interpreted, ask your doctor or check your lab's own range`, pass }); continue; }
     let labRange = null;
     if (hit.labRange) {
-      const lo = hit.labRange.low == null ? null : roundValue(toCanonical(a, hit.labRange.low, hit.unitTok));
-      const hi = hit.labRange.high == null ? null : roundValue(toCanonical(a, hit.labRange.high, hit.unitTok));
+      const lo = hit.labRange.low == null ? null : roundValue(toCanonical(a, hit.labRange.low, hit.labUnitTok || hit.unitTok));
+      const hi = hit.labRange.high == null ? null : roundValue(toCanonical(a, hit.labRange.high, hit.labUnitTok || hit.unitTok));
       if ((lo == null || Number.isFinite(lo) && lo >= 0) && (hi == null || Number.isFinite(hi) && hi >= 0)) labRange = { ...hit.labRange, low: lo, high: hi };
     }
     const r3 = roundValue(v);

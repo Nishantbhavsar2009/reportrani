@@ -46,11 +46,11 @@
         <span class="note" id="demoNote">One tap. A synthetic report (fictional patient) goes through the same on-device reader as your photo. The first run downloads the reader once.</span>
       </div>
       <section class="how" aria-labelledby="howTitle">
-        <h2 id="howTitle">How the AI works, and why it asks instead of guessing</h2>
+        <h2 id="howTitle">How the AI works, and when it pauses</h2>
         <ol>
           <li><b id="how1t">It reads on your device. </b><span id="how1">Tesseract OCR, a neural-network text reader, runs inside this page and reads the image twice with two different image treatments. Nothing is uploaded.</span></li>
           <li><b id="how2t">It checks against cited ranges. </b><span id="how2">Transparent rules match each number and its unit to published adult ranges (WHO, ADA, NIH and others) and look for patterns worth raising, such as low haemoglobin with low ferritin.</span></li>
-          <li><b id="how3t">It asks when unsure. </b><span id="how3">If the two readings disagree, a unit is unclear or a number is implausible, it shows you the exact line and asks you to confirm. We chose not to let a chatbot write health explanations, because a confident wrong answer is worse than a question.</span></li>
+          <li><b id="how3t">It pauses when unsure. </b><span id="how3">Conflicting readings and supported ambiguous units need your confirmation. Lines with unknown units, implausible numbers or multiple measurements are not interpreted; edit the reader text and re-analyse. Health explanations follow fixed rules, not a chatbot.</span></li>
         </ol>
       </section>
     </section>

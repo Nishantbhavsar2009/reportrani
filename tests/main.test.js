@@ -5,6 +5,52 @@ import { deferred, flush, mainHarness } from './helpers/main-harness.js';
 const conflictText = 'Haemoglobin 8 g/dL\n=== SECOND PASS ===\nHaemoglobin 13 g/dL';
 const visibleText = (h) => h.$('results').textContent;
 
+test('accepted Hb and ferritin can be checked beside their source before the leading pattern and question', async () => {
+  const h = await mainHarness({ recognise: async () => 'Haemoglobin 96 g/L\nFerritin 7 ug/L' });
+  await h.upload();
+  const verify = h.document.querySelector('.verify-values');
+  assert.ok(verify, 'the verification interaction precedes interpretation');
+  assert.match(verify.textContent, /Haemoglobin.*9\.6 g\/dL.*Haemoglobin 96 g\/L/s);
+  assert.match(verify.textContent, /Ferritin.*7 ng\/mL.*Ferritin 7 ug\/L/s);
+  const imagePanel = verify.querySelector('.source-image');
+  assert.ok(imagePanel);
+  assert.equal(imagePanel.getAttribute('open'), '', 'source comparison is open by default');
+  assert.equal(verify.querySelector('.srcimg').getAttribute('src'), 'blob:test-1');
+  assert.equal(h.$('results').querySelectorAll('.srcimg').length, 1, 'reuse the source image panel');
+  assert.equal(h.$('results').querySelectorAll('.rw').length, 2, 'full value rows stay unique');
+  const html = h.$('results').children.filter((x) => typeof x !== 'string');
+  assert.ok(html.indexOf(verify) < html.findIndex((x) => x.querySelector('.pat')), 'verification comes before patterns');
+  const question = h.document.querySelector('.first-question');
+  assert.ok(question, 'one relevant question is next to the leading pattern');
+  assert.equal(question.parent, h.document.querySelector('.pat').parent);
+  assert.match(question.textContent, /iron|haemoglobin|anaemia/i);
+  await h.$('langHi').click();
+  assert.match(h.document.querySelector('.verify-values').textContent, /हीमोग्लोबिन/);
+  assert.match(h.document.querySelector('.verify-values').textContent, /आपकी रिपोर्ट से/);
+  assert.match(h.document.querySelector('.first-question').textContent, /सवाल/);
+  await h.clear();
+  assert.equal(h.document.querySelector('.verify-values'), null);
+  assert.equal(h.document.querySelector('.srcimg'), null);
+});
+
+test('verification lists only accepted values and identifies manual and confirmed provenance', async () => {
+  const h = await mainHarness({ recognise: async () => conflictText + '\nFerritin 7 ng/mL' });
+  await h.upload();
+  assert.equal(h.document.querySelectorAll('.verify-value').length, 1, 'unconfirmed Hb must not acquire a value');
+  const form = h.$('confForm');
+  form.querySelector('input[value="13"]').checked = true;
+  await form.fire('submit');
+  assert.match(h.document.querySelector('.verify-values').textContent, /confirmed by you/);
+  await h.manual('12.4');
+  assert.equal(h.document.querySelector('.srcimg'), null);
+  assert.equal(h.document.querySelectorAll('.verify-value').length, 1, 'absent ferritin is not inferred');
+  assert.match(h.document.querySelector('.verify-values').textContent, /typed by you/);
+  assert.doesNotMatch(h.document.querySelector('.verify-values').textContent, /Read from your report as/);
+  await h.$('langHi').click();
+  assert.match(h.document.querySelector('.verify-values').textContent, /आपने डाला/);
+  assert.equal(h.document.querySelector('.srcimg'), null);
+});
+
 test('Clear cancels a sample still fetching its image', async () => {
   const response = deferred();
   let reads = 0;
@@ -275,4 +321,30 @@ test('a missing sample shows a local error without sending its error page to OCR
   assert.equal(h.created.length, 0);
   assert.equal(h.$('status').hidden, true);
   assert.match(h.$('inputCard').querySelector('.err').textContent, /Could not read that image/);
+});
+
+test('round 4 parser refusals and mixed-unit intervals reach the actual application', async () => {
+  for (const text of ['Platelets 150 [10^6/L]', 'WBC 7 (10^3/mL)', 'Fasting glucose 20 (mmol per L)',
+    'Haemoglobin 12.4 (banana unit)', 'Haemoglobin 14.6 g/dL 4.6 g/dL',
+    'Haemoglobin 4.6 g/dL 14.6 g/dL', 'Haemoglobin 14.6 g/dL Previous: 46 g/L']) {
+    const h = await mainHarness({ recognise: async () => text });
+    await h.upload();
+    assert.equal(h.document.querySelectorAll('.rw').length, 0, text);
+    assert.match(visibleText(h), /Lines recognised but NOT used/, text);
+    assert.ok(h.$('ocrText'), 'refused text remains editable');
+    assert.ok(h.document.querySelector('.source-image'), 'source remains available');
+  }
+  for (const text of ['Oxygen Saturation 98 %', 'O2 Saturation 92 %', 'Saturation 24 %']) {
+    const h = await mainHarness({ recognise: async () => text });
+    await h.upload();
+    assert.equal(h.document.querySelectorAll('.rw').length, 0, text);
+    assert.match(visibleText(h), /not assessed/, text);
+    assert.ok(visibleText(h).includes(text), text);
+  }
+  for (const text of ['Iron 100 ug/dL (10 - 30 umol/L)', 'Haemoglobin 12.4 g/dL (120 - 150 g/L)']) {
+    const h = await mainHarness({ recognise: async () => text });
+    await h.upload();
+    assert.equal(h.document.querySelectorAll('.rw').length, 1, text);
+    assert.equal(h.document.querySelector('.lab-note'), null, text);
+  }
 });

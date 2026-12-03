@@ -36,6 +36,9 @@ let catalog = null;
 let modelPromise = null;
 
 const dot = (a, b) => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * b[i]; return s; };
+const IRON_IDENTITY = /\b(?:iron|transferrin|tsat)\b/i;
+const OXYGEN_IDENTITY = /\b(?:oxygen|o2|spo2|sao2)\b/i;
+const SATURATION_NAME = /\b(?:saturation|sat)\b/i;
 
 export async function loadModel(onStatus) {
   if (extractor && catalog) return;
@@ -65,7 +68,13 @@ export async function buildMatcher(text, threshold = 0.62) {
     const line = normaliseLine(raw);
     if (line.length < 4 || matchAnalyte(line) || !/\d/.test(line)) continue;
     const m = /^[^A-Za-z]{0,3}([A-Za-z][A-Za-z0-9 ,.\-/()]{3,48}?)(?=\s{2,}|\s[<>]?\d|$)/.exec(line);
-    if (m) cand.push({ line, phrase: m[1].trim(), end: m[0].length });
+    if (m) {
+      const phrase = m[1].trim();
+      // The optional model must not turn an unsupported oxygen assay or an
+      // unspecified saturation into a supported test, even with a high score.
+      if (OXYGEN_IDENTITY.test(phrase) || SATURATION_NAME.test(phrase) && !IRON_IDENTITY.test(phrase)) continue;
+      cand.push({ line, phrase, end: m[0].length });
+    }
   }
   if (cand.length && catalog) {
     const out = await extractor(cand.map((c) => c.phrase), { pooling: 'mean', normalize: true });
@@ -74,7 +83,9 @@ export async function buildMatcher(text, threshold = 0.62) {
       const v = out.data.slice(i * dim, (i + 1) * dim);
       let best = null;
       for (const k of catalog) { const s = dot(v, k.v); if (!best || s > best.s) best = { s, id: k.id }; }
-      if (best && best.s >= threshold) extra.set(c.line, { a: ANALYTES.find((a) => a.id === best.id), idx: 0, len: c.end, end: c.end, semantic: best.s });
+      if (best && best.s >= threshold && (best.id !== 'tsat' || IRON_IDENTITY.test(c.phrase))) {
+        extra.set(c.line, { a: ANALYTES.find((a) => a.id === best.id), idx: 0, len: c.end, end: c.end, semantic: best.s });
+      }
     });
   }
   return { matcher: (line) => matchAnalyte(line) || extra.get(line) || null, matchedLines: [...extra.entries()] };

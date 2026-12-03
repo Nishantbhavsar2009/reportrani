@@ -87,6 +87,14 @@ textarea{width:100%;min-height:180px;font:13px/1.4 ui-monospace,Menlo,monospace;
 .conf input[type=text]{padding:6px 8px;border:1px solid var(--line);border-radius:8px;width:90px;font:inherit}
 .chk-card{background:#f6f1f4;border-radius:12px;padding:10px 14px;font-size:.9rem;margin:10px 0}.chk-card ul{margin:6px 0 0;padding-left:20px}
 .srcimg{max-width:100%;border:1px solid var(--line);border-radius:10px;margin-top:8px}
+.verification-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.verify-value{padding:10px 12px;background:var(--rose);border-radius:10px;margin-bottom:8px;overflow-wrap:anywhere}
+.check-number{display:block;font-size:1.2rem;font-weight:800}.verify-value p{margin:4px 0 0;font-size:.82rem}
+.verify-values .source-image{margin:0;min-width:0}.source-preview{max-height:240px;overflow:auto;margin-top:8px;border:1px solid var(--line);border-radius:10px}
+.source-preview .srcimg{display:block;width:100%;margin:0;border:0;border-radius:0}
+.image-full{display:inline-block;color:var(--plum);padding:6px 0;min-height:32px;font-size:.88rem}
+.first-question{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0}.first-question b{color:var(--plum-d)}.first-question p{margin:4px 0 0}
+@media (min-width:700px){.verification-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 @media (max-width:520px){.top{position:static}.hero{padding-top:8px}h1{font-size:1.5rem}.lead{font-size:1rem}}
 /* Hero: one-tap demo + how the AI works */
 .hero-cta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:18px 0 4px}

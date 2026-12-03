@@ -24,6 +24,20 @@ for (const [name, vp] of [['desktop', { width: 1280, height: 860 }], ['mobile', 
   console.log(`INFO ${name}: demo tap -> pattern shown in ${secs}s on this machine against ${url} (headless desktop Chromium; not a phone measurement)`);
   ok((await p.locator('#results .pat h3').first().innerText()).includes('Anaemia with signs of low iron'), `${name}: iron pattern shown`);
   ok((await p.locator('#questions + ol li').count()) > 0, `${name}: doctor questions shown`);
+  const verification = p.locator('.verify-values');
+  ok(await verification.isVisible(), `${name}: accepted values are ready to verify`);
+  const checkedValues = await verification.innerText();
+  ok(checkedValues.includes('9.6 g/dL') && checkedValues.includes('7 ng/mL'), `${name}: actual Hb and ferritin values and units shown before interpretation`);
+  ok((await verification.locator('.verify-value').count()) === 2, `${name}: two key values without invented missing readings`);
+  ok(await verification.locator('.source-image').evaluate((el) => el.open), `${name}: source image comparison open`);
+  ok((await p.locator('#results .srcimg').count()) === 1, `${name}: source image panel reused`);
+  ok((await p.locator('.first-question').innerText()).includes('What is causing my low iron or haemoglobin?'), `${name}: useful question beside the leading pattern`);
+  ok(await p.evaluate(() => {
+    const verification = document.querySelector('.verify-values');
+    const pattern = document.querySelector('.pat');
+    const question = document.querySelector('.first-question');
+    return Boolean(verification.compareDocumentPosition(pattern) & Node.DOCUMENT_POSITION_FOLLOWING) && question.previousElementSibling === pattern;
+  }), `${name}: values/source comparison precedes pattern, followed immediately by first question`);
   const order = await p.$$eval('#results > .card h2', (hs) => hs.map((h) => h.textContent.trim()));
   ok(order.findIndex((t) => t.startsWith('Patterns')) < order.findIndex((t) => t.startsWith('All values')), `${name}: patterns come before the full value list`);
   if (shots) await p.screenshot({ path: `screenshots/00-demo-results-${name}.png` });

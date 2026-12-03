@@ -1,3 +1,25 @@
+# Current checkpoint — 3 December 2026, round-4 repair
+
+## Context
+REVIEW4 F1–F4 and highest-impact code/docs improvements. Work is local only; prior deployment logs below are historical.
+## Decisions Made
+- Complete bracket contents and result tails must be understood; unknown scientific/multiword units and extra same-row measurements are refused with editable text.
+- Printed intervals use their own explicit units, falling back to measurement units only when absent. Unknown/ambiguous interval units refuse the row.
+- Saturation needs explicit iron/transferrin/TSAT identity, including optional semantic fallback.
+- Promote accepted Hb/ferritin and source-image comparison before the leading pattern; show one clinician question immediately after it.
+## Current State
+- Original seeded invariant generator/assertions preserved and extended; current results and file inventory in CODEX_CHANGES.md.
+- Human-review protocol and evidence/recording checklist prepared in SUBMISSION_PACKAGE.md. Zero participants; clinician/Hindi review pending.
+- Photo tooling preserves historical evidence and adds seeded exact value/unit checks plus a separate synthetic FT3 2.9 fixture.
+- Browser attempt blocked: localhost server bind EPERM and Chromium bootstrap permission denied before navigation. No new phone, image, print, model-inference or network claims.
+## Open Threads / Next Actions
+- Run current browser/evidence scripts in an authorized browser-capable environment; check a real phone; conduct human/content review; record final video.
+- No commit, push, deployment, registration or submission performed or authorized in this pass.
+## Risks / Watchouts
+- Stricter grammar can refuse unfamiliar layouts. Generic bands still drive badges. Historical OCR failures remain relevant; this is not clinical validation.
+
+---
+
 # NOTES (for the next session)
 
 ## State (2 December 2026, evening)

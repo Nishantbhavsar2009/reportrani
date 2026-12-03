@@ -11,9 +11,9 @@ thyroid, vitamin D/B12, sugar, lipids) and writes a list of **questions to ask y
 - **Live demo:** https://hackathon-girls-who-code.vercel.app (no sign-up; tap **"See it work on a sample report"**, one tap to a full result)
 - **Track:** Women's Health & Wellness (InnovateHER, Girls Who Code)
 - **Not medical advice and not a diagnosis.** Educational only.
-- **Status, 2 December 2026:** the live URL serves the current `master`. `scripts/e2e.mjs` and `scripts/demo-smoke.mjs` pass against it in headless desktop Chromium; real-phone checks are still to do.
+- **Status, 3 December 2026:** round-4 fixes are local and have not been deployed in this pass. Earlier developer-reported live checks are historical; see `CODEX_CHANGES.md` for current local verification and blocked browser checks. Real-phone and human reviews remain pending.
 
-**30-second judge path:** open the link → read the 3-step "How the AI works" box → tap the button → the result opens with the pattern ("Anaemia with signs of low iron") and the questions for your doctor → tap हिन्दी.
+**Suggested judge path (current timing unmeasured):** open the link → read the 3-step "How the AI works" box → tap the button → check Hb/ferritin values and units against the source image above the leading pattern → read the first clinician question → tap हिन्दी. This describes the updated local UI; the live deployment has not been updated in this pass.
 
 ![Results for a synthetic sample: summary, check-every-number reminder and patterns to discuss with a doctor](media/gallery/02-sample-results-pattern.png)
 
@@ -21,8 +21,8 @@ More screenshots (with captions) are in [`media/gallery/`](media/gallery/CAPTION
 
 ## How it works
 1. **OCR in the browser:** tesseract.js; the wasm engine, worker and English language data are self-hosted in `/tesseract`, so there is no CDN call and no upload. Two preprocessing passes (contrast-stretched grayscale and adaptive-threshold black/white) are run. Two passes can recover missing reads; **if they disagree on a number, the app does not pick one: it asks you to confirm** against your paper report.
-2. **Parser:** rule-based alias matching. **Explicit units control conversion, including units written in parentheses or brackets before or after the value (`(mmol/L)`, `[umol/L]`); unknown or conflicting wrapped units are refused, never discarded** (g/L, mmol/L, nmol/L, /cumm, lakh...); unknown units, bounded results (`<15`), negative or malformed numbers and implausible values are rejected and listed, never guessed or silently repaired. Indian digit grouping (1,50,000) is understood. If a lab's printed range is about 10x or 100x our typical range, the app suspects a lost decimal point and asks you to confirm.
-3. **Interpretation:** deterministic, auditable rules (`src/analytes.js`, `src/analyze.js`): generic adult bands (category cut-offs are the published "at or above" values applied to continuous numbers, e.g. HbA1c 5.7 and 6.5, fasting glucose 100 and 126) from WHO, ADA, NCEP/AHA, NIH ODS and MedlinePlus; WHO 2024 haemoglobin thresholds including pregnancy by trimester; WHO anaemia severity; a pattern engine; doctor questions. OCR rows show the line read; manual/confirmed readings are identified separately. Vitamin D categories are labelled as historical (Endocrine Society 2011).
+2. **Parser:** rule-based alias matching. **Explicit units control conversion, including supported units written in parentheses or brackets before or after the value (`(mmol/L)`, `[umol/L]`). Tested unknown scientific and multiword wrapped units are refused**. Supported examples include g/L, mmol/L, nmol/L, /cumm and lakh/cumm; unknown units, bounded results (`<15`), negative or malformed numbers and implausible values are rejected and listed, never guessed or silently repaired. Additional unexplained measurements on one row (including historical columns) are refused for text correction rather than silently choosing one. Bare or oxygen saturation is not interpreted as transferrin saturation, including through the optional matcher. Indian digit grouping (1,50,000) is understood. If a lab's printed range is about 10x or 100x our typical range, the app suspects a lost decimal point and asks you to confirm.
+3. **Interpretation:** deterministic, auditable rules (`src/analytes.js`, `src/analyze.js`): generic adult bands (category cut-offs are the published "at or above" values applied to continuous numbers, e.g. HbA1c 5.7 and 6.5, fasting glucose 100 and 126) from WHO, ADA, NCEP/AHA, NIH ODS and MedlinePlus; WHO 2024 haemoglobin thresholds including pregnancy by trimester; WHO anaemia severity; a pattern engine; doctor questions. A verification card above the leading pattern shows accepted Hb/ferritin values and canonical units beside an open source-image preview (or up to two accepted tests when neither is present); the original source line remains visible so converted units can be checked. Manual/confirmed readings are identified separately. One clinician question appears directly after the first pattern. Vitamin D categories are labelled as historical (Endocrine Society 2011).
 4. **Extraction check:** every result page shows how many of the 24 supported tests were found, which were not, which lines were rejected and why, and other number-bearing lines that are not interpreted. It never claims the whole report was assessed.
 5. **Optional AI boost (opt-in checkbox):** transformers.js with the MiniLM sentence-embedding model (~25 MB, downloaded once from Hugging Face) matches unusual test names to the catalogue (tested: "Serum 25 Hydroxycholecalciferol" and "Iron Stores Protein" matched; creatinine, sodium and ESR correctly not matched). Only the model is downloaded; your report text is never sent anywhere.
 6. **Manual entry** (strictly validated, in the displayed units) and an **editable OCR text box** let users fix any misread number.
@@ -42,7 +42,7 @@ Free T3, vitamin D (25-OH), vitamin B12, HbA1c, fasting glucose, total cholester
 Listed in the app ("Sources for reference ranges") and in `src/analytes.js`: WHO 2024 (haemoglobin/pregnancy), WHO 2020 (ferritin),
 ADA Standards of Care, Endocrine Society 2011 (vitamin D), NIH ODS (B12), ATA/AACE 2012 (thyroid), NCEP ATP III and AHA/NHLBI 2005 (lipids),
 MedlinePlus (typical CBC/iron intervals), IIPS & ICF NFHS-5 (57.0% of women 15-49 anaemic; PIB summary).
-These are generic adult intervals and are **not clinically validated or reviewed by a clinician**. Badges and patterns use these generic ranges. Recognized printed intervals are displayed separately, converted using the explicit measurement unit, and compared for disagreement. Simple two-sided intervals and one-sided `<`, `≤`, `>`, `≥` limits are supported, preserving whether equality is included. Bounded measured results (e.g. `Ferritin <15`) are still refused. Complex, multiline or malformed printed intervals may be omitted. Go by your lab's range and your doctor.
+These are generic adult intervals and are **not clinically validated or reviewed by a clinician**. Badges and patterns use these generic ranges. Recognized printed intervals are displayed separately, converted using their own explicit unit when supplied (otherwise the measurement unit), and compared for disagreement. Unknown or ambiguous explicit interval units cause visible refusal of that row; they cannot produce a lab-disagreement warning. Simple two-sided intervals and one-sided `<`, `≤`, `>`, `≥` limits are supported, preserving whether equality is included. Bounded measured results (e.g. `Ferritin <15`) are still refused. Complex, multiline or malformed printed intervals may be omitted. Go by your lab's range and your doctor.
 
 ## Honest limits
 - **No clinical validation.** Ranges and wording have not been reviewed by a clinician; the Hindi has not been reviewed by a native speaker. Educational use only.
@@ -62,7 +62,7 @@ npm run build && npx vite preview --port 4173
 node scripts/demo-smoke.mjs http://localhost:4173/ --shots  # judge path: one-tap demo, order, keyboard tabs, mobile
 node scripts/e2e.mjs http://localhost:4173/      # headless E2E with assertions (values, Hindi, clear, conflict flow, hosts, errors)
 node scripts/semantic-test.mjs                   # optional AI boost check (needs network)
-node scripts/photo-test.mjs                      # degraded-photo robustness probe
+node scripts/photo-test.mjs http://localhost:4173/ 3  # seeded degraded-image probe; writes evidence/photo-test-current.json
 node scripts/a11y-audit.mjs http://localhost:4173/  # axe-core audit: home, manual form, results (EN/HI), conflict card
 node scripts/gallery.mjs [url]                   # Devpost gallery PNGs -> media/gallery/
 node scripts/draft-video.mjs [url] && node scripts/video-post.mjs   # silent draft demo video, .srt, captioned copy, hero GIF
@@ -80,7 +80,7 @@ The UI integration tests execute the real page and application code with a small
 - the printed reference range present or absent, in five notations.
 
 One run produces **38,936 text forms**. Each form is checked under 3 profiles (woman, man, pregnant woman in the second trimester). Forms are grouped into 270 same-number groups and 126 cross-unit comparisons, and each group must give the same canonical value, status, anaemia severity and patterns. The run also has:
-- **2,178 refusal cases:** unknown units (bare or bracketed, before or after the value), conflicting units, and malformed, signed or bounded numbers must each be listed as refused, never interpreted or converted;
+- **2,178 baseline refusal cases, extended with round-4 cases below:** unknown units (bare or bracketed, before or after the value), conflicting units, and malformed, signed or bounded numbers must each be listed as refused, never interpreted or converted;
 - **568 threshold cases:** every cut-off the app cites, through both the text (OCR) path and manual entry, plus the published SI cut-offs. Each cut-off is tested exactly at the value and a hair (0.001) below it (or above, for inclusive upper limits). The suite covers HbA1c 5.7/6.5 %, fasting glucose 100/126 mg/dL, lipid cut-offs, WHO haemoglobin and severity cut-offs including pregnancy trimesters, ferritin, B12 and vitamin D;
 - **19 ambiguity cases:** `1,500` ferritin (thousands separator or decimal comma?) and iron/TIBC `ug/L` must go to the confirmation card.
 
@@ -92,6 +92,10 @@ Against the previous revision, 29 of the 35 invariant tests failed. Fixes made f
 - A value between a published SI cut-off and the converted conventional one (for example 5.58 mmol/L: below ADA's 5.6 mmol/L, but 100.5 mg/dL) was classified. It is now refused with an explanation. The same applies to HbA1c 39/48 mmol/mol and vitamin D 50/75 nmol/L.
 - `1,500` was read silently as 1500; both readings are now offered when both are plausible.
 - A known unit written before the value (`Haemoglobin, g/dL 12.4`), "Iron:" with a colon, iron with a bracketed unit, and 7-digit counts were not read. Those were safe refusals, and they are now supported.
+
+Round-4 extensions leave the original generator and assertions intact. They add digit-leading scientific/multiword unit refusals, visible unsupported near-neighbor identities, same-row additional measurements in both orders across all 24 analytes, and equivalent mixed-unit interval comparisons. The suite prints current counts on every run.
+
+For image evidence, `scripts/photo-test.mjs` preserves the historical `evidence/photo-test.json`. New runs use `evidence/photo-test-current.json` (or a supplied path), a fixed noise seed, exact value/unit maps, separate wrong/missing/refused/unconfirmed outcomes, raw OCR, elapsed times, source hashes and served JavaScript hashes. It also renders a separate synthetic Free T3 **2.9 pg/mL** fixture; the existing 3.1 sample is unchanged. This tooling is prepared, but has not produced current-build OCR measurements in this sandbox.
 
 These are synthetic text inputs that test the parser and the rules. They are not an accuracy measurement on real reports or photos, and they are not a clinical validation.
 
