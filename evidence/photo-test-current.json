@@ -1,9 +1,9 @@
 {
-  "when": "2026-12-04T06:33:43.299Z",
+  "when": "2026-12-04T07:57:23.959Z",
   "url": "http://localhost:4173/",
   "source": {
     "algorithm": "sha256",
-    "sha256": "28d204a6ebefd9f87cb8562a7eff43b38392655a17f17b8952c08ccf8f227e63",
+    "sha256": "8d14079035a9bd275f349b05e9f414552fc4e98b741a0b25203430b4efed87fe",
     "files": [
       {
         "path": "index.html",
@@ -59,7 +59,7 @@
       },
       {
         "path": "scripts/e2e.mjs",
-        "sha256": "2b14a527cc3de94eae2bffcf15b97139dd8fd8f115d59f0cb1789c967e6e27d2"
+        "sha256": "fdadca88f48e2e8e0744b81be51a2f7a2114a80e68d4d611a9d31298c91f0a11"
       },
       {
         "path": "scripts/gallery.mjs",
@@ -107,7 +107,7 @@
       },
       {
         "path": "src/parser.js",
-        "sha256": "d88670ac7c0edc714ea19fd8070cac19243d2c56bbfb02d4467b64f5ea35bb5b"
+        "sha256": "d95d4bdb53beaee95c6288ef78d6fa04297d37d80bc42f5d4974584418fc68e1"
       },
       {
         "path": "src/samples.js",
@@ -131,7 +131,7 @@
       },
       {
         "path": "tests/identity.test.js",
-        "sha256": "0a638f5dd413726a765b0017177bb614d3992e2928e2b6cdb5070d7befb0bccb"
+        "sha256": "cdcc587f95584cd1fb50248bffa876fbcfe996b47fe797c22596218d4f139b83"
       },
       {
         "path": "tests/invariants.test.js",
@@ -139,7 +139,7 @@
       },
       {
         "path": "tests/main.test.js",
-        "sha256": "233e10c7263d562bada998b2a730eede1a6bb29243ab04fd40e1a2cc53880906"
+        "sha256": "c260a510e257a5c73d5d5b979323a580b989b5b24e13aeea22278e860e7980d2"
       },
       {
         "path": "tests/ocr.test.js",
@@ -151,7 +151,7 @@
       },
       {
         "path": "tests/semantic.test.js",
-        "sha256": "fb6769d275eef58c91b04dd42ab3830fb3088d9bb71000f342d535e784d2338d"
+        "sha256": "70957ae139aed306350faea74485dff288b7e373e534a06b4dc0f5b0ced6880c"
       },
       {
         "path": "vercel.json",
@@ -159,8 +159,8 @@
       }
     ],
     "scope": "Current src/, scripts/, tests/, public/samples/, package manifests, index.html, Vite/Vercel config; excludes generated dist/, OCR vendor assets and evidence outputs.",
-    "gitRevision": "584e2d2345345189d897327a1300276533757cb1",
-    "workingTreeDirty": false,
+    "gitRevision": "038b4ce9057cf2659de72cedf2693bb90ce4d07b",
+    "workingTreeDirty": true,
     "note": "This fingerprints local source, not proof that the target URL serves it. Asset hashes below identify the JavaScript actually requested."
   },
   "conditions": {
@@ -179,7 +179,7 @@
     "release": "27.0.0",
     "arch": "arm64",
     "surface": "headless desktop Chromium, emulated 1280x900 viewport; not a real mobile device",
-    "navigationMs": 24,
+    "navigationMs": 21,
     "browserVersion": "159.0.8154.6",
     "browser": {
       "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
@@ -371,7 +371,7 @@
       "imageSeed": 20261203,
       "imageSha256": "8021522173b960b263a5fa28ceed42cf98fbf6caa51142390305ef378c4845c3",
       "imageBytes": 339798,
-      "elapsedMs": 4338,
+      "elapsedMs": 3965,
       "cacheCondition": "fresh browser cache and first OCR worker job",
       "outcomes": [
         {
@@ -669,7 +669,7 @@
       "imageSeed": 20261204,
       "imageSha256": "e8f76522386c051d77eb5b0cb784a5ce38839fb1273369067dae7cb571f96fc1",
       "imageBytes": 293266,
-      "elapsedMs": 2933,
+      "elapsedMs": 2893,
       "cacheCondition": "reused browser cache and OCR worker",
       "outcomes": [
         {
@@ -874,7 +874,7 @@
       "imageSeed": 20261205,
       "imageSha256": "fb1f7d24736af16fa1b9d5f2aa100940189d8f87f70c5a2c5262a43b77e3690f",
       "imageBytes": 311175,
-      "elapsedMs": 3388,
+      "elapsedMs": 2916,
       "cacheCondition": "reused browser cache and OCR worker",
       "outcomes": [
         {
@@ -1134,7 +1134,7 @@
       "imageSeed": 20261206,
       "imageSha256": "0b79e663c73198a4d14e25497ea8c3434c6d6414878a9ae80a69e5f523cce67d",
       "imageBytes": 107398,
-      "elapsedMs": 1326,
+      "elapsedMs": 1318,
       "cacheCondition": "reused browser cache and OCR worker",
       "outcomes": [
         {
@@ -1174,7 +1174,7 @@
       "imageSeed": 20261207,
       "imageSha256": "ef7dd1ce59d893588bc528b67e6de1f731bde6675ae18b425a4d3dbae68175df",
       "imageBytes": 339997,
-      "elapsedMs": 3881,
+      "elapsedMs": 3918,
       "cacheCondition": "reused browser cache and OCR worker",
       "outcomes": [
         {
@@ -1478,7 +1478,7 @@
       "imageSeed": 20261208,
       "imageSha256": "cd06f8d5780f6752e72a85461bde5ecd0765e9a4abe8499d5262e78b0b4351cf",
       "imageBytes": 293245,
-      "elapsedMs": 2973,
+      "elapsedMs": 2881,
       "cacheCondition": "reused browser cache and OCR worker",
       "outcomes": [
         {
@@ -1693,7 +1693,7 @@
       "imageSeed": 20261209,
       "imageSha256": "13d1afa96e20714ac91d24dd2a705513d3578a7811ff4e419f54153ae04c085e",
       "imageBytes": 310705,
-      "elapsedMs": 3545,
+      "elapsedMs": 2920,
       "cacheCondition": "reused browser cache and OCR worker",
       "outcomes": [
         {
@@ -1953,7 +1953,7 @@
       "imageSeed": 20261210,
       "imageSha256": "7e9b105f060c879f951b95db8eea450c85ac1869803bd1691cbd2095e5ccf9ab",
       "imageBytes": 107528,
-      "elapsedMs": 1316,
+      "elapsedMs": 1321,
       "cacheCondition": "reused browser cache and OCR worker",
       "outcomes": [
         {
@@ -1993,7 +1993,7 @@
       "imageSeed": 20261211,
       "imageSha256": "901343cea6e9a8dfa413ba23bdc9656e9c0a830197c7bb9e557bc19f3614c9a2",
       "imageBytes": 339510,
-      "elapsedMs": 3572,
+      "elapsedMs": 3549,
       "cacheCondition": "reused browser cache and OCR worker",
       "outcomes": [
         {
@@ -2305,7 +2305,7 @@
       "imageSeed": 20261212,
       "imageSha256": "7032c6ab195636131b917069473868c51d677ace1aabb381a701c87481cd91ac",
       "imageBytes": 292953,
-      "elapsedMs": 2985,
+      "elapsedMs": 2883,
       "cacheCondition": "reused browser cache and OCR worker",
       "outcomes": [
         {
@@ -2510,7 +2510,7 @@
       "imageSeed": 20261213,
       "imageSha256": "5a3c78c89bd414d03e824bed9d2196c710b0138c397b1385aed26d70093c1ae1",
       "imageBytes": 311231,
-      "elapsedMs": 2909,
+      "elapsedMs": 2905,
       "cacheCondition": "reused browser cache and OCR worker",
       "outcomes": [
         {
@@ -2770,7 +2770,7 @@
       "imageSeed": 20261214,
       "imageSha256": "c80e64f37227bc9ace5c96aa6f8b5d06c16da4379b0026585437823b6dcc869d",
       "imageBytes": 107460,
-      "elapsedMs": 1318,
+      "elapsedMs": 1305,
       "cacheCondition": "reused browser cache and OCR worker",
       "outcomes": [
         {
@@ -2808,8 +2808,8 @@
   "errors": [],
   "servedJavascript": [
     {
-      "url": "http://localhost:4173/assets/index-DeEeJ8uq.js",
-      "sha256": "48fb78504df5f322ae457188534c625f2ad58022dba613907d8fd0a988a0cd33"
+      "url": "http://localhost:4173/assets/index-9h_UX1OX.js",
+      "sha256": "324d4a822f807bb4590647b4a53eb8c2496c9cb7ef1c1d2e2a5265f6b9f4580b"
     },
     {
       "url": "http://localhost:4173/assets/rolldown-runtime-CjsWsgF0.js",
@@ -2834,5 +2834,5 @@
     "unexpectedAccepted": 0
   },
   "completed": true,
-  "finishedAt": "2026-12-04T06:34:25.730Z"
+  "finishedAt": "2026-12-04T07:58:04.780Z"
 }

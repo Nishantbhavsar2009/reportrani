@@ -89,3 +89,73 @@ test('blood specimen words and look-alike units are still interpreted (controls)
     assert.deepEqual(parseReport(line).items.map((i) => [i.id, i.value]), [[id, value]], line);
   }
 });
+
+// ECC review HIGH 1-3: Hindi specimen words, abbreviated/OCR-mangled urine markers, and specimen given on an
+// earlier line (Specimen:/Sample type: line or a urine/CSF section heading) must also be refused.
+const ids = (text) => parseReport(text).items.map((i) => [i.id, i.value]);
+const fluidRefusals = (text) => parseReport(text).rejected.filter((r) => r.id === null && /not a blood sample/.test(r.reason)).length;
+
+test('Hindi specimen words are refused (no \\b on Devanagari)', () => {
+  for (const line of ['मूत्र Glucose Fasting 140 mg/dL', 'Glucose Fasting (मूत्र) 140 mg/dL', 'पेशाब Fasting glucose 140 mg/dL',
+    'मल Haemoglobin 9.6 g/dL', 'थूक Ferritin 7 ng/mL', 'वीर्य Ferritin 7 ng/mL', 'मस्तिष्कमेरु द्रव Glucose Fasting 60 mg/dL',
+    'द्रव Glucose Fasting 60 mg/dL']) {
+    assert.deepEqual(ids(line), [], line);
+    assert.equal(fluidRefusals(line), 1, line);
+  }
+  // Devanagari words that merely contain these letters are not specimens.
+  assert.deepEqual(ids('मलेरिया\nHaemoglobin 12.4 g/dL'), [['hb', 12.4]]);
+});
+
+test('abbreviated and OCR-mangled urine markers are refused', () => {
+  for (const line of ['U-Glucose Fasting 92 mg/dL', 'U. Glucose Fasting 92 mg/dL', 'U Sugar Fasting 92 mg/dL', 'Ur. Glucose Fasting 140 mg/dL',
+    'Urlne Ferritin 7 ng/mL', 'Ur1ne Glucose Fasting 140 mg/dL', 'Urin Ferritin 7 ng/mL', 'Urinalysis Glucose Fasting 140 mg/dL']) {
+    assert.deepEqual(ids(line), [], line);
+    assert.equal(fluidRefusals(line), 1, line);
+  }
+});
+
+test('urea, uric acid and urobilinogen do not trigger the body-fluid rule', () => {
+  for (const text of ['Urea 25 mg/dL\nHaemoglobin 12.4 g/dL', 'Uric Acid 5.1 mg/dL\nHaemoglobin 12.4 g/dL',
+    'Urobilinogen 1 mg/dL\nHaemoglobin 12.4 g/dL', 'Blood Urea Nitrogen 12 mg/dL\nFasting glucose 92 mg/dL']) {
+    assert.equal(fluidRefusals(text), 0, text);
+    assert.equal(parseReport(text).items.length, 1, text);
+  }
+});
+
+test('a Specimen / Sample type line scopes the following lines', () => {
+  for (const text of ['Specimen: Urine\nFasting Glucose 140 mg/dL', 'Sample type: CSF\nGlucose Fasting 60 mg/dL',
+    'Sample: Pleural fluid\nFerritin 7 ng/mL', 'Specimen - Urine (spot)\nGlucose Fasting 140 mg/dL', 'नमूना: मूत्र\nGlucose Fasting 140 mg/dL']) {
+    assert.deepEqual(ids(text), [], text);
+    assert.equal(fluidRefusals(text), 1, text);
+  }
+  // A later blood specimen line ends the scope.
+  assert.deepEqual(ids('Specimen: Urine\nGlucose Fasting 140 mg/dL\nSpecimen: Serum\nFerritin 7 ng/mL'), [['ferritin', 7]]);
+  assert.deepEqual(ids('Specimen: Blood (EDTA)\nHaemoglobin 9.6 g/dL'), [['hb', 9.6]]);
+});
+
+test('a urine / CSF section heading scopes the following lines until a blood section heading', () => {
+  for (const text of ['URINE EXAMINATION\nGlucose Fasting 140 mg/dL', 'URINE ROUTINE\nTEST NAME  RESULT  UNIT\nGlucose Fasting 140 mg/dL',
+    'CSF ANALYSIS\nGlucose Fasting 60 mg/dL', 'Body Fluid Analysis\nFerritin 7 ng/mL']) {
+    assert.deepEqual(ids(text), [], text);
+    assert.equal(fluidRefusals(text), 1, text);
+  }
+  // Mirror: a urine section followed by blood sections; the blood values are still read.
+  const report = 'URINE ROUTINE\nGlucose Fasting 140 mg/dL\nCOMPLETE BLOOD COUNT (CBC)\nHaemoglobin 9.6 g/dL\nIRON STUDIES\nSerum Ferritin 7.0 ng/mL\nBIOCHEMISTRY\nFasting Blood Sugar 92 mg/dL';
+  assert.deepEqual(ids(report), [['hb', 9.6], ['ferritin', 7], ['fbs', 92]]);
+  assert.equal(fluidRefusals(report), 1);
+  // Blood first, urine after: only the urine line is refused.
+  assert.deepEqual(ids('COMPLETE BLOOD COUNT\nHaemoglobin 9.6 g/dL\nURINE ROUTINE\nGlucose Fasting 140 mg/dL'), [['hb', 9.6]]);
+});
+
+test('blank lines do not end a body-fluid scope; a new OCR pass does', () => {
+  // OCR output has blank lines inside tables, so a blank line must not silently turn urine rows back into blood rows.
+  assert.deepEqual(ids('URINE EXAMINATION\n\nGlucose Fasting 140 mg/dL\n\n\nFerritin 7 ng/mL'), []);
+  assert.deepEqual(ids('Specimen: Urine\n\nGlucose Fasting 140 mg/dL'), []);
+  // Each OCR pass reads the page from the top again, so the scope restarts.
+  assert.deepEqual(ids('URINE EXAMINATION\nGlucose Fasting 140 mg/dL\n=== second reading ===\nHaemoglobin 9.6 g/dL'), [['hb', 9.6]]);
+});
+
+test('a sentence mentioning urine or fluid is not a section heading', () => {
+  assert.deepEqual(ids('Please bring an early morning urine sample at your next visit\nHaemoglobin 9.6 g/dL'), [['hb', 9.6]]);
+  assert.deepEqual(ids('Drink plenty of fluid and rest before the next blood test\nSerum Ferritin 7.0 ng/mL'), [['ferritin', 7]]);
+});

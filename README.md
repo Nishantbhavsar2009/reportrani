@@ -38,7 +38,12 @@ On 2 December a headless Chromium run of `scripts/e2e.mjs` against the live URL 
 Hb, RBC, haematocrit, MCV, MCH, MCHC, RDW, WBC, platelets, ferritin, serum iron, TIBC, transferrin saturation, TSH, Free T4,
 Free T3, vitamin D (25-OH), vitamin B12, HbA1c, fasting glucose, total cholesterol, LDL, HDL, triglycerides.
 
-Only **total** vitamin B12 and glucose **stated to be fasting** (e.g. fasting glucose/blood sugar, FBS, FPG) are interpreted. Non-fasting, random, post-meal and unlabelled glucose results, and active B12 (holotranscobalamin, a different assay), are listed as refused with the reason; they get no category and no prediabetes/diabetes or low-B12 label, because fasting and total-B12 cut-offs do not apply to them. All ranges are for **blood** (serum, plasma or whole blood): a supported test name measured in urine, CSF or another body fluid (e.g. `CSF Glucose Fasting`, `Urine ferritin`) is also listed as refused, never interpreted.
+Only **total** vitamin B12 and glucose **stated to be fasting** (e.g. fasting glucose/blood sugar, FBS, FPG) are interpreted. Non-fasting, random, post-meal and unlabelled glucose results, and active B12 (holotranscobalamin, a different assay), are listed as refused with the reason; they get no category and no prediabetes/diabetes or low-B12 label, because fasting and total-B12 cut-offs do not apply to them. All ranges are for **blood** (serum, plasma or whole blood). A supported test is also listed as refused when the specimen is written as urine, CSF or another body fluid in one of these ways:
+- on the same line, in English (`CSF Glucose Fasting`, `Urine ferritin`), in Hindi (`मूत्र`, `पेशाब`) or as a tested abbreviation or OCR misspelling (`U-Glucose`, `Ur.`, `Urlne`);
+- on an earlier `Specimen:`/`Sample type:` line;
+- under a short urine/CSF/body-fluid section heading, until a blood-panel heading (`COMPLETE BLOOD COUNT`, `BIOCHEMISTRY`, `SERUM` and similar) or a new specimen line. Blank lines do not end the section.
+
+A specimen written any other way, or not written at all, cannot be detected, so check the report yourself.
 
 ## Reference ranges and sources
 Listed in the app ("Sources for reference ranges") and in `src/analytes.js`: WHO 2024 (haemoglobin/pregnancy), WHO 2020 (ferritin),

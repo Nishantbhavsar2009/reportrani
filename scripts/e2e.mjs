@@ -101,12 +101,15 @@ for (const text of ['Platelets 150 [10^6/L]', 'WBC 7 (10^3/mL)', 'Fasting glucos
 }
 // Round-5: a different test that contains a supported alias (non-fasting glucose, active B12) is refused, never interpreted.
 // 4 Dec: the same test name in urine/CSF/body fluid is not the blood test.
-for (const text of ['Non-fasting glucose 130 mg/dL', 'Non fasting blood sugar 130 mg/dL', 'Active Vitamin B12 100 pmol/L', 'CSF Glucose Fasting 140 mg/dL', 'Urine ferritin 7 ng/mL']) {
+// ECC review: Hindi specimen words, abbreviated urine markers, and a specimen given on an earlier line or heading.
+for (const text of ['Non-fasting glucose 130 mg/dL', 'Non fasting blood sugar 130 mg/dL', 'Active Vitamin B12 100 pmol/L', 'CSF Glucose Fasting 140 mg/dL', 'Urine ferritin 7 ng/mL',
+  'मूत्र Glucose Fasting 140 mg/dL', 'U-Glucose Fasting 92 mg/dL', 'URINE EXAMINATION\nGlucose Fasting 140 mg/dL', 'Specimen: CSF\nGlucose Fasting 60 mg/dL']) {
   await p.evaluate(() => document.querySelectorAll('#results details').forEach((d) => (d.open = true)));
   await p.fill('#ocrText', text); await p.click('#reBtn');
   await p.waitForTimeout(300);
   const shown = await p.locator('#results').innerText();
-  ok(await p.locator('.rw').count() === 0 && shown.includes('Lines recognised but NOT used') && shown.includes(text) && !/diabetes range|Low or low-normal vitamin B12|signs of low iron/.test(shown), `round 5 identity refused: ${text}`);
+  const valueLine = text.split('\n').pop();
+  ok(await p.locator('.rw').count() === 0 && shown.includes('Lines recognised but NOT used') && shown.includes(valueLine) && !/diabetes range|Low or low-normal vitamin B12|signs of low iron|Low blood sugar/.test(shown), `identity refused: ${text.replace('\n', ' / ')}`);
 }
 for (const text of ['Oxygen Saturation 98 %', 'O2 Saturation 92 %', 'Saturation 24 %']) {
   await p.evaluate(() => document.querySelectorAll('#results details').forEach((d) => (d.open = true)));

@@ -388,3 +388,15 @@ test('4 Dec: urine and CSF results stay unassessed and cannot create an iron or 
   assert.ok(shown.includes('Urine ferritin 7 ng/mL') && shown.includes('CSF Glucose Fasting 140 mg/dL'));
   assert.match(shown, /not a blood sample/);
 });
+
+test('ECC review: a urine section heading and a Hindi specimen word keep glucose unassessed in the app', async () => {
+  const h = await mainHarness({ recognise: async () => 'Haemoglobin 9.6 g/dL' });
+  await h.upload();
+  h.$('ocrText').value = 'COMPLETE BLOOD COUNT\nHaemoglobin 12.4 g/dL\nURINE EXAMINATION\nGlucose Fasting 140 mg/dL\nमूत्र Ferritin 7 ng/mL';
+  await h.$('reBtn').click();
+  const shown = visibleText(h);
+  assert.equal(h.document.querySelectorAll('.rw').length, 1);
+  assert.doesNotMatch(shown, /diabetes range|signs of low iron/);
+  assert.match(shown, /under a urine|after a urine, CSF or body-fluid specimen line or section heading/);
+  assert.match(shown, /not a blood sample \(urine, CSF/);
+});

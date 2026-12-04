@@ -105,3 +105,14 @@ test('semantic similarity cannot restore a urine or body-fluid result as a blood
     assert.equal(r.rejected.length, 1, line);
   }
 });
+
+test('semantic similarity cannot restore a line under a urine section or Specimen: CSF line', async () => {
+  const m = await modelHarness();
+  m.catalog.resolve(); await m.loadModel();
+  for (const text of ['URINE EXAMINATION\nRed pigment level 9.6 g/dL', 'Specimen: CSF\nRed pigment level 9.6 g/dL']) {
+    assert.ok((await m.buildMatcher(text.split('\n')[1])).matchedLines.length === 1, 'control: the mock maps the bare line');
+    const built = await m.buildMatcher(text);
+    const r = parseReport(text, { matcher: built.matcher });
+    assert.deepEqual(r.items, [], text);
+  }
+});

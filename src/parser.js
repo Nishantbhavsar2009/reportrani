@@ -75,15 +75,39 @@ const NOT_GLUCOSE_TEST = /glucose[-\s]*6[-\s]*p|g6pd|glyc(?:o)?(?:sylated|ated)|
 const ACTIVE_B12 = /\bactive\s*(?:vit(?:amin)?\.?\s*)?b[-\s]?12\b|\bb[-\s]?12\s*[-,(]?\s*active\b|holo[-\s]*(?:tc\b|trans[-\s]*cobalamin)|\btrans[-\s]*cobalamin|\bholotc\b/i;
 // Every ReportRani range is for blood (serum, plasma or whole blood). The same test measured in urine, CSF or another
 // body fluid is a different test with different ranges ("CSF Glucose Fasting", "Urine ferritin"), so it is refused.
-const NOT_BLOOD = /\b(?:urine|urinary|csf|cerebro[-\s]*spinal|pleural|ascitic|ascites|peritoneal|synovial|pericardial|amniotic|stool|faecal|fecal|sweat|saliva|salivary|sputum|semen|fluid)\b/i;
+// English words, abbreviations and OCR-mangled spellings ("U-Glucose", "Ur.", "Urlne") use word boundaries; Hindi words
+// use explicit Devanagari-letter boundaries, because \b only knows ASCII word characters.
+const NOT_BLOOD_EN = /\b(?:urine|urinary|urinalysis|ur[il1][nm][ea3c]?|ur\.|u[-.\s]*(?:glu\w*|sugar|prot\w*|alb\w*|ket\w*)|csf|cerebro[-\s]*spinal|pleural|ascitic|ascites|peritoneal|synovial|pericardial|amniotic|stool|faecal|fecal|sweat|saliva|salivary|sputum|semen|fluid)(?![a-z0-9])/i;
+const NOT_BLOOD_HI = /(?:^|[^ऀ-ॿ])(?:मूत्र|पेशाब|मल|थूक|बलगम|वीर्य|लार|पसीना|मस्तिष्कमेरु|द्रव|सीएसएफ)(?![ऀ-ॿ])/;
+const isNotBlood = (text) => NOT_BLOOD_EN.test(text) || NOT_BLOOD_HI.test(text);
+// "Specimen: Urine", "Sample type - CSF", "नमूना: मूत्र" declare the specimen for the following lines.
+const SPECIMEN_LINE = /^(?:specimen(?:\s*type)?|sample(?:\s*(?:type|source))?|type\s+of\s+(?:specimen|sample)|material|नमूना(?:\s*का\s*प्रकार)?)\s*[:=-]\s*(.*)$/i;
+const BLOOD_SPECIMEN = /\b(?:blood|serum|plasma|edta|whole|venous|capillary|fluoride)\b|रक्त|खून|सीरम|प्लाज़्मा/i;
+// A digit-free heading naming a blood panel ends a body-fluid section ("COMPLETE BLOOD COUNT", "BIOCHEMISTRY").
+const BLOOD_HEADING = /\b(?:blood|cbc|ha?emogram|ha?ematology|biochemistry|serum|plasma|lipids?|thyroid|iron|vitamins?|diabet\w*|glyc\w*|hormones?|liver|kidney|renal|anaemia|anemia)\b/i;
 export const REFUSE_NOT_BLOOD = 'this result is not a blood sample (urine, CSF or another body fluid). ReportRani\'s ranges are only for blood (serum, plasma or whole blood), so it is not interpreted. Compare with the range printed by your lab and ask your doctor';
+export const REFUSE_NOT_BLOOD_SECTION = 'this result is not a blood sample: it comes after a urine, CSF or body-fluid specimen line or section heading. ReportRani\'s ranges are only for blood (serum, plasma or whole blood), so it is not interpreted. Compare with the range printed by your lab and ask your doctor';
+
+// Specimen scope set by a line for the lines after it: 'fluid', 'blood' or null (no change).
+// Only "Specimen/Sample: ..." lines and digit-free headings set it. Blank lines change nothing, because OCR puts
+// blank lines inside tables; parseReport resets the scope at each new OCR pass.
+export function specimenScope(line) {
+  const decl = SPECIMEN_LINE.exec(line);
+  if (decl) return isNotBlood(decl[1]) ? 'fluid' : BLOOD_SPECIMEN.test(decl[1]) ? 'blood' : null;
+  // Headings are short and digit-free; a sentence such as a footer note mentioning urine does not start a section.
+  if (/\d/.test(line) || line.split(/\s+/).length > 6) return null;
+  if (isNotBlood(line)) return 'fluid';
+  if (BLOOD_HEADING.test(line)) return 'blood';
+  return null;
+}
+
 export const REFUSE_NOT_FASTING = 'this glucose result is not stated to be a fasting test (non-fasting, random, post-meal or unspecified). Fasting-glucose cut-offs only apply to a fasting sample, and ReportRani has no rule for other glucose tests, so no prediabetes or diabetes label is given. Ask your doctor, or compare with the range printed by your lab';
 export const REFUSE_ACTIVE_B12 = 'active vitamin B12 (holotranscobalamin) is a different test from total vitamin B12, and ReportRani has no cited range for it, so it is not interpreted. Compare with the range printed by your lab and ask your doctor';
 
 function identityRefusal(line, best) {
   const id = best?.a.id;
   const hasDigit = /\d/.test(line.replace(/\bb[-\s]?12\b|\bt[34]\b|\bg6pd\b|glucose[-\s]*6[-\s]*p/gi, ''));
-  if ((best || hasDigit) && NOT_BLOOD.test(line)) return REFUSE_NOT_BLOOD;
+  if ((best || hasDigit) && isNotBlood(line)) return REFUSE_NOT_BLOOD;
   if ((id === 'b12' || (!best && hasDigit)) && ACTIVE_B12.test(line)) return REFUSE_ACTIVE_B12;
   if (id === 'fbs' && NOT_FASTING.test(line)) return REFUSE_NOT_FASTING;
   if (!best && hasDigit && GLUCOSE_WORD.test(line) && !NOT_GLUCOSE_TEST.test(line)) return REFUSE_NOT_FASTING;
@@ -227,9 +251,12 @@ export function parseReport(text, opts = {}) {
   const rejected = [];
   const unmatched = [];
   let pass = 1;
+  let scope = null; // 'fluid' after a non-blood specimen line or section heading, until a blood one
   for (const raw of String(text).split(/\r?\n/)) {
-    if (PASS_MARK.test(raw.trim())) { pass++; continue; }
+    if (PASS_MARK.test(raw.trim())) { pass++; scope = null; continue; }
     const line = normaliseLine(raw);
+    const nextScope = specimenScope(line);
+    if (nextScope) { scope = nextScope; continue; }
     if (line.length < 3 || SKIP_LINE.test(line)) continue;
     const m = matcher(line);
     if (!m) {
@@ -239,6 +266,8 @@ export function parseReport(text, opts = {}) {
     // Identity refusals have no analyte id: they are a different test, so they can never be "recovered" by a
     // supported reading of the same id on another line.
     if (m.refuse) { rejected.push({ id: null, line, reason: m.refuse, pass }); continue; }
+    // A supported test name after a urine/CSF/body-fluid specimen line or heading is not a blood result.
+    if (scope === 'fluid') { rejected.push({ id: null, line, reason: REFUSE_NOT_BLOOD_SECTION, pass }); continue; }
     const hit = extractValue(line, m);
     if (!hit) continue;
     const a = hit.a;
