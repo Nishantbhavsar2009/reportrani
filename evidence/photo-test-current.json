@@ -1,0 +1,2838 @@
+{
+  "when": "2026-12-04T06:33:43.299Z",
+  "url": "http://localhost:4173/",
+  "source": {
+    "algorithm": "sha256",
+    "sha256": "28d204a6ebefd9f87cb8562a7eff43b38392655a17f17b8952c08ccf8f227e63",
+    "files": [
+      {
+        "path": "index.html",
+        "sha256": "0016f53203b67d25e9c88139ff008278cfd4b25ac9ad03fb3698e6854df54d95"
+      },
+      {
+        "path": "package-lock.json",
+        "sha256": "014c7dcea3fb3d621a567b121d44f9028b4bb56802d99a80741dc2f56317b7ee"
+      },
+      {
+        "path": "package.json",
+        "sha256": "914088eda3b81319e3628adc005bdc3580447daabe2e27fd796315427614b4f7"
+      },
+      {
+        "path": "public/samples/sample-iron.png",
+        "sha256": "9c033b7c479a860e35b96e3e5e88f7056f122dc0308093853cda02bcd87fa4f1"
+      },
+      {
+        "path": "public/samples/sample-metabolic.png",
+        "sha256": "689e4b2dbcca0d26382c935f369d0b5abe3c05066d4ae829c574cec49d02822a"
+      },
+      {
+        "path": "public/samples/sample-thyroid.png",
+        "sha256": "6c7d334353a6670d4efe1e2faea99755a63d74a1a510762a7916e1ee4ca277a8"
+      },
+      {
+        "path": "public/samples/thumbs/sample-iron.jpg",
+        "sha256": "815e3a3e68e84141f18376a27ad49850bfd13734e2a34ee6a21fac930a02a3aa"
+      },
+      {
+        "path": "public/samples/thumbs/sample-metabolic.jpg",
+        "sha256": "9103a9c7e4fbe0a267c6242923c52c672f4d9c820d2656225a86043e2f97c0a7"
+      },
+      {
+        "path": "public/samples/thumbs/sample-thyroid.jpg",
+        "sha256": "b8d2be1c03cf6a157a730abd3185d3f1dc4124acd767ab7622e294a28b181259"
+      },
+      {
+        "path": "scripts/a11y-audit.mjs",
+        "sha256": "8eacc5fa378f145e58792739b286783c59a76251899388da6d4635f85af67f89"
+      },
+      {
+        "path": "scripts/copy-assets.mjs",
+        "sha256": "e3a9d5410c371bd4e61925f1e368eec2806aaf03ea6be7ff6f0cd39c28bb34bd"
+      },
+      {
+        "path": "scripts/demo-smoke.mjs",
+        "sha256": "84a69a5e299c380c24f42363ae6b0c7dd86fe962461488114e634b046415ccd4"
+      },
+      {
+        "path": "scripts/draft-video.mjs",
+        "sha256": "c18870b73b67b1e754acc8235207bbddfa790b7c89f56093962f60bda76dd5fe"
+      },
+      {
+        "path": "scripts/e2e.mjs",
+        "sha256": "2b14a527cc3de94eae2bffcf15b97139dd8fd8f115d59f0cb1789c967e6e27d2"
+      },
+      {
+        "path": "scripts/gallery.mjs",
+        "sha256": "f227c8f0e97dad592552d70d912be4d154f249cd982c996dbe8045b1ea1ed744"
+      },
+      {
+        "path": "scripts/make-samples.mjs",
+        "sha256": "420510690632c21e84de8819141b26a09f1586562a665b615fdb7a2448378224"
+      },
+      {
+        "path": "scripts/photo-test.mjs",
+        "sha256": "0ea2b6ab6ea9153efa7dbc94b7c07f19858a4a1e3ce43973a62adcf660c72f96"
+      },
+      {
+        "path": "scripts/semantic-test.mjs",
+        "sha256": "938ba3b840a8fbd76a4f05cd878dbd53815dab9f26c14b6b2dc56d8a7e84575c"
+      },
+      {
+        "path": "scripts/shots.mjs",
+        "sha256": "f29bdfefd00523ee98af979515038dbc2c3df5db0c8f9330ac3fcb481d493375"
+      },
+      {
+        "path": "scripts/video-post.mjs",
+        "sha256": "83f5d3524f04220c43de5149ecdf0f3302ce8b1f3c51998edd3c016752e702f3"
+      },
+      {
+        "path": "src/analytes.js",
+        "sha256": "b2baf4a0f4d70aa05618d571f33bf5182db5feee9d2f69fc54638bbc2711e8ad"
+      },
+      {
+        "path": "src/analyze.js",
+        "sha256": "fc1e27fcccf7a720fd92565566f01677fc2334793a62fac86799bce501d5e0b6"
+      },
+      {
+        "path": "src/lab-range.js",
+        "sha256": "f936016a18d9d53c5f21c219b277e17e27909bdfdf9cc72212dd2573f81a3c4e"
+      },
+      {
+        "path": "src/main.js",
+        "sha256": "3b5cad69736170ce11d5479cff040db14d20ccbd82e45202ad5d61d058f6c1de"
+      },
+      {
+        "path": "src/ocr.js",
+        "sha256": "6d072a609e2ba2da28d7f7f833492201c867a58aeef8ec38ca0e593d963d1612"
+      },
+      {
+        "path": "src/parser.js",
+        "sha256": "d88670ac7c0edc714ea19fd8070cac19243d2c56bbfb02d4467b64f5ea35bb5b"
+      },
+      {
+        "path": "src/samples.js",
+        "sha256": "f05549b5285f664a35326328ffd3d9cb2fbd3dad5e7c01c78f1be37fafc2e79f"
+      },
+      {
+        "path": "src/semantic.js",
+        "sha256": "da4bb92122a4f373b00997a4c273e64343a5f54d6ac52f102733ef27533fc078"
+      },
+      {
+        "path": "src/style.css",
+        "sha256": "6f93060d7fb1db63f9080b06d596e701a1a34f3afc0cf96c62a1db2831cf5c45"
+      },
+      {
+        "path": "tests/a11y.test.js",
+        "sha256": "e67edca339767b125caa0c243eda1290cbfd909c1cebc4d81789f448410804c7"
+      },
+      {
+        "path": "tests/helpers/main-harness.js",
+        "sha256": "89861cbe313bb712235ad04032bb56314b1bf9cd1bcb2793c422101526c567f6"
+      },
+      {
+        "path": "tests/identity.test.js",
+        "sha256": "0a638f5dd413726a765b0017177bb614d3992e2928e2b6cdb5070d7befb0bccb"
+      },
+      {
+        "path": "tests/invariants.test.js",
+        "sha256": "4c1c86b897ce32a33a52b34df55599439b1fe5b9b85a9d13ea3ec60c5445f68c"
+      },
+      {
+        "path": "tests/main.test.js",
+        "sha256": "233e10c7263d562bada998b2a730eede1a6bb29243ab04fd40e1a2cc53880906"
+      },
+      {
+        "path": "tests/ocr.test.js",
+        "sha256": "e21a95a6aac26eb6093d542d26f3e7c8c944e51a4f03ae2f17d19019a84954e7"
+      },
+      {
+        "path": "tests/parser.test.js",
+        "sha256": "e60dcd42d30f45f61afd7c7b47088693332dca180a849f7b37c494e80a63f4a2"
+      },
+      {
+        "path": "tests/semantic.test.js",
+        "sha256": "fb6769d275eef58c91b04dd42ab3830fb3088d9bb71000f342d535e784d2338d"
+      },
+      {
+        "path": "vercel.json",
+        "sha256": "498b66d1d8d5396b7ec6be11a682bc328824cebe56a9a15a6d8767d784915ad5"
+      }
+    ],
+    "scope": "Current src/, scripts/, tests/, public/samples/, package manifests, index.html, Vite/Vercel config; excludes generated dist/, OCR vendor assets and evidence outputs.",
+    "gitRevision": "584e2d2345345189d897327a1300276533757cb1",
+    "workingTreeDirty": false,
+    "note": "This fingerprints local source, not proof that the target URL serves it. Asset hashes below identify the JavaScript actually requested."
+  },
+  "conditions": {
+    "syntheticOnly": true,
+    "realPhone": false,
+    "optionalModelEnabled": false,
+    "seed": 20261203,
+    "degradation": "rotate 1.5deg, blur 0.6px, seeded noise +/-10, diagonal shadow to 25%, JPEG quality 0.6, image width 1800px plus 120px border",
+    "cache": "Fresh Playwright browser context. First OCR job has a fresh browser cache/worker; later jobs reuse browser cache and OCR worker. OS/server caches are uncontrolled; no real-phone or opt-in-model download measurement.",
+    "reproducibility": "Noise uses a per-run/per-fixture seeded LCG. Canvas fonts, JPEG codec and OCR may vary across browser/OS versions; uploaded-image SHA-256 identifies exact bytes.",
+    "timing": "Elapsed milliseconds from file-input assignment through completed results rendering; includes OCR and analysis, excludes fixture generation and navigation."
+  },
+  "environment": {
+    "node": "v26.8.2",
+    "os": "darwin",
+    "release": "27.0.0",
+    "arch": "arm64",
+    "surface": "headless desktop Chromium, emulated 1280x900 viewport; not a real mobile device",
+    "navigationMs": 24,
+    "browserVersion": "159.0.8154.6",
+    "browser": {
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+      "platform": "MacIntel",
+      "language": "en-US",
+      "hardwareConcurrency": 10,
+      "deviceMemory": 16,
+      "devicePixelRatio": 1,
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      }
+    }
+  },
+  "fixtures": [
+    {
+      "id": "sample-iron",
+      "kind": "existing synthetic sample PNG",
+      "expected": {
+        "Haemoglobin": {
+          "value": 9.6,
+          "unit": "g/dL"
+        },
+        "RBC count (red cells)": {
+          "value": 4.1,
+          "unit": "million/uL"
+        },
+        "Haematocrit (PCV)": {
+          "value": 31.2,
+          "unit": "%"
+        },
+        "MCV (red cell size)": {
+          "value": 71.4,
+          "unit": "fL"
+        },
+        "MCH": {
+          "value": 21.8,
+          "unit": "pg"
+        },
+        "MCHC": {
+          "value": 30.1,
+          "unit": "g/dL"
+        },
+        "RDW (size variation)": {
+          "value": 17.2,
+          "unit": "%"
+        },
+        "WBC count (white cells)": {
+          "value": 7.4,
+          "unit": "x10^3/uL"
+        },
+        "Platelets": {
+          "value": 398,
+          "unit": "x10^3/uL"
+        },
+        "Ferritin (iron stores)": {
+          "value": 7,
+          "unit": "ng/mL"
+        },
+        "Serum iron": {
+          "value": 28,
+          "unit": "ug/dL"
+        },
+        "TIBC": {
+          "value": 438,
+          "unit": "ug/dL"
+        },
+        "Transferrin saturation": {
+          "value": 6.4,
+          "unit": "%"
+        },
+        "Vitamin D (25-OH)": {
+          "value": 17.5,
+          "unit": "ng/mL"
+        },
+        "Vitamin B12": {
+          "value": 412,
+          "unit": "pg/mL"
+        }
+      }
+    },
+    {
+      "id": "sample-thyroid",
+      "kind": "existing synthetic sample PNG",
+      "expected": {
+        "TSH (thyroid stimulating hormone)": {
+          "value": 8.92,
+          "unit": "mIU/L"
+        },
+        "Free T4": {
+          "value": 0.74,
+          "unit": "ng/dL"
+        },
+        "Free T3": {
+          "value": 3.1,
+          "unit": "pg/mL"
+        },
+        "HbA1c (3-month sugar)": {
+          "value": 5.9,
+          "unit": "%"
+        },
+        "Fasting glucose": {
+          "value": 104,
+          "unit": "mg/dL"
+        },
+        "Haemoglobin": {
+          "value": 12.6,
+          "unit": "g/dL"
+        },
+        "MCV (red cell size)": {
+          "value": 88,
+          "unit": "fL"
+        },
+        "Platelets": {
+          "value": 262,
+          "unit": "x10^3/uL"
+        },
+        "Vitamin D (25-OH)": {
+          "value": 24.1,
+          "unit": "ng/mL"
+        }
+      }
+    },
+    {
+      "id": "sample-metabolic",
+      "kind": "existing synthetic sample PNG",
+      "expected": {
+        "Total cholesterol": {
+          "value": 226,
+          "unit": "mg/dL"
+        },
+        "LDL cholesterol (“bad”)": {
+          "value": 142,
+          "unit": "mg/dL"
+        },
+        "HDL cholesterol (“good”)": {
+          "value": 38,
+          "unit": "mg/dL"
+        },
+        "Triglycerides": {
+          "value": 212,
+          "unit": "mg/dL"
+        },
+        "HbA1c (3-month sugar)": {
+          "value": 6.1,
+          "unit": "%"
+        },
+        "Fasting glucose": {
+          "value": 112,
+          "unit": "mg/dL"
+        },
+        "Vitamin B12": {
+          "value": 176,
+          "unit": "pg/mL"
+        },
+        "Vitamin D (25-OH)": {
+          "value": 33,
+          "unit": "ng/mL"
+        },
+        "Haemoglobin": {
+          "value": 11.4,
+          "unit": "g/dL"
+        },
+        "MCV (red cell size)": {
+          "value": 102.5,
+          "unit": "fL"
+        },
+        "RDW (size variation)": {
+          "value": 14.1,
+          "unit": "%"
+        }
+      }
+    },
+    {
+      "id": "synthetic-ft3-2-9",
+      "kind": "synthetic browser-canvas decimal regression fixture; not a lab report or photograph",
+      "expected": {
+        "Free T3": {
+          "value": 2.9,
+          "unit": "pg/mL"
+        }
+      }
+    }
+  ],
+  "runs": [
+    {
+      "run": 1,
+      "sample": "sample-iron",
+      "imageSeed": 20261203,
+      "imageSha256": "8021522173b960b263a5fa28ceed42cf98fbf6caa51142390305ef378c4845c3",
+      "imageBytes": 339798,
+      "elapsedMs": 4338,
+      "cacheCondition": "fresh browser cache and first OCR worker job",
+      "outcomes": [
+        {
+          "analyte": "Haemoglobin",
+          "expected": {
+            "value": 9.6,
+            "unit": "g/dL"
+          },
+          "status": "refused",
+          "accepted": []
+        },
+        {
+          "analyte": "RBC count (red cells)",
+          "expected": {
+            "value": 4.1,
+            "unit": "million/uL"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "RBC count (red cells)",
+              "value": 4.1,
+              "unit": "million/uL",
+              "source": "Total RBC Count  4.1  million/cumm  3.9-5.1"
+            }
+          ]
+        },
+        {
+          "analyte": "Haematocrit (PCV)",
+          "expected": {
+            "value": 31.2,
+            "unit": "%"
+          },
+          "status": "refused",
+          "accepted": []
+        },
+        {
+          "analyte": "MCV (red cell size)",
+          "expected": {
+            "value": 71.4,
+            "unit": "fL"
+          },
+          "status": "refused",
+          "accepted": []
+        },
+        {
+          "analyte": "MCH",
+          "expected": {
+            "value": 21.8,
+            "unit": "pg"
+          },
+          "status": "refused",
+          "accepted": []
+        },
+        {
+          "analyte": "MCHC",
+          "expected": {
+            "value": 30.1,
+            "unit": "g/dL"
+          },
+          "status": "refused",
+          "accepted": []
+        },
+        {
+          "analyte": "RDW (size variation)",
+          "expected": {
+            "value": 17.2,
+            "unit": "%"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "RDW (size variation)",
+              "value": 17.2,
+              "unit": "%",
+              "source": "RDW-CV  17.2  H %  11.5-14.5"
+            }
+          ]
+        },
+        {
+          "analyte": "WBC count (white cells)",
+          "expected": {
+            "value": 7.4,
+            "unit": "x10^3/uL"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "WBC count (white cells)",
+              "value": 7.4,
+              "unit": "x10^3/uL",
+              "source": "Total WBC Count  7400  /cumm  4000 - 11000"
+            }
+          ]
+        },
+        {
+          "analyte": "Platelets",
+          "expected": {
+            "value": 398,
+            "unit": "x10^3/uL"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "Platelets",
+              "value": 398,
+              "unit": "x10^3/uL",
+              "source": "Platelet Count  398000  /cumm  150000 - 450000"
+            }
+          ]
+        },
+        {
+          "analyte": "Ferritin (iron stores)",
+          "expected": {
+            "value": 7,
+            "unit": "ng/mL"
+          },
+          "status": "missing",
+          "accepted": []
+        },
+        {
+          "analyte": "Serum iron",
+          "expected": {
+            "value": 28,
+            "unit": "ug/dL"
+          },
+          "status": "refused",
+          "accepted": []
+        },
+        {
+          "analyte": "TIBC",
+          "expected": {
+            "value": 438,
+            "unit": "ug/dL"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "TIBC",
+              "value": 438,
+              "unit": "ug/dL",
+              "source": "TIBC  438  ug/dL  250 - 450"
+            }
+          ]
+        },
+        {
+          "analyte": "Transferrin saturation",
+          "expected": {
+            "value": 6.4,
+            "unit": "%"
+          },
+          "status": "refused",
+          "accepted": []
+        },
+        {
+          "analyte": "Vitamin D (25-OH)",
+          "expected": {
+            "value": 17.5,
+            "unit": "ng/mL"
+          },
+          "status": "refused",
+          "accepted": []
+        },
+        {
+          "analyte": "Vitamin B12",
+          "expected": {
+            "value": 412,
+            "unit": "pg/mL"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "Vitamin B12",
+              "value": 412,
+              "unit": "pg/mL",
+              "source": "Vitamin B12  412  pg/mL  200 - 900"
+            }
+          ]
+        }
+      ],
+      "accepted": [
+        {
+          "analyte": "RBC count (red cells)",
+          "value": 4.1,
+          "unit": "million/uL",
+          "source": "Total RBC Count  4.1  million/cumm  3.9-5.1"
+        },
+        {
+          "analyte": "RDW (size variation)",
+          "value": 17.2,
+          "unit": "%",
+          "source": "RDW-CV  17.2  H %  11.5-14.5"
+        },
+        {
+          "analyte": "WBC count (white cells)",
+          "value": 7.4,
+          "unit": "x10^3/uL",
+          "source": "Total WBC Count  7400  /cumm  4000 - 11000"
+        },
+        {
+          "analyte": "Platelets",
+          "value": 398,
+          "unit": "x10^3/uL",
+          "source": "Platelet Count  398000  /cumm  150000 - 450000"
+        },
+        {
+          "analyte": "TIBC",
+          "value": 438,
+          "unit": "ug/dL",
+          "source": "TIBC  438  ug/dL  250 - 450"
+        },
+        {
+          "analyte": "Vitamin B12",
+          "value": 412,
+          "unit": "pg/mL",
+          "source": "Vitamin B12  412  pg/mL  200 - 900"
+        }
+      ],
+      "unconfirmed": [],
+      "refused": [
+        {
+          "analyte": "Haemoglobin",
+          "detail": "Haemoglobin  9.6  5  L g/dL  oe  i 12.0 - 15.0 Ca a: unexplained result fields or additional measurements; edit the text before interpretation"
+        },
+        {
+          "analyte": "Haematocrit (PCV)",
+          "detail": "Haematocrit (PCV)  31.2  Lo %9%  35.0-45.0: unexplained result fields or additional measurements; edit the text before interpretation"
+        },
+        {
+          "analyte": "MCV (red cell size)",
+          "detail": "MCV  71.4  Lash  80.0 - 100.0: unrecognised unit \"Lash\""
+        },
+        {
+          "analyte": "MCH",
+          "detail": "MCH  21.8  L-pg  27.0 - 33.0: measurement has an ambiguous numeric continuation"
+        },
+        {
+          "analyte": "MCHC",
+          "detail": "MCHC  30.1  L: g/dL  32.0- 36.0: unexplained result fields or additional measurements; edit the text before interpretation"
+        },
+        {
+          "analyte": "Serum iron",
+          "detail": "Serum Iron  28  L ug/L  40 - 150: value outside plausible range (28 ug/L)"
+        },
+        {
+          "analyte": "Transferrin saturation",
+          "detail": "Transferrin Saturation  6.4  L-%  20-50: measurement has an ambiguous numeric continuation"
+        },
+        {
+          "analyte": "Vitamin D (25-OH)",
+          "detail": "VitaminD,250H © © gael ngml oo matoer EE: malformed number \",250\""
+        },
+        {
+          "analyte": "Haemoglobin",
+          "detail": "Haemoglobin 96 I gal rp en om  N: unexplained result fields or additional measurements; edit the text before interpretation"
+        },
+        {
+          "analyte": "Haematocrit (PCV)",
+          "detail": "Haematocrit (PCV)  1.2L 9  350-450  So: unexplained result fields or additional measurements; edit the text before interpretation"
+        },
+        {
+          "analyte": "MCH",
+          "detail": "MCH  21s  L pa 270-330  I: unexplained result fields or additional measurements; edit the text before interpretation"
+        },
+        {
+          "analyte": "MCHC",
+          "detail": "MCHC  30.1  L gl  -  320-30: unexplained result fields or additional measurements; edit the text before interpretation"
+        },
+        {
+          "analyte": "Transferrin saturation",
+          "detail": "Transferrin Saturation  Co  6.4  L %  20-50  oo  oo: no exact measurement at the start of the result field"
+        }
+      ],
+      "refusalDetails": [
+        "Haemoglobin  9.6  5  L g/dL  oe  i 12.0 - 15.0 Ca a: unexplained result fields or additional measurements; edit the text before interpretation",
+        "Haematocrit (PCV)  31.2  Lo %9%  35.0-45.0: unexplained result fields or additional measurements; edit the text before interpretation",
+        "MCV  71.4  Lash  80.0 - 100.0: unrecognised unit \"Lash\"",
+        "MCH  21.8  L-pg  27.0 - 33.0: measurement has an ambiguous numeric continuation",
+        "MCHC  30.1  L: g/dL  32.0- 36.0: unexplained result fields or additional measurements; edit the text before interpretation",
+        "Serum Iron  28  L ug/L  40 - 150: value outside plausible range (28 ug/L)",
+        "Transferrin Saturation  6.4  L-%  20-50: measurement has an ambiguous numeric continuation",
+        "VitaminD,250H © © gael ngml oo matoer EE: malformed number \",250\"",
+        "Haemoglobin 96 I gal rp en om  N: unexplained result fields or additional measurements; edit the text before interpretation",
+        "Haematocrit (PCV)  1.2L 9  350-450  So: unexplained result fields or additional measurements; edit the text before interpretation",
+        "MCH  21s  L pa 270-330  I: unexplained result fields or additional measurements; edit the text before interpretation",
+        "MCHC  30.1  L gl  -  320-30: unexplained result fields or additional measurements; edit the text before interpretation",
+        "Transferrin Saturation  Co  6.4  L %  20-50  oo  oo: no exact measurement at the start of the result field"
+      ],
+      "unexpectedAccepted": [],
+      "rawOcrText": "SAMPLE DIAGNOSTICS LAB                                                 depletion\nFictional laboratory, for software testing only\nPatient: Asha K. (fictional) | 29 y | Female\nCOMPLETE BLOOD COUNT (CBC)\nTEST NAME                                               RESULT                         UNIT                                      BIOLOGICAL REF. INTERVAL\nHaemoglobin      |                    9.6    5        L g/dL   oe       i 12.0 - 15.0 Ca a\nTotal RBC Count                      4.1                     million/cumm              3.9-5.1\nHaematocrit (PCV)                     31.2               Lo %9%                               35.0-45.0\nMCV                                  71.4             Lash                           80.0 - 100.0\nMCH                                      21.8              L-pg                             27.0 - 33.0\nMCHC                                    30.1              L: g/dL                          32.0- 36.0\nRDW-CV                   17.2        H %                  11.5-14.5\nTotal WBC Count                    7400                 /cumm                     4000 - 11000\nPlatelet Count                            398000                 /cumm                         150000 - 450000\nIRON STUDIES\nTEST NAME                                                              RESULT                      UNIT                   BIOLOGICAL REF. INTERVAL\nSeumFertn. oo aan ngmL (5.450 EE\nSerum Iron                                28           L ug/L         40 - 150\nTIBC                                                    438                    ug/dL            250 - 450\nTransferrin Saturation                         6.4            L-%               20-50\nVITAMINS\nTEST NAME                                                     RESULT                       UNIT                     BIOLOGICAL REF. INTERVAL\nVitaminD,250H © © gael ngml oo matoer EE\nVitamin B12                                  412                    pg/mL            200 - 900\n*** End of synthetic report ***\n\n=== second reading ===\nSAMPLE DIAGNOSTICS LAB                                                   repori dle: 12 Novus\nFictional laboratory, for software testing only\n   :\nPatient: Asha K. (fictional) | 29 y | Female\nCOMPLETE BLOOD COUNT (CBC)                                                                                                                  : |\nTEST NAME                      RESULT            UNIT                  BIOLOGICAL REF. INTERVAL                  So\nHaemoglobin 96 I gal rp en om   N\nT@lRBCCount 44 miiovcumm 39.51      |      oo\nHaematocrit (PCV)       1.2L 9       350-450      So\n© Mev        74     LL 80-1000    :\nMCH     21s     L pa 270-330    I\nMCHC         |   30.1     L gl    -    320-30\n~~ RDW-CV    172 H 9%     15-145      oo\nTotal WBC Count     7400       umm 4000-11000\nPlatelet Count   © 398000 Joumm     © 150000-450000\nIRON STUDIES\n:             TEST NAME                                                                      RESULT                         UNIT                      BIOLOGICAL REF. INTERVAL                                                  :\n|    SeumFertn 70 L ngmi sige\n© Semumlon    oo    28     L  ug/dL   40 - 150    oo\nTBC       48   ugldl ~~ 250-450      |     I\n    Transferrin Saturation    Co   6.4     L %      20-50    oo  oo\n :       VITAMINS\nE            TEST NAME                                                       RESULT                        UNIT                      BIOLOGICAL REF. INTERVAL\nE   VimnD,250H 175 L egml so.t00\n© Vitamin B12    412         pg/mL     200 - 900       So\nCee Endofsyet report                                                           |\n"
+    },
+    {
+      "run": 1,
+      "sample": "sample-thyroid",
+      "imageSeed": 20261204,
+      "imageSha256": "e8f76522386c051d77eb5b0cb784a5ce38839fb1273369067dae7cb571f96fc1",
+      "imageBytes": 293266,
+      "elapsedMs": 2933,
+      "cacheCondition": "reused browser cache and OCR worker",
+      "outcomes": [
+        {
+          "analyte": "TSH (thyroid stimulating hormone)",
+          "expected": {
+            "value": 8.92,
+            "unit": "mIU/L"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "TSH (thyroid stimulating hormone)",
+              "value": 8.92,
+              "unit": "mIU/L",
+              "source": "TSH (Ultrasensitive)  8.92  H miUL  0.40 -4.00"
+            }
+          ]
+        },
+        {
+          "analyte": "Free T4",
+          "expected": {
+            "value": 0.74,
+            "unit": "ng/dL"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "Free T4",
+              "value": 0.74,
+              "unit": "ng/dL",
+              "source": "Free T4  0.74  L ng/dL  0.80 - 1.80"
+            }
+          ]
+        },
+        {
+          "analyte": "Free T3",
+          "expected": {
+            "value": 3.1,
+            "unit": "pg/mL"
+          },
+          "status": "unconfirmed",
+          "accepted": []
+        },
+        {
+          "analyte": "HbA1c (3-month sugar)",
+          "expected": {
+            "value": 5.9,
+            "unit": "%"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "HbA1c (3-month sugar)",
+              "value": 5.9,
+              "unit": "%",
+              "source": "HbA1c (Glycosylated Hemoglobin)  5.9  H %  40-56"
+            }
+          ]
+        },
+        {
+          "analyte": "Fasting glucose",
+          "expected": {
+            "value": 104,
+            "unit": "mg/dL"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "Fasting glucose",
+              "value": 104,
+              "unit": "mg/dL",
+              "source": "Fasting Blood Sugar  104  H mg/dL  70 - 99"
+            }
+          ]
+        },
+        {
+          "analyte": "Haemoglobin",
+          "expected": {
+            "value": 12.6,
+            "unit": "g/dL"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "Haemoglobin",
+              "value": 12.6,
+              "unit": "g/dL",
+              "source": "Haemoglobin  12.6  g/dL  12.0 - 15.0"
+            }
+          ]
+        },
+        {
+          "analyte": "MCV (red cell size)",
+          "expected": {
+            "value": 88,
+            "unit": "fL"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "MCV (red cell size)",
+              "value": 88,
+              "unit": "fL",
+              "source": "MCV  88.0  fL  80.0 - 100.0"
+            }
+          ]
+        },
+        {
+          "analyte": "Platelets",
+          "expected": {
+            "value": 262,
+            "unit": "x10^3/uL"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "Platelets",
+              "value": 262,
+              "unit": "x10^3/uL",
+              "source": "Platelet Count  262000  /cumm  150000 - 450000"
+            }
+          ]
+        },
+        {
+          "analyte": "Vitamin D (25-OH)",
+          "expected": {
+            "value": 24.1,
+            "unit": "ng/mL"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "Vitamin D (25-OH)",
+              "value": 24.1,
+              "unit": "ng/mL",
+              "source": "Vitamin D, 25-OH  24.1  L ng/mL  30 - 100"
+            }
+          ]
+        }
+      ],
+      "accepted": [
+        {
+          "analyte": "Haemoglobin",
+          "value": 12.6,
+          "unit": "g/dL",
+          "source": "Haemoglobin  12.6  g/dL  12.0 - 15.0"
+        },
+        {
+          "analyte": "MCV (red cell size)",
+          "value": 88,
+          "unit": "fL",
+          "source": "MCV  88.0  fL  80.0 - 100.0"
+        },
+        {
+          "analyte": "Platelets",
+          "value": 262,
+          "unit": "x10^3/uL",
+          "source": "Platelet Count  262000  /cumm  150000 - 450000"
+        },
+        {
+          "analyte": "TSH (thyroid stimulating hormone)",
+          "value": 8.92,
+          "unit": "mIU/L",
+          "source": "TSH (Ultrasensitive)  8.92  H miUL  0.40 -4.00"
+        },
+        {
+          "analyte": "Free T4",
+          "value": 0.74,
+          "unit": "ng/dL",
+          "source": "Free T4  0.74  L ng/dL  0.80 - 1.80"
+        },
+        {
+          "analyte": "Vitamin D (25-OH)",
+          "value": 24.1,
+          "unit": "ng/mL",
+          "source": "Vitamin D, 25-OH  24.1  L ng/mL  30 - 100"
+        },
+        {
+          "analyte": "HbA1c (3-month sugar)",
+          "value": 5.9,
+          "unit": "%",
+          "source": "HbA1c (Glycosylated Hemoglobin)  5.9  H %  40-56"
+        },
+        {
+          "analyte": "Fasting glucose",
+          "value": 104,
+          "unit": "mg/dL",
+          "source": "Fasting Blood Sugar  104  H mg/dL  70 - 99"
+        }
+      ],
+      "unconfirmed": [
+        "Free T3"
+      ],
+      "refused": [],
+      "refusalDetails": [],
+      "unexpectedAccepted": [],
+      "rawOcrText": "SAMPLE DIAGNOSTICS LAB                                                 ein Ger\nFictional laboratory, for software testing only\nPatient: Meera S. (fictional) | 36 y | Female\nTHYROID PROFILE\nTEST NAME                   ER RESULT   AAs be TER BIOLOGICAL REF. INTERVAL ie Rat Sales\nTSH (Ultrasensitive)                         8.92           H miUL          0.40 -4.00\nFree T4                                        0.74           L ng/dL           0.80 - 1.80\nFree T3                                              3.1                     pg/mL           23-42\nDIABETES SCREEN\nIESTHNANE: 0 pn hs sues           AFOUL RR WRIT WC DIOLOGICAL REF INTERVAL 0 i ini)\nHbA1c (Glycosylated Hemoglobin)                        5.9         H %            40-56\nFasting Blood Sugar                                        104        H mg/dL      70 - 99\nBASIC BLOOD COUNT\nTEST NAME     i eH Er  RESULT RET SSAA UNIT aT BIOLOGICAL REF. INTERVAL   FRC a a Ta\nHaemoglobin                      12.6                      g/dL               12.0 - 15.0\nMCV                                88.0                      fL                  80.0 - 100.0\nPlatelet Count                       262000                    /cumm              150000 - 450000\nVITAMINS\nTESTNANE. [1 ns)  ol co RESULTS oh i  BIOLOGICAL REF. INTERVAL Gel\nVitamin D, 25-OH                       24.1            L ng/mL          30 - 100\n™** End of synthetic report ***\n\n=== second reading ===\nSAMPLE DIAGNOSTICS LAB                                                                                 report date: 03-Nov-2026        :\nFictional laboratory, for software testing only -\nPatient: Meera S. (fictional) | 36 y | Female                                                                                                                                              )\nTHYROID PROFILE                                                                                                                                    i.\nTEST NAME                                                                   RESULT                         UNIT                       BIOLOGICAL REF. INTERVAL                                                     :\nTSH (Ultrasensitive)                               8.92              H miuiL             0.40 -4.00                                                      B\nFree T4                                             0.74            L  ng/dL            0.80 - 1.80                                                B\nFree T3                                                 3.1                       pg/mL            23-42                                                        3\nDIABETES SCREEN\nTEST NAME                                                                                               RESULT                    UNIT                 BIOLOGICAL REF. INTERVAL                                    !\n         HbA1c (Glycosylated Hemoglobin)                          5.9          H %             40-56                                        .\nFasting Blood Sugar                                            104         H mg/dL       70-99\nBASIC BLOOD COUNT\nTEST NAME                                                 RESULT                                    UNIT                            BIOLOGICAL REF. INTERVAL\n-         Haemoglobin                          12.6                          g/dL                  12.0- 15.0                                                       -\n|          MCV                                    88.0                         fL                    80.0 - 100.0\nPlatelet Count                         262000                      /fcumm              150000 - 450000                                              .\n|         VITAMINS                                                                                                                                                             .\nB          TEST NAME                                             RESULT                    UNIT                  BIOLOGICAL REF. INTERVAL                                          po\nB       Vitamin D, 25-OH                      24.1           L ng/mL          30-100\n .             *** End of synthetic report ***                                                                                                                                                                                                                                   a\n"
+    },
+    {
+      "run": 1,
+      "sample": "sample-metabolic",
+      "imageSeed": 20261205,
+      "imageSha256": "fb1f7d24736af16fa1b9d5f2aa100940189d8f87f70c5a2c5262a43b77e3690f",
+      "imageBytes": 311175,
+      "elapsedMs": 3388,
+      "cacheCondition": "reused browser cache and OCR worker",
+      "outcomes": [
+        {
+          "analyte": "Total cholesterol",
+          "expected": {
+            "value": 226,
+            "unit": "mg/dL"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "Total cholesterol",
+              "value": 226,
+              "unit": "mg/dL",
+              "source": "Total Cholesterol  226  H mg/dL  < 200"
+            }
+          ]
+        },
+        {
+          "analyte": "LDL cholesterol (“bad”)",
+          "expected": {
+            "value": 142,
+            "unit": "mg/dL"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "LDL cholesterol (“bad”)",
+              "value": 142,
+              "unit": "mg/dL",
+              "source": "LDL Cholesterol  142  H mg/dL  <130"
+            }
+          ]
+        },
+        {
+          "analyte": "HDL cholesterol (“good”)",
+          "expected": {
+            "value": 38,
+            "unit": "mg/dL"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "HDL cholesterol (“good”)",
+              "value": 38,
+              "unit": "mg/dL",
+              "source": "HDL Cholesterol  38  L mg/dL  > 50"
+            }
+          ]
+        },
+        {
+          "analyte": "Triglycerides",
+          "expected": {
+            "value": 212,
+            "unit": "mg/dL"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "Triglycerides",
+              "value": 212,
+              "unit": "mg/dL",
+              "source": "Triglycerides  212  H mg/dL  < 150"
+            }
+          ]
+        },
+        {
+          "analyte": "HbA1c (3-month sugar)",
+          "expected": {
+            "value": 6.1,
+            "unit": "%"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "HbA1c (3-month sugar)",
+              "value": 6.1,
+              "unit": "%",
+              "source": "HbA1c  6.1  H %  40-56"
+            }
+          ]
+        },
+        {
+          "analyte": "Fasting glucose",
+          "expected": {
+            "value": 112,
+            "unit": "mg/dL"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "Fasting glucose",
+              "value": 112,
+              "unit": "mg/dL",
+              "source": "Fasting Blood Sugar  112  H mg/dL  70 - 99"
+            }
+          ]
+        },
+        {
+          "analyte": "Vitamin B12",
+          "expected": {
+            "value": 176,
+            "unit": "pg/mL"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "Vitamin B12",
+              "value": 176,
+              "unit": "pg/mL",
+              "source": "Vitamin B12  176  L pg/mL  200 - 900"
+            }
+          ]
+        },
+        {
+          "analyte": "Vitamin D (25-OH)",
+          "expected": {
+            "value": 33,
+            "unit": "ng/mL"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "Vitamin D (25-OH)",
+              "value": 33,
+              "unit": "ng/mL",
+              "source": "Vitamin D, 25-OH  33.0  ng/mL  30 - 100"
+            }
+          ]
+        },
+        {
+          "analyte": "Haemoglobin",
+          "expected": {
+            "value": 11.4,
+            "unit": "g/dL"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "Haemoglobin",
+              "value": 11.4,
+              "unit": "g/dL",
+              "source": "Haemoglobin  11.4  L g/dL  12.0 - 15.0"
+            }
+          ]
+        },
+        {
+          "analyte": "MCV (red cell size)",
+          "expected": {
+            "value": 102.5,
+            "unit": "fL"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "MCV (red cell size)",
+              "value": 102.5,
+              "unit": "fL",
+              "source": "MCV  102.5  H fL  80.0 - 100.0"
+            }
+          ]
+        },
+        {
+          "analyte": "RDW (size variation)",
+          "expected": {
+            "value": 14.1,
+            "unit": "%"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "RDW (size variation)",
+              "value": 14.1,
+              "unit": "%",
+              "source": "RDW-CV  14.1  %  115-145"
+            }
+          ]
+        }
+      ],
+      "accepted": [
+        {
+          "analyte": "Haemoglobin",
+          "value": 11.4,
+          "unit": "g/dL",
+          "source": "Haemoglobin  11.4  L g/dL  12.0 - 15.0"
+        },
+        {
+          "analyte": "MCV (red cell size)",
+          "value": 102.5,
+          "unit": "fL",
+          "source": "MCV  102.5  H fL  80.0 - 100.0"
+        },
+        {
+          "analyte": "RDW (size variation)",
+          "value": 14.1,
+          "unit": "%",
+          "source": "RDW-CV  14.1  %  115-145"
+        },
+        {
+          "analyte": "Vitamin B12",
+          "value": 176,
+          "unit": "pg/mL",
+          "source": "Vitamin B12  176  L pg/mL  200 - 900"
+        },
+        {
+          "analyte": "Vitamin D (25-OH)",
+          "value": 33,
+          "unit": "ng/mL",
+          "source": "Vitamin D, 25-OH  33.0  ng/mL  30 - 100"
+        },
+        {
+          "analyte": "HbA1c (3-month sugar)",
+          "value": 6.1,
+          "unit": "%",
+          "source": "HbA1c  6.1  H %  40-56"
+        },
+        {
+          "analyte": "Fasting glucose",
+          "value": 112,
+          "unit": "mg/dL",
+          "source": "Fasting Blood Sugar  112  H mg/dL  70 - 99"
+        },
+        {
+          "analyte": "Total cholesterol",
+          "value": 226,
+          "unit": "mg/dL",
+          "source": "Total Cholesterol  226  H mg/dL  < 200"
+        },
+        {
+          "analyte": "LDL cholesterol (“bad”)",
+          "value": 142,
+          "unit": "mg/dL",
+          "source": "LDL Cholesterol  142  H mg/dL  <130"
+        },
+        {
+          "analyte": "HDL cholesterol (“good”)",
+          "value": 38,
+          "unit": "mg/dL",
+          "source": "HDL Cholesterol  38  L mg/dL  > 50"
+        },
+        {
+          "analyte": "Triglycerides",
+          "value": 212,
+          "unit": "mg/dL",
+          "source": "Triglycerides  212  H mg/dL  < 150"
+        }
+      ],
+      "unconfirmed": [],
+      "refused": [],
+      "refusalDetails": [],
+      "unexpectedAccepted": [],
+      "rawOcrText": "SAMPLE DIAGNOSTICS LAB                                                  fake Lines\nFictional laboratory, for software testing only\nPatient: Kavya R. (fictional) | 42 y | Female\nLIPID PROFILE\nTEST NAME =X           Cas       RESULT |    Sha  UNIT  SER BIOLOGICAL REF. INTERVAL 0 lb Silent 8 JR ER\nTotal Cholesterol                           226               H mg/dL             < 200\nLDL Cholesterol                         142             H mg/dL           <130\nHDL Cholesterol                          38               L mg/dL            > 50\nTriglycerides                         212           H mg/dL          < 150\nDIABETES SCREEN\nTEL Name       —— on REUTER QUAL RERINIERVAL =\nHbA1c                                           6.1              H %                40-56\nFasting Blood Sugar                        112            H mg/dL          70 - 99\nVITAMINS\nTESTMAME = & che Gn   DoE RESULT Ge ui Ni  BIOLOGICAL REF. INTERVAL           Meda\nVitamin B12                                 176             L pg/mL           200 - 900\nVitamin D, 25-OH                       33.0                 ng/mL          30 - 100\nBLOOD COUNT\nIE mw wer eoloockiner diesel a0\nHaemoglobin                         11.4               L g/dL           12.0 - 15.0\nMCV                                  102.5             H fL              80.0 - 100.0\nRDW-CV                            14.1                    %             115-145\n*** End of synthetic report ***\n\n=== second reading ===\nSAMPLE DIAGNOSTICS LAB                                           Report date: 21-0ct:2026    oo\nFictional laboratory, for software testing only                                                                                                                                                                                         “ |\nPatient: Kavya R. (fictional) | 42 y | Female                                                                                                                              :\nLIPID PROFILE                                                                                                                                         3\nTEST NAME                                                      RESULT                         UNIT                       BIOLOGICAL REF. INTERVAL                                                      }\nTotal Cholesterol                            226               H mg/dL             < 200                                                             .\nLDL Cholesterol                               142                H mg/dL              <130                                                                :\nHDL Cholesterol                           38                L mg/dL            > 50                                                            :\nTriglycerides                          212            H mg/dL          < 150                                               :\nDIABETES SCREEN\nTEST NAME                                                                  RESULT                         UNIT                      BIOLOGICAL REF. INTERVAL                                                   |\nHbA1c                                              6.1              H %                 40-56\nFasting Blood Sugar                            112             H mg/dL           70-99                                                     .\n|           VITAMINS                                                                                                                                                                                                     |\n|            TEST NAME                                                        RESULT                         UNIT                       BIOLOGICAL REF. INTERVAL                                                     -\n|        Vitamin B12                                  176              L pg/mL            200 - 900                                                    -\nVitamin D, 25-OH           33.0        ng/mL     30 - 100                      |\n:         BLOOD COUNT                                                                                                                                               |\n|           TEST NAME                                           RESULT                          UNIT                 BIOLOGICAL REF. INTERVAL\n|  :           Haemoglobin                                  11.4                     L g/dL               12.0- 15.0                                                                           :\n| ,           MCV                                                 102.5                  H fL                   80.0 - 100.0\n~~ RDW-CV                             14.1                    %              115-145                                                    |\n3             *** End of synthetic report ***\n"
+    },
+    {
+      "run": 1,
+      "sample": "synthetic-ft3-2-9",
+      "imageSeed": 20261206,
+      "imageSha256": "0b79e663c73198a4d14e25497ea8c3434c6d6414878a9ae80a69e5f523cce67d",
+      "imageBytes": 107398,
+      "elapsedMs": 1326,
+      "cacheCondition": "reused browser cache and OCR worker",
+      "outcomes": [
+        {
+          "analyte": "Free T3",
+          "expected": {
+            "value": 2.9,
+            "unit": "pg/mL"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "Free T3",
+              "value": 2.9,
+              "unit": "pg/mL",
+              "source": "Free T3  2.9  pg/mL  2.3-4.2"
+            }
+          ]
+        }
+      ],
+      "accepted": [
+        {
+          "analyte": "Free T3",
+          "value": 2.9,
+          "unit": "pg/mL",
+          "source": "Free T3  2.9  pg/mL  2.3-4.2"
+        }
+      ],
+      "unconfirmed": [],
+      "refused": [],
+      "refusalDetails": [],
+      "unexpectedAccepted": [],
+      "rawOcrText": "SYNTHETIC OCR CHECK - NOT A PATIENT REPORT\n\nTest                  Result      Unit      Reference\n\nFree T3                           2.9           pg/mL          2.3-4.2\nInvented value for decimal-reading regression testing only.\n\n=== second reading ===\nSYNTHETIC OCR CHECK - NOT A PATIENT REPORT                             :\nTest                    Result      Unit      Reference                                              :\nFree T3                              2.9            pg/mL           23-42               |\nInvented value for decimal-reading regression testing only.                                                                  |\n"
+    },
+    {
+      "run": 2,
+      "sample": "sample-iron",
+      "imageSeed": 20261207,
+      "imageSha256": "ef7dd1ce59d893588bc528b67e6de1f731bde6675ae18b425a4d3dbae68175df",
+      "imageBytes": 339997,
+      "elapsedMs": 3881,
+      "cacheCondition": "reused browser cache and OCR worker",
+      "outcomes": [
+        {
+          "analyte": "Haemoglobin",
+          "expected": {
+            "value": 9.6,
+            "unit": "g/dL"
+          },
+          "status": "refused",
+          "accepted": []
+        },
+        {
+          "analyte": "RBC count (red cells)",
+          "expected": {
+            "value": 4.1,
+            "unit": "million/uL"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "RBC count (red cells)",
+              "value": 4.1,
+              "unit": "million/uL",
+              "source": "Total RBC Count  4.1  million/cumm  3.9-5.1"
+            }
+          ]
+        },
+        {
+          "analyte": "Haematocrit (PCV)",
+          "expected": {
+            "value": 31.2,
+            "unit": "%"
+          },
+          "status": "refused",
+          "accepted": []
+        },
+        {
+          "analyte": "MCV (red cell size)",
+          "expected": {
+            "value": 71.4,
+            "unit": "fL"
+          },
+          "status": "wrong",
+          "accepted": [
+            {
+              "analyte": "MCV (red cell size)",
+              "value": 74,
+              "unit": "fL",
+              "source": "MCV  74  L 80-1000"
+            }
+          ]
+        },
+        {
+          "analyte": "MCH",
+          "expected": {
+            "value": 21.8,
+            "unit": "pg"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "MCH",
+              "value": 21.8,
+              "unit": "pg",
+              "source": "MCH  21.8  L pg  27.0 - 33.0"
+            }
+          ]
+        },
+        {
+          "analyte": "MCHC",
+          "expected": {
+            "value": 30.1,
+            "unit": "g/dL"
+          },
+          "status": "refused",
+          "accepted": []
+        },
+        {
+          "analyte": "RDW (size variation)",
+          "expected": {
+            "value": 17.2,
+            "unit": "%"
+          },
+          "status": "refused",
+          "accepted": []
+        },
+        {
+          "analyte": "WBC count (white cells)",
+          "expected": {
+            "value": 7.4,
+            "unit": "x10^3/uL"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "WBC count (white cells)",
+              "value": 7.4,
+              "unit": "x10^3/uL",
+              "source": "Total WBC Count  7400  /cumm  4000 - 11000"
+            }
+          ]
+        },
+        {
+          "analyte": "Platelets",
+          "expected": {
+            "value": 398,
+            "unit": "x10^3/uL"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "Platelets",
+              "value": 398,
+              "unit": "x10^3/uL",
+              "source": "Platelet Count  398000  /cumm  150000 - 450000"
+            }
+          ]
+        },
+        {
+          "analyte": "Ferritin (iron stores)",
+          "expected": {
+            "value": 7,
+            "unit": "ng/mL"
+          },
+          "status": "missing",
+          "accepted": []
+        },
+        {
+          "analyte": "Serum iron",
+          "expected": {
+            "value": 28,
+            "unit": "ug/dL"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "Serum iron",
+              "value": 28,
+              "unit": "ug/dL",
+              "source": "Serum Iron  28  L ug/dL  40 - 150"
+            }
+          ]
+        },
+        {
+          "analyte": "TIBC",
+          "expected": {
+            "value": 438,
+            "unit": "ug/dL"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "TIBC",
+              "value": 438,
+              "unit": "ug/dL",
+              "source": "TIBC  438  ug/dL  250 - 450"
+            }
+          ]
+        },
+        {
+          "analyte": "Transferrin saturation",
+          "expected": {
+            "value": 6.4,
+            "unit": "%"
+          },
+          "status": "refused",
+          "accepted": []
+        },
+        {
+          "analyte": "Vitamin D (25-OH)",
+          "expected": {
+            "value": 17.5,
+            "unit": "ng/mL"
+          },
+          "status": "missing",
+          "accepted": []
+        },
+        {
+          "analyte": "Vitamin B12",
+          "expected": {
+            "value": 412,
+            "unit": "pg/mL"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "Vitamin B12",
+              "value": 412,
+              "unit": "pg/mL",
+              "source": "Vitamin B12  412  pg/mL  200 - 900"
+            }
+          ]
+        }
+      ],
+      "accepted": [
+        {
+          "analyte": "RBC count (red cells)",
+          "value": 4.1,
+          "unit": "million/uL",
+          "source": "Total RBC Count  4.1  million/cumm  3.9-5.1"
+        },
+        {
+          "analyte": "MCH",
+          "value": 21.8,
+          "unit": "pg",
+          "source": "MCH  21.8  L pg  27.0 - 33.0"
+        },
+        {
+          "analyte": "WBC count (white cells)",
+          "value": 7.4,
+          "unit": "x10^3/uL",
+          "source": "Total WBC Count  7400  /cumm  4000 - 11000"
+        },
+        {
+          "analyte": "Platelets",
+          "value": 398,
+          "unit": "x10^3/uL",
+          "source": "Platelet Count  398000  /cumm  150000 - 450000"
+        },
+        {
+          "analyte": "MCV (red cell size)",
+          "value": 74,
+          "unit": "fL",
+          "source": "MCV  74  L 80-1000"
+        },
+        {
+          "analyte": "Serum iron",
+          "value": 28,
+          "unit": "ug/dL",
+          "source": "Serum Iron  28  L ug/dL  40 - 150"
+        },
+        {
+          "analyte": "TIBC",
+          "value": 438,
+          "unit": "ug/dL",
+          "source": "TIBC  438  ug/dL  250 - 450"
+        },
+        {
+          "analyte": "Vitamin B12",
+          "value": 412,
+          "unit": "pg/mL",
+          "source": "Vitamin B12  412  pg/mL  200 - 900"
+        }
+      ],
+      "unconfirmed": [],
+      "refused": [
+        {
+          "analyte": "Haemoglobin",
+          "detail": "Haemoglobin  9.6  be  L g/dL  he  BL 12.0 - 15.0 aE: unexplained result fields or additional measurements; edit the text before interpretation"
+        },
+        {
+          "analyte": "Haematocrit (PCV)",
+          "detail": "Haematocrit (PCV)  31.2  L5%  35.0-45.0: unrecognised unit \"5%\""
+        },
+        {
+          "analyte": "MCHC",
+          "detail": "MCHC  30.1  L- glal  32.0 - 36.0: measurement has an ambiguous numeric continuation"
+        },
+        {
+          "analyte": "RDW (size variation)",
+          "detail": "RDW-CV  17.2  H- =  11.5-14.5: measurement has an ambiguous numeric continuation"
+        },
+        {
+          "analyte": "Transferrin saturation",
+          "detail": "Transferrin Saturation  6.4  E2%  20-50: unrecognised unit \"E2%\""
+        },
+        {
+          "analyte": "Haemoglobin",
+          "detail": "Haemoglobin 96 L gal rap en  :: unexplained result fields or additional measurements; edit the text before interpretation"
+        },
+        {
+          "analyte": "Haematocrit (PCV)",
+          "detail": "Haematocrit (PCV)  12 L 9  350-450  .: unexplained result fields or additional measurements; edit the text before interpretation"
+        },
+        {
+          "analyte": "MCHC",
+          "detail": "MCHC  oo  301 L gd  320-30  :: no exact measurement at the start of the result field"
+        },
+        {
+          "analyte": "Transferrin saturation",
+          "detail": "Transferrin Saturation  oo  6.4  L %  20-50: no exact measurement at the start of the result field"
+        }
+      ],
+      "refusalDetails": [
+        "Haemoglobin  9.6  be  L g/dL  he  BL 12.0 - 15.0 aE: unexplained result fields or additional measurements; edit the text before interpretation",
+        "Haematocrit (PCV)  31.2  L5%  35.0-45.0: unrecognised unit \"5%\"",
+        "MCHC  30.1  L- glal  32.0 - 36.0: measurement has an ambiguous numeric continuation",
+        "RDW-CV  17.2  H- =  11.5-14.5: measurement has an ambiguous numeric continuation",
+        "Transferrin Saturation  6.4  E2%  20-50: unrecognised unit \"E2%\"",
+        "Haemoglobin 96 L gal rap en  :: unexplained result fields or additional measurements; edit the text before interpretation",
+        "Haematocrit (PCV)  12 L 9  350-450  .: unexplained result fields or additional measurements; edit the text before interpretation",
+        "MCHC  oo  301 L gd  320-30  :: no exact measurement at the start of the result field",
+        "Transferrin Saturation  oo  6.4  L %  20-50: no exact measurement at the start of the result field"
+      ],
+      "unexpectedAccepted": [],
+      "rawOcrText": "SAMPLE DIAGNOSTICS LAB                                                 fine lg\nFictional laboratory, for software testing only\nPatient: Asha K. (fictional) | 29 y | Female\nCOMPLETE BLOOD COUNT (CBC)\nTEST NAME                                               RESULT                         UNIT                                      BIOLOGICAL REF. INTERVAL\nHaemoglobin                          9.6  be     L g/dL   he      BL 12.0 - 15.0 aE\nTotal RBC Count                      4.1                     million/cumm              3.9-5.1\nHaematocrit (PCV)                     31.2               L5%                               35.0-45.0\nMCV                                      71.4              Lf                             80.0 - 100.0\nMCH                                      21.8              L pg                             27.0 - 33.0\nMCHC                                    30.1              L- glal                          32.0 - 36.0\nRDW-CV                                17.2              H- =                             11.5-14.5\nTotal WBC Count                    7400                 /cumm                     4000 - 11000\nPlatelet Count                            398000                 /cumm                         150000 - 450000\nIRON STUDIES\nTEST NAME                                                              RESULT                      UNIT                   BIOLOGICAL REF. INTERVAL\nSeumFertn. © LE a ngim. 15.986. © LE Ee\nSerum Iron                                 28           L ug/dL         40 - 150\nTIBC                                                    438                    ug/dL            250 - 450\nTransferrin Saturation                         6.4            E2%               20-50\nVITAMINS\nTEST NAME                                                       RESULT                         UNIT                      BIOLOGICAL REF. INTERVAL\nVilaminD, 2508. 0 gn  Loom aide a\nVitamin B12                                 412                    pg/mL            200 - 900\n*** End of synthetic report **\n\n=== second reading ===\nSAMPLE DIAGNOSTICS LAB                                                  Report date: 12:Nov-2026     iN\nFictional laboratory, for software testing only                                                                                                                                                                           3\nPatient: Asha K. (fictional) | 29 y | Female                                                                                                                                            : |\nCOMPLETE BLOOD COUNT (CBC)                                                                                                               a\nTEST NAME                       RESULT            UNIT                  BIOLOGICAL REF. INTERVAL                  - B\nHaemoglobin 96 L gal rap en   :\nTotal RBC Count   -    B   4.1             million/cumm     |    3.9-5.1        Co    |    |    ;\n Haematocrit (PCV)      12 L 9           350-450     .\nMCV          74     L 80-1000\nMCH       21.8 L pg     oo     27.0- 33.0      So\nMCHC       oo       301 L gd     |       320-30       :\nROW-CV    17.2     H %     ns-us   .\nTotal WBC Count 7400         umm 4000-11000      oo\n\"Platelet Count    398000  /cumm    |     150000 - 450000    |    oo\n    IRON STUDIES                                                                    |\nTEST NAME                                                                      RESULT                         UNIT                      BIOLOGICAL REF. INTERVAL\n|    SeumFertn 70 L ngmi aig   |\n~~ Seumlon     oo      28       L ug/L     40 - 150        oo     i     |\nTBC    EE      438 ug    250 - 450   So\n    Transferrin Saturation    oo    6.4      L %   20-50\n|    VITAMINS                                                                      |\n. :             TEST NAME                                                           RESULT                          UNIT                        BIOLOGICAL REF, INTERVAL\nRB    VieminD,250H 175 L ngml moto   :\n© Vitamin B12             #12    © pom     200 - 900        oo\nSF            ** End of synthetic report ***\n"
+    },
+    {
+      "run": 2,
+      "sample": "sample-thyroid",
+      "imageSeed": 20261208,
+      "imageSha256": "cd06f8d5780f6752e72a85461bde5ecd0765e9a4abe8499d5262e78b0b4351cf",
+      "imageBytes": 293245,
+      "elapsedMs": 2973,
+      "cacheCondition": "reused browser cache and OCR worker",
+      "outcomes": [
+        {
+          "analyte": "TSH (thyroid stimulating hormone)",
+          "expected": {
+            "value": 8.92,
+            "unit": "mIU/L"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "TSH (thyroid stimulating hormone)",
+              "value": 8.92,
+              "unit": "mIU/L",
+              "source": "TSH (Ultrasensitive)  8.92  H miUL  0.40 -4.00"
+            }
+          ]
+        },
+        {
+          "analyte": "Free T4",
+          "expected": {
+            "value": 0.74,
+            "unit": "ng/dL"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "Free T4",
+              "value": 0.74,
+              "unit": "ng/dL",
+              "source": "Free T4  0.74  L ng/dL  0.80 - 1.80"
+            }
+          ]
+        },
+        {
+          "analyte": "Free T3",
+          "expected": {
+            "value": 3.1,
+            "unit": "pg/mL"
+          },
+          "status": "refused",
+          "accepted": []
+        },
+        {
+          "analyte": "HbA1c (3-month sugar)",
+          "expected": {
+            "value": 5.9,
+            "unit": "%"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "HbA1c (3-month sugar)",
+              "value": 5.9,
+              "unit": "%",
+              "source": "HbA1c (Glycosylated Hemoglobin)  5.9  H %  40-56"
+            }
+          ]
+        },
+        {
+          "analyte": "Fasting glucose",
+          "expected": {
+            "value": 104,
+            "unit": "mg/dL"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "Fasting glucose",
+              "value": 104,
+              "unit": "mg/dL",
+              "source": "Fasting Blood Sugar  104  H mg/dL  70 - 99"
+            }
+          ]
+        },
+        {
+          "analyte": "Haemoglobin",
+          "expected": {
+            "value": 12.6,
+            "unit": "g/dL"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "Haemoglobin",
+              "value": 12.6,
+              "unit": "g/dL",
+              "source": "Haemoglobin  12.6  g/dL  12.0 - 15.0"
+            }
+          ]
+        },
+        {
+          "analyte": "MCV (red cell size)",
+          "expected": {
+            "value": 88,
+            "unit": "fL"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "MCV (red cell size)",
+              "value": 88,
+              "unit": "fL",
+              "source": "MCV  88.0  fL  80.0 - 100.0"
+            }
+          ]
+        },
+        {
+          "analyte": "Platelets",
+          "expected": {
+            "value": 262,
+            "unit": "x10^3/uL"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "Platelets",
+              "value": 262,
+              "unit": "x10^3/uL",
+              "source": "Platelet Count  262000  /cumm  150000 - 450000"
+            }
+          ]
+        },
+        {
+          "analyte": "Vitamin D (25-OH)",
+          "expected": {
+            "value": 24.1,
+            "unit": "ng/mL"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "Vitamin D (25-OH)",
+              "value": 24.1,
+              "unit": "ng/mL",
+              "source": "Vitamin D, 25-OH  24.1  L ng/mL  30 - 100"
+            }
+          ]
+        }
+      ],
+      "accepted": [
+        {
+          "analyte": "Haemoglobin",
+          "value": 12.6,
+          "unit": "g/dL",
+          "source": "Haemoglobin  12.6  g/dL  12.0 - 15.0"
+        },
+        {
+          "analyte": "MCV (red cell size)",
+          "value": 88,
+          "unit": "fL",
+          "source": "MCV  88.0  fL  80.0 - 100.0"
+        },
+        {
+          "analyte": "Platelets",
+          "value": 262,
+          "unit": "x10^3/uL",
+          "source": "Platelet Count  262000  /cumm  150000 - 450000"
+        },
+        {
+          "analyte": "TSH (thyroid stimulating hormone)",
+          "value": 8.92,
+          "unit": "mIU/L",
+          "source": "TSH (Ultrasensitive)  8.92  H miUL  0.40 -4.00"
+        },
+        {
+          "analyte": "Free T4",
+          "value": 0.74,
+          "unit": "ng/dL",
+          "source": "Free T4  0.74  L ng/dL  0.80 - 1.80"
+        },
+        {
+          "analyte": "Vitamin D (25-OH)",
+          "value": 24.1,
+          "unit": "ng/mL",
+          "source": "Vitamin D, 25-OH  24.1  L ng/mL  30 - 100"
+        },
+        {
+          "analyte": "HbA1c (3-month sugar)",
+          "value": 5.9,
+          "unit": "%",
+          "source": "HbA1c (Glycosylated Hemoglobin)  5.9  H %  40-56"
+        },
+        {
+          "analyte": "Fasting glucose",
+          "value": 104,
+          "unit": "mg/dL",
+          "source": "Fasting Blood Sugar  104  H mg/dL  70 - 99"
+        }
+      ],
+      "unconfirmed": [],
+      "refused": [
+        {
+          "analyte": "Free T3",
+          "detail": "Free T3  3:1  pg/mL  23-42: malformed number \"3:1\""
+        },
+        {
+          "analyte": "Free T3",
+          "detail": "Free T3  3.1  pg/mL  23-42  :: unrecognised or ambiguous printed interval unit \":\""
+        }
+      ],
+      "refusalDetails": [
+        "Free T3  3:1  pg/mL  23-42: malformed number \"3:1\"",
+        "Free T3  3.1  pg/mL  23-42  :: unrecognised or ambiguous printed interval unit \":\""
+      ],
+      "unexpectedAccepted": [],
+      "rawOcrText": "SAMPLE DIAGNOSTICS LAB                                                 iid\nFictional laboratory, for software testing only\nPatient: Meera S. (fictional) | 36 y | Female\nTHYROID PROFILE\nTEST NAME     :             Mee RESULT  SASS INIT: ee 2) BIOLOGICAL REF. INTERVAL 0 ois PERNT\nTSH (Ultrasensitive)                          8.92            H miUL           0.40 -4.00\nFree T4                                        0.74           L ng/dL           0.80 - 1.80\nFree T3                                             3:1                     pg/mL           23-42\nDIABETES SCREEN\nTEGT NAME         Here       |        oe oo GREOURL WR s WIT RT ~ DIOLOGICAL REF. INTERVAL Sti 8 is\nHbA1c (Glycosylated Hemoglobin)                        5.9         H %            40-56\nFasting Blood Sugar                                        104        H mg/dL      70 - 99\nBASIC BLOOD COUNT\nTEDL NAME      — PT eh TUNG EE SIOLOGICAL REF INTERVAL © oi a an\nHaemoglobin                     12.6                     g/dL              12.0 - 15.0\nMCV                                  88.0                        fL                   80.0 - 100.0\nPlatelet Count                        262000                     /cumm              150000 - 450000\nVITAMINS\nTESTNAME asic i RROTE CL UNRE CE OR Be DEMIR a\nVitamin D, 25-OH                       24.1            L ng/mL          30 - 100\n*** End of synthetic report ***\n\n=== second reading ===\nSAMPLE DIAGNOSTICS LAB                                                    emmOoe\nFictional laboratory, for software testing only                                                                                                                                                                                      x\nPatient: Meera S. (fictional) | 36 y | Female                                                                                                                                        :\nTHYROID PROFILE                                                                                                                                    -\n              TEST NAME                                                                     RESULT                          UNIT                        BIOLOGICAL REF. INTERVAL                                                      ’\nTSH (Ultrasensitive)                               8.92              H miuL             0.40-4.00                                                      .\nFree T4                                             0.74            L  ng/dL            0.80 - 1.80                                                B\nFree T3                                                    3.1                        pg/mL             23-42                                                           :\nDIABETES SCREEN\nTEST NAME                                                                            RESULT                UNIT              BIOLOGICAL REF. INTERVAL                             Co\n|         HbA1c¢ (Glycosylated Hemoglobin)                          59          H %             40-56\nFasting Blood Sugar                                            104         H mg/dL       70 - 99\nBASIC BLOOD COUNT                                                                                                                             i\n|             TEST NAME                                                 RESULT                                    UNIT                            BIOLOGICAL REF. INTERVAL                                                            |\n         Haemoglobin                         12.6                         g/dL                 12.0 - 15.0                                                    |\nMCV                                 88.0                       iL                  80.0 - 100.0                                              |\n|         Platelet Count                         262000                      /cumm              150000 - 450000\n:         VITAMINS\n              TEST NAME                                                              RESULT                           UNIT                         BIOLOGICAL REF. INTERVAL\n.        Vitamin D, 25-OH                        24.1            L ng/mL           30-100                                                 |\n  :            *** End of synthetic report ***                                                                                                                                                                                                                           n\n"
+    },
+    {
+      "run": 2,
+      "sample": "sample-metabolic",
+      "imageSeed": 20261209,
+      "imageSha256": "13d1afa96e20714ac91d24dd2a705513d3578a7811ff4e419f54153ae04c085e",
+      "imageBytes": 310705,
+      "elapsedMs": 3545,
+      "cacheCondition": "reused browser cache and OCR worker",
+      "outcomes": [
+        {
+          "analyte": "Total cholesterol",
+          "expected": {
+            "value": 226,
+            "unit": "mg/dL"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "Total cholesterol",
+              "value": 226,
+              "unit": "mg/dL",
+              "source": "Total Cholesterol  226  H mg/dL  < 200"
+            }
+          ]
+        },
+        {
+          "analyte": "LDL cholesterol (“bad”)",
+          "expected": {
+            "value": 142,
+            "unit": "mg/dL"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "LDL cholesterol (“bad”)",
+              "value": 142,
+              "unit": "mg/dL",
+              "source": "LDL Cholesterol  142  H mg/dL  <130"
+            }
+          ]
+        },
+        {
+          "analyte": "HDL cholesterol (“good”)",
+          "expected": {
+            "value": 38,
+            "unit": "mg/dL"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "HDL cholesterol (“good”)",
+              "value": 38,
+              "unit": "mg/dL",
+              "source": "HDL Cholesterol  38  L mg/dL  > 50"
+            }
+          ]
+        },
+        {
+          "analyte": "Triglycerides",
+          "expected": {
+            "value": 212,
+            "unit": "mg/dL"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "Triglycerides",
+              "value": 212,
+              "unit": "mg/dL",
+              "source": "Triglycerides  212  H mg/dL  <150"
+            }
+          ]
+        },
+        {
+          "analyte": "HbA1c (3-month sugar)",
+          "expected": {
+            "value": 6.1,
+            "unit": "%"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "HbA1c (3-month sugar)",
+              "value": 6.1,
+              "unit": "%",
+              "source": "HbA1c  6.1  H %  40-56"
+            }
+          ]
+        },
+        {
+          "analyte": "Fasting glucose",
+          "expected": {
+            "value": 112,
+            "unit": "mg/dL"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "Fasting glucose",
+              "value": 112,
+              "unit": "mg/dL",
+              "source": "Fasting Blood Sugar  112  H mg/dL  70 - 99"
+            }
+          ]
+        },
+        {
+          "analyte": "Vitamin B12",
+          "expected": {
+            "value": 176,
+            "unit": "pg/mL"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "Vitamin B12",
+              "value": 176,
+              "unit": "pg/mL",
+              "source": "Vitamin B12  176  L pg/mL  200 - 900"
+            }
+          ]
+        },
+        {
+          "analyte": "Vitamin D (25-OH)",
+          "expected": {
+            "value": 33,
+            "unit": "ng/mL"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "Vitamin D (25-OH)",
+              "value": 33,
+              "unit": "ng/mL",
+              "source": "Vitamin D, 25-OH  33.0  ng/mL  30 - 100"
+            }
+          ]
+        },
+        {
+          "analyte": "Haemoglobin",
+          "expected": {
+            "value": 11.4,
+            "unit": "g/dL"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "Haemoglobin",
+              "value": 11.4,
+              "unit": "g/dL",
+              "source": "Haemoglobin  11.4  L g/dL  12.0 - 15.0"
+            }
+          ]
+        },
+        {
+          "analyte": "MCV (red cell size)",
+          "expected": {
+            "value": 102.5,
+            "unit": "fL"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "MCV (red cell size)",
+              "value": 102.5,
+              "unit": "fL",
+              "source": "MCV  102.5  H fL  80.0 - 100.0"
+            }
+          ]
+        },
+        {
+          "analyte": "RDW (size variation)",
+          "expected": {
+            "value": 14.1,
+            "unit": "%"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "RDW (size variation)",
+              "value": 14.1,
+              "unit": "%",
+              "source": "RDW-CV  14.1  %  115-145"
+            }
+          ]
+        }
+      ],
+      "accepted": [
+        {
+          "analyte": "Haemoglobin",
+          "value": 11.4,
+          "unit": "g/dL",
+          "source": "Haemoglobin  11.4  L g/dL  12.0 - 15.0"
+        },
+        {
+          "analyte": "MCV (red cell size)",
+          "value": 102.5,
+          "unit": "fL",
+          "source": "MCV  102.5  H fL  80.0 - 100.0"
+        },
+        {
+          "analyte": "RDW (size variation)",
+          "value": 14.1,
+          "unit": "%",
+          "source": "RDW-CV  14.1  %  115-145"
+        },
+        {
+          "analyte": "Vitamin B12",
+          "value": 176,
+          "unit": "pg/mL",
+          "source": "Vitamin B12  176  L pg/mL  200 - 900"
+        },
+        {
+          "analyte": "Vitamin D (25-OH)",
+          "value": 33,
+          "unit": "ng/mL",
+          "source": "Vitamin D, 25-OH  33.0  ng/mL  30 - 100"
+        },
+        {
+          "analyte": "HbA1c (3-month sugar)",
+          "value": 6.1,
+          "unit": "%",
+          "source": "HbA1c  6.1  H %  40-56"
+        },
+        {
+          "analyte": "Fasting glucose",
+          "value": 112,
+          "unit": "mg/dL",
+          "source": "Fasting Blood Sugar  112  H mg/dL  70 - 99"
+        },
+        {
+          "analyte": "Total cholesterol",
+          "value": 226,
+          "unit": "mg/dL",
+          "source": "Total Cholesterol  226  H mg/dL  < 200"
+        },
+        {
+          "analyte": "LDL cholesterol (“bad”)",
+          "value": 142,
+          "unit": "mg/dL",
+          "source": "LDL Cholesterol  142  H mg/dL  <130"
+        },
+        {
+          "analyte": "HDL cholesterol (“good”)",
+          "value": 38,
+          "unit": "mg/dL",
+          "source": "HDL Cholesterol  38  L mg/dL  > 50"
+        },
+        {
+          "analyte": "Triglycerides",
+          "value": 212,
+          "unit": "mg/dL",
+          "source": "Triglycerides  212  H mg/dL  <150"
+        }
+      ],
+      "unconfirmed": [],
+      "refused": [],
+      "refusalDetails": [],
+      "unexpectedAccepted": [],
+      "rawOcrText": "SAMPLE DIAGNOSTICS LAB                                                  sgt\nFictional laboratory, for software testing only\nPatient: Kavya R. (fictional) | 42 y | Female\nLIPID PROFILE\nTEST NAME _                 ——— wr ccloccunsamva EE\nTotal Cholesterol                  226          H mg/dL        < 200\nLDL Cholesterol                     142           H mg/dL         <130\nHDL Cholesterol                        38              L mg/dL           > 50\nTriglycerides                      212          H mg/dL        <150\nDIABETES SCREEN\nTEST NAME Su st iain    ;   Lo RESULEC Gin SNE _ BIOLOGICAL REF. INTERVAL RT\nHbA1c                                           6.1              H %                40-56\nFasting Blood Sugar                        112            H mg/dL          70 - 99\nVITAMINS\nLET NAME      RE et SNe PIOLOCICAL REDINTERVAL: fi» ol i mee\nVitamin B12                               176             L pg/mL           200 - 900\nVitamin D, 25-OH                       33.0                 ng/mL          30 - 100\nBLOOD COUNT\nTOTNANE ca ee LMT ~~ PIOLOGIGALRERMNIERVAL “tii        hs!\nHaemoglobin                  11.4           L g/dL        12.0 - 15.0\nMCV                             102.5           H fL            80.0 - 100.0\nRDW-CV                            14.1                    %             115-145\n*** End of synthetic report ***\n\n=== second reading ===\nSAMPLE DIAGNOSTICS LAB                                                                                     Report date: 21-Oct-2026        Nn\nFictional laboratory, for software testing only                                                                                                                                                                                                   :\nPatient: Kavya R. (fictional) | 42 y | Female                                                                                                                             a |\nLIPID PROFILE                                                                                                                  :\nTEST NAME                                                            RESULT                            UNIT                         BIOLOGICAL REF. INTERVAL                                                             |\n|          Total Cholesterol                             226                H mg/dL              < 200                                                                -\nLDL Cholesterol                               142                H mg/dL              <130                                                                .\nHDL Cholesterol                           38                L mg/dL            > 50                                                            h\nTriglycerides                                    212                H mg/dL              < 150                                                                  E\n|         DIABETES SCREEN                                                                                                                                         -\n|             TEST NAME                                                                      RESULT                          UNIT                       BIOLOGICAL REF. INTERVAL                                                      :\nHbA1c                                                   6.1                H %                   4.0-5.6                                                        N\nFasting Blood Sugar                           112             H mg/dL           70-99                                                   |\n|          VITAMINS                                                                                                                                                                     |\n            TEST NAME                                                        RESULT                         UNIT                       BIOLOGICAL REF. INTERVAL                                                     |\nE       Vitamin B12                             176            L pg/mL          200 - 900\n|       Vitamin D, 25-OH                      33.0                ng/mL          30-100                                            |\n)         BLOOD COUNT                                                                                                                                         |\n:           TEST NAME                                           RESULT                          UNIT                 BIOLOGICAL REF. INTERVAL\n5        Haemoglobin                          11.4                L g/dL            12.0- 15.0                                                         |\n         MCV                                       102.5              H fL               80.0 - 100.0                                                          |\n RDW-CV                                 14.1                       %               115-145                                                           |\n .             *** End of synthetic report ***\n"
+    },
+    {
+      "run": 2,
+      "sample": "synthetic-ft3-2-9",
+      "imageSeed": 20261210,
+      "imageSha256": "7e9b105f060c879f951b95db8eea450c85ac1869803bd1691cbd2095e5ccf9ab",
+      "imageBytes": 107528,
+      "elapsedMs": 1316,
+      "cacheCondition": "reused browser cache and OCR worker",
+      "outcomes": [
+        {
+          "analyte": "Free T3",
+          "expected": {
+            "value": 2.9,
+            "unit": "pg/mL"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "Free T3",
+              "value": 2.9,
+              "unit": "pg/mL",
+              "source": "Free T3  2.9  pg/mL  2.3-4.2"
+            }
+          ]
+        }
+      ],
+      "accepted": [
+        {
+          "analyte": "Free T3",
+          "value": 2.9,
+          "unit": "pg/mL",
+          "source": "Free T3  2.9  pg/mL  2.3-4.2"
+        }
+      ],
+      "unconfirmed": [],
+      "refused": [],
+      "refusalDetails": [],
+      "unexpectedAccepted": [],
+      "rawOcrText": "SYNTHETIC OCR CHECK - NOT A PATIENT REPORT\n\nTest                  Result      Unit      Reference\n\nFree T3                           2.9           pg/mL          2.3-4.2\nInvented value for decimal-reading regression testing only.\n\n=== second reading ===\nSYNTHETIC OCR CHECK - NOT A PATIENT REPORT                             B\nTest                              Result          Unit          Reference\nFree T3                              2.9            pg/mL           2.3-4.2\nInvented value for decimal-reading regression testing only.\n"
+    },
+    {
+      "run": 3,
+      "sample": "sample-iron",
+      "imageSeed": 20261211,
+      "imageSha256": "901343cea6e9a8dfa413ba23bdc9656e9c0a830197c7bb9e557bc19f3614c9a2",
+      "imageBytes": 339510,
+      "elapsedMs": 3572,
+      "cacheCondition": "reused browser cache and OCR worker",
+      "outcomes": [
+        {
+          "analyte": "Haemoglobin",
+          "expected": {
+            "value": 9.6,
+            "unit": "g/dL"
+          },
+          "status": "refused",
+          "accepted": []
+        },
+        {
+          "analyte": "RBC count (red cells)",
+          "expected": {
+            "value": 4.1,
+            "unit": "million/uL"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "RBC count (red cells)",
+              "value": 4.1,
+              "unit": "million/uL",
+              "source": "Total RBC Count  4.1  million/cumm  3.9-5.1"
+            }
+          ]
+        },
+        {
+          "analyte": "Haematocrit (PCV)",
+          "expected": {
+            "value": 31.2,
+            "unit": "%"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "Haematocrit (PCV)",
+              "value": 31.2,
+              "unit": "%",
+              "source": "Haematocrit (PCV)  31.2  L%  35.0 -45.0"
+            }
+          ]
+        },
+        {
+          "analyte": "MCV (red cell size)",
+          "expected": {
+            "value": 71.4,
+            "unit": "fL"
+          },
+          "status": "refused",
+          "accepted": []
+        },
+        {
+          "analyte": "MCH",
+          "expected": {
+            "value": 21.8,
+            "unit": "pg"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "MCH",
+              "value": 21.8,
+              "unit": "pg",
+              "source": "MCH  21.8  L pg  27.0 - 33.0"
+            }
+          ]
+        },
+        {
+          "analyte": "MCHC",
+          "expected": {
+            "value": 30.1,
+            "unit": "g/dL"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "MCHC",
+              "value": 30.1,
+              "unit": "g/dL",
+              "source": "MCHC  30.1  L g/dL  32.0 - 36.0"
+            }
+          ]
+        },
+        {
+          "analyte": "RDW (size variation)",
+          "expected": {
+            "value": 17.2,
+            "unit": "%"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "RDW (size variation)",
+              "value": 17.2,
+              "unit": "%",
+              "source": "RDW-CV  17.2  H %  11.5-14.5"
+            }
+          ]
+        },
+        {
+          "analyte": "WBC count (white cells)",
+          "expected": {
+            "value": 7.4,
+            "unit": "x10^3/uL"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "WBC count (white cells)",
+              "value": 7.4,
+              "unit": "x10^3/uL",
+              "source": "Total WBC Count  7400  /cumm  4000 - 11000"
+            }
+          ]
+        },
+        {
+          "analyte": "Platelets",
+          "expected": {
+            "value": 398,
+            "unit": "x10^3/uL"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "Platelets",
+              "value": 398,
+              "unit": "x10^3/uL",
+              "source": "Platelet Count  398000  /cumm  150000 - 450000"
+            }
+          ]
+        },
+        {
+          "analyte": "Ferritin (iron stores)",
+          "expected": {
+            "value": 7,
+            "unit": "ng/mL"
+          },
+          "status": "missing",
+          "accepted": []
+        },
+        {
+          "analyte": "Serum iron",
+          "expected": {
+            "value": 28,
+            "unit": "ug/dL"
+          },
+          "status": "refused",
+          "accepted": []
+        },
+        {
+          "analyte": "TIBC",
+          "expected": {
+            "value": 438,
+            "unit": "ug/dL"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "TIBC",
+              "value": 438,
+              "unit": "ug/dL",
+              "source": "TIBC  438  ug/dL  250 - 450"
+            }
+          ]
+        },
+        {
+          "analyte": "Transferrin saturation",
+          "expected": {
+            "value": 6.4,
+            "unit": "%"
+          },
+          "status": "refused",
+          "accepted": []
+        },
+        {
+          "analyte": "Vitamin D (25-OH)",
+          "expected": {
+            "value": 17.5,
+            "unit": "ng/mL"
+          },
+          "status": "refused",
+          "accepted": []
+        },
+        {
+          "analyte": "Vitamin B12",
+          "expected": {
+            "value": 412,
+            "unit": "pg/mL"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "Vitamin B12",
+              "value": 412,
+              "unit": "pg/mL",
+              "source": "Vitamin B12  412  pg/mL  200 - 900"
+            }
+          ]
+        }
+      ],
+      "accepted": [
+        {
+          "analyte": "RBC count (red cells)",
+          "value": 4.1,
+          "unit": "million/uL",
+          "source": "Total RBC Count  4.1  million/cumm  3.9-5.1"
+        },
+        {
+          "analyte": "Haematocrit (PCV)",
+          "value": 31.2,
+          "unit": "%",
+          "source": "Haematocrit (PCV)  31.2  L%  35.0 -45.0"
+        },
+        {
+          "analyte": "MCH",
+          "value": 21.8,
+          "unit": "pg",
+          "source": "MCH  21.8  L pg  27.0 - 33.0"
+        },
+        {
+          "analyte": "MCHC",
+          "value": 30.1,
+          "unit": "g/dL",
+          "source": "MCHC  30.1  L g/dL  32.0 - 36.0"
+        },
+        {
+          "analyte": "RDW (size variation)",
+          "value": 17.2,
+          "unit": "%",
+          "source": "RDW-CV  17.2  H %  11.5-14.5"
+        },
+        {
+          "analyte": "WBC count (white cells)",
+          "value": 7.4,
+          "unit": "x10^3/uL",
+          "source": "Total WBC Count  7400  /cumm  4000 - 11000"
+        },
+        {
+          "analyte": "Platelets",
+          "value": 398,
+          "unit": "x10^3/uL",
+          "source": "Platelet Count  398000  /cumm  150000 - 450000"
+        },
+        {
+          "analyte": "TIBC",
+          "value": 438,
+          "unit": "ug/dL",
+          "source": "TIBC  438  ug/dL  250 - 450"
+        },
+        {
+          "analyte": "Vitamin B12",
+          "value": 412,
+          "unit": "pg/mL",
+          "source": "Vitamin B12  412  pg/mL  200 - 900"
+        }
+      ],
+      "unconfirmed": [],
+      "refused": [
+        {
+          "analyte": "Haemoglobin",
+          "detail": "Haemoglobin  9.6  -  L  gldL  =  a  12.0 - 15.0 CES: measurement has an ambiguous numeric continuation"
+        },
+        {
+          "analyte": "MCV (red cell size)",
+          "detail": "MCV  71.4  Lscaifls  80.0 - 100.0: unrecognised unit \"Lscaifls\""
+        },
+        {
+          "analyte": "Serum iron",
+          "detail": "Serum Iron  28  L ug/L  40 - 150: value outside plausible range (28 ug/L)"
+        },
+        {
+          "analyte": "Transferrin saturation",
+          "detail": "Transferrin Saturation  6.4  Li:%  20 - 50: unexplained result fields or additional measurements; edit the text before interpretation"
+        },
+        {
+          "analyte": "Vitamin D (25-OH)",
+          "detail": "Vitamin D,250H 0 gpers Bap Es 00 as: malformed number \",250\""
+        },
+        {
+          "analyte": "Haemoglobin",
+          "detail": "Haemoglobin 96 L gal rap ten: unexplained result fields or additional measurements; edit the text before interpretation"
+        },
+        {
+          "analyte": "Transferrin saturation",
+          "detail": ")  Transferrin Saturation  oo  6.4  L %  20-50  oo: no exact measurement at the start of the result field"
+        },
+        {
+          "analyte": "Vitamin D (25-OH)",
+          "detail": "VitaminD,250H 1725 L ngmi mo.100  -: malformed number \",250\""
+        }
+      ],
+      "refusalDetails": [
+        "Haemoglobin  9.6  -  L  gldL  =  a  12.0 - 15.0 CES: measurement has an ambiguous numeric continuation",
+        "MCV  71.4  Lscaifls  80.0 - 100.0: unrecognised unit \"Lscaifls\"",
+        "Serum Iron  28  L ug/L  40 - 150: value outside plausible range (28 ug/L)",
+        "Transferrin Saturation  6.4  Li:%  20 - 50: unexplained result fields or additional measurements; edit the text before interpretation",
+        "Vitamin D,250H 0 gpers Bap Es 00 as: malformed number \",250\"",
+        "Haemoglobin 96 L gal rap ten: unexplained result fields or additional measurements; edit the text before interpretation",
+        ")  Transferrin Saturation  oo  6.4  L %  20-50  oo: no exact measurement at the start of the result field",
+        "VitaminD,250H 1725 L ngmi mo.100  -: malformed number \",250\""
+      ],
+      "unexpectedAccepted": [],
+      "rawOcrText": "SAMPLE DIAGNOSTICS LAB                                                 Raise ane\nFictional laboratory, for software testing only\nPatient: Asha K. (fictional) | 29 y | Female\nCOMPLETE BLOOD COUNT (CBC)\nTEST NAME                                               RESULT                         UNIT                                      BIOLOGICAL REF. INTERVAL\nHaemoglobin                      |    9.6  -        |  L    gldL   =      a  12.0 - 15.0 CES\nTotal RBC Count                      4.1                     million/cumm              3.9-5.1\nHaematocrit (PCV)                     31.2               L%                               35.0 -45.0\nMCV                                  71.4             Lscaifls                           80.0 - 100.0\nMCH                                      21.8              L pg                             27.0 - 33.0\nMCHC                                    30.1              L g/dL                          32.0 - 36.0\nRDW-CV                                17.2              H %                             11.5-14.5\nTotal WBC Count                    7400                 /cumm                     4000 - 11000\nPlatelet Count                            398000                 /cumm                         150000 - 450000\nIRON STUDIES\nTEST NAME                                                              RESULT                      UNIT                   BIOLOGICAL REF. INTERVAL\nSeumFeriin ag\nSerum Iron                                28           L ug/L         40 - 150\nTIBC                                                    438                    ug/dL            250 - 450\nTransferrin Saturation                         6.4            Li:%               20 - 50\nVITAMINS\nTEST NAME                                                   RESULT                      UNIT                    BIOLOGICAL REF. INTERVAL\nVitamin D,250H 0 gpers Bap Es 00 as\nVitamin B12                                412                   pg/mL           200 - 900\n*** End of synthetic report **\n\n=== second reading ===\nSAMPLE DIAGNOSTICS LAB                                                   Sot do ates\nFictional labor. atory, for software testing only                                                                                                                                                                        -\nPatient: Asha K. (fictional) | 29 y | Female |\nCOMPLETE BLOOD COUNT (CBC)                                                                                                               :\nTEST NAME                                                    RESULT                            UNIT                                           BIOLOGICAL REF. INTERVAL                                          .\nHaemoglobin 96 L gal rap ten\n© Total RBC Count            41       milion/cumm ~~ 3.9.5.1                I\nHaematocrit (PCV) ~~ 312 | of          35.0 - 45.0       So\nMev        14     LL 800-1000      oo\nMCH      21.8     L pg 20.30\n~~ McHC    30.1    L gL     320-30   E\nRDW-CV     472      H %      oo    15-145\nTotal WBC Count 7400      umm 4000-11000\nPlatelet Count    © 398000 joumm     150000 - 450000     So\nIRON STUDIES\n             TEST NAME                                                                    RESULT                        UNIT                     BIOLOGICAL REF. INTERVAL                                                 .\n|   RY ya —   |\nSemin og    Lug    40 - 150     So     :\n© TBC    oo   |      438       ug/dL    250-450    oo\n)    Transferrin Saturation      oo   6.4    | L %  |     20-50    |    oo\n3    VITAMINS\n            TEST NAME                                                        RESULT                         UNIT                       BIOLOGICAL REF. INTERVAL\n    VitaminD,250H 1725 L ngmi mo.100    -\n\"Vitamin B12          |     412         pg/mL.     200 - 900        So\nCe Endotoymetrept\n"
+    },
+    {
+      "run": 3,
+      "sample": "sample-thyroid",
+      "imageSeed": 20261212,
+      "imageSha256": "7032c6ab195636131b917069473868c51d677ace1aabb381a701c87481cd91ac",
+      "imageBytes": 292953,
+      "elapsedMs": 2985,
+      "cacheCondition": "reused browser cache and OCR worker",
+      "outcomes": [
+        {
+          "analyte": "TSH (thyroid stimulating hormone)",
+          "expected": {
+            "value": 8.92,
+            "unit": "mIU/L"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "TSH (thyroid stimulating hormone)",
+              "value": 8.92,
+              "unit": "mIU/L",
+              "source": "TSH (Ultrasensitive)  8.92  H miu/L  0.40 - 4.00"
+            }
+          ]
+        },
+        {
+          "analyte": "Free T4",
+          "expected": {
+            "value": 0.74,
+            "unit": "ng/dL"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "Free T4",
+              "value": 0.74,
+              "unit": "ng/dL",
+              "source": "Free T4  0.74  L ng/dL  0.80 -1.80"
+            }
+          ]
+        },
+        {
+          "analyte": "Free T3",
+          "expected": {
+            "value": 3.1,
+            "unit": "pg/mL"
+          },
+          "status": "unconfirmed",
+          "accepted": []
+        },
+        {
+          "analyte": "HbA1c (3-month sugar)",
+          "expected": {
+            "value": 5.9,
+            "unit": "%"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "HbA1c (3-month sugar)",
+              "value": 5.9,
+              "unit": "%",
+              "source": "HbA1c (Glycosylated Hemoglobin)  5.9  H %  40-56"
+            }
+          ]
+        },
+        {
+          "analyte": "Fasting glucose",
+          "expected": {
+            "value": 104,
+            "unit": "mg/dL"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "Fasting glucose",
+              "value": 104,
+              "unit": "mg/dL",
+              "source": "Fasting Blood Sugar  104  H mg/dL  70 - 99"
+            }
+          ]
+        },
+        {
+          "analyte": "Haemoglobin",
+          "expected": {
+            "value": 12.6,
+            "unit": "g/dL"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "Haemoglobin",
+              "value": 12.6,
+              "unit": "g/dL",
+              "source": "Haemoglobin  12.6  g/dL  12.0 - 15.0"
+            }
+          ]
+        },
+        {
+          "analyte": "MCV (red cell size)",
+          "expected": {
+            "value": 88,
+            "unit": "fL"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "MCV (red cell size)",
+              "value": 88,
+              "unit": "fL",
+              "source": "MCV  88.0  fL  80.0 - 100.0"
+            }
+          ]
+        },
+        {
+          "analyte": "Platelets",
+          "expected": {
+            "value": 262,
+            "unit": "x10^3/uL"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "Platelets",
+              "value": 262,
+              "unit": "x10^3/uL",
+              "source": "Platelet Count  262000  /cumm  150000 - 450000"
+            }
+          ]
+        },
+        {
+          "analyte": "Vitamin D (25-OH)",
+          "expected": {
+            "value": 24.1,
+            "unit": "ng/mL"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "Vitamin D (25-OH)",
+              "value": 24.1,
+              "unit": "ng/mL",
+              "source": "Vitamin D, 25-OH  24.1  L ng/mL  30 - 100"
+            }
+          ]
+        }
+      ],
+      "accepted": [
+        {
+          "analyte": "Haemoglobin",
+          "value": 12.6,
+          "unit": "g/dL",
+          "source": "Haemoglobin  12.6  g/dL  12.0 - 15.0"
+        },
+        {
+          "analyte": "MCV (red cell size)",
+          "value": 88,
+          "unit": "fL",
+          "source": "MCV  88.0  fL  80.0 - 100.0"
+        },
+        {
+          "analyte": "Platelets",
+          "value": 262,
+          "unit": "x10^3/uL",
+          "source": "Platelet Count  262000  /cumm  150000 - 450000"
+        },
+        {
+          "analyte": "TSH (thyroid stimulating hormone)",
+          "value": 8.92,
+          "unit": "mIU/L",
+          "source": "TSH (Ultrasensitive)  8.92  H miu/L  0.40 - 4.00"
+        },
+        {
+          "analyte": "Free T4",
+          "value": 0.74,
+          "unit": "ng/dL",
+          "source": "Free T4  0.74  L ng/dL  0.80 -1.80"
+        },
+        {
+          "analyte": "Vitamin D (25-OH)",
+          "value": 24.1,
+          "unit": "ng/mL",
+          "source": "Vitamin D, 25-OH  24.1  L ng/mL  30 - 100"
+        },
+        {
+          "analyte": "HbA1c (3-month sugar)",
+          "value": 5.9,
+          "unit": "%",
+          "source": "HbA1c (Glycosylated Hemoglobin)  5.9  H %  40-56"
+        },
+        {
+          "analyte": "Fasting glucose",
+          "value": 104,
+          "unit": "mg/dL",
+          "source": "Fasting Blood Sugar  104  H mg/dL  70 - 99"
+        }
+      ],
+      "unconfirmed": [
+        "Free T3"
+      ],
+      "refused": [],
+      "refusalDetails": [],
+      "unexpectedAccepted": [],
+      "rawOcrText": "SAMPLE DIAGNOSTICS LAB                                                 bi Lie on\nFictional laboratory, for software testing only\nPatient: Meera S. (fictional) | 36 y | Female\nTHYROID PROFILE\nTEST NAME              Sn REN se UNIT BIOLOGICAL REF. WIERVAL © rete 5\nTSH (Ultrasensitive)                          8.92            H miu/L           0.40 - 4.00\nFree T4                                        0.74           L ng/dL           0.80 -1.80\nFree T3                                              3.1                     pg/mL           23-42\nDIABETES SCREEN\nIED NAME      SE       SEES ow Bh a ¢ LT HIOLOGICAL REF WIFRVAL Se ey\nHbA1c (Glycosylated Hemoglobin)                        5.9         H %            40-56\nFasting Blood Sugar                                        104        H mg/dL      70 - 99\nBASIC BLOOD COUNT\nTEDY NAME      — RRR Soi TUNE ee SOIOGICALRER MTERVAL 2 0s TE\nHaemoglobin                     12.6                     g/dL              12.0 - 15.0\nMCV                                88.0                      fL                  80.0 - 100.0\nPlatelet Count                        262000                     /cumm              150000 - 450000\nVITAMINS\nTEQTNAME oh mii  ooo REBURE ca FC ee BIOLOGICAL REF. INTERVAL\nVitamin D, 25-OH                     24.1          L ng/mL         30 - 100\n*** End of synthetic report ***\n\n=== second reading ===\nSAMPLE DIAGNOSTICS LAB                                                    Report date: 03-Nov-2026     :\nFictional laboratory, for software testing only                                                                                                                                                                                   Lo\nPatient: Meera S. (fictional) | 36 y | Female\nTHYROID PROFILE                                                                                                                                    :\nTEST NAME                                                                  RESULT                         UNIT                      BIOLOGICAL REF. INTERVAL                                                    =\nTSH (Ultrasensitive)                               8.92              H miuiL             0.40-4.00                                                      |\nFree T4                                           0.74            L ng/dL            0.80-1.80                                              :\n|         Free T3                                                 3.1                       pg/mL            23-42                                                        :\nDIABETES SCREEN\nTEST NAME                                                                                                  RESULT                     UNIT                 BIOLOGICAL REF. INTERVAL                                      i\nHbA1c (Glycosylated Hemoglobin)                          59          H %             40-56                                       |\nFasting Blood Sugar                                         104         H mg/dL 70-99                                     i\nBASIC BLOOD COUNT                                                                                                                            |\n|              TEST NAME                                                   RESULT                                     UNIT                             BIOLOGICAL REF. INTERVAL                                                                :\nRa         Haemoglobin                         12.6                         g/dL                 12.0- 15.0                                                    |\n|         MCV                                   88.0                        fl                   80.0 - 100.0                                                 .\nPlatelet Count                       262000                    /cumm             150000 - 450000                                           |\ni}         VITAMINS                                                                                                                                                      -\n’              TEST NAME                                                              RESULT                            UNIT                         BIOLOGICAL REF. INTERVAL                                                          |\n3       Vitamin D, 25-OH                      24.1           L ng/mL          30 - 100                                            |\nB             *** End of synthetic report ***\n"
+    },
+    {
+      "run": 3,
+      "sample": "sample-metabolic",
+      "imageSeed": 20261213,
+      "imageSha256": "5a3c78c89bd414d03e824bed9d2196c710b0138c397b1385aed26d70093c1ae1",
+      "imageBytes": 311231,
+      "elapsedMs": 2909,
+      "cacheCondition": "reused browser cache and OCR worker",
+      "outcomes": [
+        {
+          "analyte": "Total cholesterol",
+          "expected": {
+            "value": 226,
+            "unit": "mg/dL"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "Total cholesterol",
+              "value": 226,
+              "unit": "mg/dL",
+              "source": "Total Cholesterol  226  H mg/dL  < 200"
+            }
+          ]
+        },
+        {
+          "analyte": "LDL cholesterol (“bad”)",
+          "expected": {
+            "value": 142,
+            "unit": "mg/dL"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "LDL cholesterol (“bad”)",
+              "value": 142,
+              "unit": "mg/dL",
+              "source": "LDL Cholesterol  142  H mg/dL  <130"
+            }
+          ]
+        },
+        {
+          "analyte": "HDL cholesterol (“good”)",
+          "expected": {
+            "value": 38,
+            "unit": "mg/dL"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "HDL cholesterol (“good”)",
+              "value": 38,
+              "unit": "mg/dL",
+              "source": "HDL Cholesterol  38  L mg/dL  > 50"
+            }
+          ]
+        },
+        {
+          "analyte": "Triglycerides",
+          "expected": {
+            "value": 212,
+            "unit": "mg/dL"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "Triglycerides",
+              "value": 212,
+              "unit": "mg/dL",
+              "source": "Triglycerides  212  H mg/dL  < 1580"
+            }
+          ]
+        },
+        {
+          "analyte": "HbA1c (3-month sugar)",
+          "expected": {
+            "value": 6.1,
+            "unit": "%"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "HbA1c (3-month sugar)",
+              "value": 6.1,
+              "unit": "%",
+              "source": "HbA1c  6.1  H %  40-56"
+            }
+          ]
+        },
+        {
+          "analyte": "Fasting glucose",
+          "expected": {
+            "value": 112,
+            "unit": "mg/dL"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "Fasting glucose",
+              "value": 112,
+              "unit": "mg/dL",
+              "source": "Fasting Blood Sugar  112  H mg/dL  70 - 99"
+            }
+          ]
+        },
+        {
+          "analyte": "Vitamin B12",
+          "expected": {
+            "value": 176,
+            "unit": "pg/mL"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "Vitamin B12",
+              "value": 176,
+              "unit": "pg/mL",
+              "source": "Vitamin B12  176  L pg/mL  200 - 900"
+            }
+          ]
+        },
+        {
+          "analyte": "Vitamin D (25-OH)",
+          "expected": {
+            "value": 33,
+            "unit": "ng/mL"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "Vitamin D (25-OH)",
+              "value": 33,
+              "unit": "ng/mL",
+              "source": "Vitamin D, 25-OH  33.0  ng/mL  30 - 100"
+            }
+          ]
+        },
+        {
+          "analyte": "Haemoglobin",
+          "expected": {
+            "value": 11.4,
+            "unit": "g/dL"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "Haemoglobin",
+              "value": 11.4,
+              "unit": "g/dL",
+              "source": "Haemoglobin  11.4  L g/dL  12.0 - 15.0"
+            }
+          ]
+        },
+        {
+          "analyte": "MCV (red cell size)",
+          "expected": {
+            "value": 102.5,
+            "unit": "fL"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "MCV (red cell size)",
+              "value": 102.5,
+              "unit": "fL",
+              "source": "MCV  102.5  H fL  80.0 - 100.0"
+            }
+          ]
+        },
+        {
+          "analyte": "RDW (size variation)",
+          "expected": {
+            "value": 14.1,
+            "unit": "%"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "RDW (size variation)",
+              "value": 14.1,
+              "unit": "%",
+              "source": "RDW-CV  14.1  %  11.5-14.5"
+            }
+          ]
+        }
+      ],
+      "accepted": [
+        {
+          "analyte": "Haemoglobin",
+          "value": 11.4,
+          "unit": "g/dL",
+          "source": "Haemoglobin  11.4  L g/dL  12.0 - 15.0"
+        },
+        {
+          "analyte": "MCV (red cell size)",
+          "value": 102.5,
+          "unit": "fL",
+          "source": "MCV  102.5  H fL  80.0 - 100.0"
+        },
+        {
+          "analyte": "RDW (size variation)",
+          "value": 14.1,
+          "unit": "%",
+          "source": "RDW-CV  14.1  %  11.5-14.5"
+        },
+        {
+          "analyte": "Vitamin B12",
+          "value": 176,
+          "unit": "pg/mL",
+          "source": "Vitamin B12  176  L pg/mL  200 - 900"
+        },
+        {
+          "analyte": "Vitamin D (25-OH)",
+          "value": 33,
+          "unit": "ng/mL",
+          "source": "Vitamin D, 25-OH  33.0  ng/mL  30 - 100"
+        },
+        {
+          "analyte": "HbA1c (3-month sugar)",
+          "value": 6.1,
+          "unit": "%",
+          "source": "HbA1c  6.1  H %  40-56"
+        },
+        {
+          "analyte": "Fasting glucose",
+          "value": 112,
+          "unit": "mg/dL",
+          "source": "Fasting Blood Sugar  112  H mg/dL  70 - 99"
+        },
+        {
+          "analyte": "Total cholesterol",
+          "value": 226,
+          "unit": "mg/dL",
+          "source": "Total Cholesterol  226  H mg/dL  < 200"
+        },
+        {
+          "analyte": "LDL cholesterol (“bad”)",
+          "value": 142,
+          "unit": "mg/dL",
+          "source": "LDL Cholesterol  142  H mg/dL  <130"
+        },
+        {
+          "analyte": "HDL cholesterol (“good”)",
+          "value": 38,
+          "unit": "mg/dL",
+          "source": "HDL Cholesterol  38  L mg/dL  > 50"
+        },
+        {
+          "analyte": "Triglycerides",
+          "value": 212,
+          "unit": "mg/dL",
+          "source": "Triglycerides  212  H mg/dL  < 1580"
+        }
+      ],
+      "unconfirmed": [],
+      "refused": [],
+      "refusalDetails": [],
+      "unexpectedAccepted": [],
+      "rawOcrText": "SAMPLE DIAGNOSTICS LAB                                                  beni iint oo\nFictional laboratory, for software testing only\nPatient: Kavya R. (fictional) | 42 y | Female\nLIPID PROFILE\nTEST NAME    RESULT           UNIT  Be   Fe BIOLOGICAL REF. INTERVAL eT APE aE\nTotal Cholesterol                     226           H mg/dL          < 200\nLDL Cholesterol                     142           H mg/dL         <130\nHDL Cholesterol                        38              L mg/dL           > 50\nTriglycerides                         212           H mg/dL          < 1580\nDIABETES SCREEN\nAE RENAE         Sn Eig hen      PERMIT cio a  RECT REE WIERVAL SiG a\nHbA1c                                          6.1             H %               40-56\nFasting Blood Sugar                        112            H mg/dL          70 - 99\nVITAMINS\nSrl AME        oe EM BIOLOGICAL REF. INTERVAL        Be Ail,\nVitamin B12                               176             L pg/mL           200 - 900\nVitamin D, 25-OH                       33.0                 ng/mL          30 - 100\nBLOOD COUNT\nTEOTNAME ©» ul Sal LR PNT BIOLOGICALRERWFERVAL =                Al ls\nHaemoglobin                         11.4               L g/dL           12.0 - 15.0\nMCV                                 102.5            H fL             80.0 - 100.0\nRDW-CV                            14.1                    %             11.5-14.5\n*** End of synthetic report ***\n\n=== second reading ===\nSAMPLE DIAGNOSTICS LAB                                                                                 Report date: 21-Oct-2026        i\nFictional laboratory, for software testing only                                                                                                                                                                                            wo\nPatient: Kavya R. (fictional) | 42 y | Female                                                                                                                                          a\nLIPID PROFILE                                                                                                                                         :\nTEST NAME                                                            RESULT                            UNIT                         BIOLOGICAL REF. INTERVAL                                                             )\nTotal Cholesterol                             226                H mg/dL              < 200                                                                -\nLDL Cholesterol                          142             H mg/dL           <130                                                     Lo\nHDL Cholesterol                           38                L mg/dL            > 50\nTriglycerides                          212            H mg/dL          < 150                                               i\nDIABETES SCREEN                                                                                                                                         |\nTEST NAME                                                                   RESULT                         UNIT                       BIOLOGICAL REF. INTERVAL\nHbA1c                                              6.1              H %                 40-56\n|         Fasting Blood Sugar                           112             H mg/dL           70-99\nVITAMINS                                                                                                                                                             |\n               TEST NAME                                                              RESULT                            UNIT                         BIOLOGICAL REF. INTERVAL                                                          E\n|       Vitamin B12                             176            L pg/mL          200 - 900                                            |\n:       Vitamin D, 25-OH                        33.0                  ng/mL           30 - 100                                                 oo\nBLOOD COUNT\n             TEST NAME                                                RESULT                             UNIT                   BIOLOGICAL REF. INTERVAL\n|         Haemoglobin                          1.4                L g/dL            12.0 - 15.0\nMev                                        102.5               H fL                80.0 - 100.0                                                            |\n~~ RDW-CV                               14.1                      %               11.5- 14.5\n             *** End of synthetic report ***                                                                                                                                                                                                                                               |\n"
+    },
+    {
+      "run": 3,
+      "sample": "synthetic-ft3-2-9",
+      "imageSeed": 20261214,
+      "imageSha256": "c80e64f37227bc9ace5c96aa6f8b5d06c16da4379b0026585437823b6dcc869d",
+      "imageBytes": 107460,
+      "elapsedMs": 1318,
+      "cacheCondition": "reused browser cache and OCR worker",
+      "outcomes": [
+        {
+          "analyte": "Free T3",
+          "expected": {
+            "value": 2.9,
+            "unit": "pg/mL"
+          },
+          "status": "exact",
+          "accepted": [
+            {
+              "analyte": "Free T3",
+              "value": 2.9,
+              "unit": "pg/mL",
+              "source": "Free T3  2.9  pg/mL  23-42"
+            }
+          ]
+        }
+      ],
+      "accepted": [
+        {
+          "analyte": "Free T3",
+          "value": 2.9,
+          "unit": "pg/mL",
+          "source": "Free T3  2.9  pg/mL  23-42"
+        }
+      ],
+      "unconfirmed": [],
+      "refused": [],
+      "refusalDetails": [],
+      "unexpectedAccepted": [],
+      "rawOcrText": "SYNTHETIC OCR CHECK - NOT A PATIENT REPORT\n\nTest                  Result      Unit      Reference\n\nFree T3                            ZY           pg/mL          23-42\nInvented value for decimal-reading regression testing only.\n\n=== second reading ===\nSYNTHETIC OCR CHECK - NOT A PATIENT REPORT                             : |\n\nTest            Result    Unit    Reference                            |\n\nFree T3                              2.9            pg/mL           23-42               |\n~ Invented value for decimal-reading regression testing only.                                                                 }\n"
+    }
+  ],
+  "errors": [],
+  "servedJavascript": [
+    {
+      "url": "http://localhost:4173/assets/index-DeEeJ8uq.js",
+      "sha256": "48fb78504df5f322ae457188534c625f2ad58022dba613907d8fd0a988a0cd33"
+    },
+    {
+      "url": "http://localhost:4173/assets/rolldown-runtime-CjsWsgF0.js",
+      "sha256": "3524577bc71b44294b92f5d0f4183e0020af75ccac75ceae0dfd4a2b43f054e1"
+    },
+    {
+      "url": "http://localhost:4173/assets/ocr-VoKZN_Kh.js",
+      "sha256": "246e6e7f3981122a2f4ff3180c057ef3aae70329ac9aba5d9e80c0fef39e886d"
+    },
+    {
+      "url": "http://localhost:4173/tesseract/worker.min.js",
+      "sha256": "576b7df7e3393e137e51849357c9adb53fe7ac1bb69bfa06cf3d61520f182c6d"
+    }
+  ],
+  "summary": {
+    "expected": 108,
+    "exact": 82,
+    "wrong": 1,
+    "missing": 4,
+    "refused": 19,
+    "unconfirmed": 2,
+    "unexpectedAccepted": 0
+  },
+  "completed": true,
+  "finishedAt": "2026-12-04T06:34:25.730Z"
+}
