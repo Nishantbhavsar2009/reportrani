@@ -373,3 +373,18 @@ test('REVIEW5: non-fasting glucose and active B12 stay unassessed through the ed
   assert.equal(h.document.querySelectorAll('.rw').length, 1);
   assert.ok(h.document.querySelectorAll('.pat h3').map((x) => x.textContent).includes('Blood sugar in the diabetes range'));
 });
+
+test('4 Dec: urine and CSF results stay unassessed and cannot create an iron or sugar pattern', async () => {
+  const h = await mainHarness({ recognise: async () => 'Haemoglobin 9.6 g/dL' });
+  await h.upload();
+  const text = 'Haemoglobin 9.6 g/dL\nUrine ferritin 7 ng/mL\nCSF Glucose Fasting 140 mg/dL';
+  h.$('ocrText').value = text;
+  await h.$('reBtn').click();
+  const shown = visibleText(h);
+  assert.equal(h.document.querySelectorAll('.rw').length, 1);
+  const pats = h.document.querySelectorAll('.pat h3').map((x) => x.textContent);
+  assert.ok(!pats.some((t) => /low iron|sugar/i.test(t)), pats.join(' | '));
+  assert.match(shown, /Lines recognised but NOT used/);
+  assert.ok(shown.includes('Urine ferritin 7 ng/mL') && shown.includes('CSF Glucose Fasting 140 mg/dL'));
+  assert.match(shown, /not a blood sample/);
+});

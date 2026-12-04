@@ -92,3 +92,16 @@ test('semantic similarity cannot restore a refused glucose or active-B12 identit
     assert.equal(r.rejected.length, 1, line);
   }
 });
+
+test('semantic similarity cannot restore a urine or body-fluid result as a blood test', async () => {
+  const m = await modelHarness();
+  m.catalog.resolve(); await m.loadModel();
+  const lines = ['Urine Iron Stores Protein 10 ng/mL', 'CSF sugar 60 mg/dL', 'Pleural fluid haem 9 g/dL'];
+  const built = await m.buildMatcher(lines.join('\n'));
+  assert.equal(built.matchedLines.length, 0);
+  for (const line of lines) {
+    const r = parseReport(line, { matcher: built.matcher });
+    assert.deepEqual(r.items, [], line);
+    assert.equal(r.rejected.length, 1, line);
+  }
+});

@@ -73,12 +73,17 @@ const NOT_GLUCOSE_TEST = /glucose[-\s]*6[-\s]*p|g6pd|glyc(?:o)?(?:sylated|ated)|
 // Active B12 (holotranscobalamin, "HoloTC") is a different assay from total vitamin B12, with its own lab-specific
 // interval. ReportRani has no cited range for it, so it is refused rather than judged against total-B12 bands.
 const ACTIVE_B12 = /\bactive\s*(?:vit(?:amin)?\.?\s*)?b[-\s]?12\b|\bb[-\s]?12\s*[-,(]?\s*active\b|holo[-\s]*(?:tc\b|trans[-\s]*cobalamin)|\btrans[-\s]*cobalamin|\bholotc\b/i;
+// Every ReportRani range is for blood (serum, plasma or whole blood). The same test measured in urine, CSF or another
+// body fluid is a different test with different ranges ("CSF Glucose Fasting", "Urine ferritin"), so it is refused.
+const NOT_BLOOD = /\b(?:urine|urinary|csf|cerebro[-\s]*spinal|pleural|ascitic|ascites|peritoneal|synovial|pericardial|amniotic|stool|faecal|fecal|sweat|saliva|salivary|sputum|semen|fluid)\b/i;
+export const REFUSE_NOT_BLOOD = 'this result is not a blood sample (urine, CSF or another body fluid). ReportRani\'s ranges are only for blood (serum, plasma or whole blood), so it is not interpreted. Compare with the range printed by your lab and ask your doctor';
 export const REFUSE_NOT_FASTING = 'this glucose result is not stated to be a fasting test (non-fasting, random, post-meal or unspecified). Fasting-glucose cut-offs only apply to a fasting sample, and ReportRani has no rule for other glucose tests, so no prediabetes or diabetes label is given. Ask your doctor, or compare with the range printed by your lab';
 export const REFUSE_ACTIVE_B12 = 'active vitamin B12 (holotranscobalamin) is a different test from total vitamin B12, and ReportRani has no cited range for it, so it is not interpreted. Compare with the range printed by your lab and ask your doctor';
 
 function identityRefusal(line, best) {
   const id = best?.a.id;
   const hasDigit = /\d/.test(line.replace(/\bb[-\s]?12\b|\bt[34]\b|\bg6pd\b|glucose[-\s]*6[-\s]*p/gi, ''));
+  if ((best || hasDigit) && NOT_BLOOD.test(line)) return REFUSE_NOT_BLOOD;
   if ((id === 'b12' || (!best && hasDigit)) && ACTIVE_B12.test(line)) return REFUSE_ACTIVE_B12;
   if (id === 'fbs' && NOT_FASTING.test(line)) return REFUSE_NOT_FASTING;
   if (!best && hasDigit && GLUCOSE_WORD.test(line) && !NOT_GLUCOSE_TEST.test(line)) return REFUSE_NOT_FASTING;
