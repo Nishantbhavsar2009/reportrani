@@ -40,6 +40,20 @@ for (const [name, vp] of [['desktop', { width: 1280, height: 860 }], ['mobile', 
   }), `${name}: values/source comparison precedes pattern, followed immediately by first question`);
   const order = await p.$$eval('#results > .card h2', (hs) => hs.map((h) => h.textContent.trim()));
   ok(order.findIndex((t) => t.startsWith('Patterns')) < order.findIndex((t) => t.startsWith('All values')), `${name}: patterns come before the full value list`);
+  // The focused results heading (and the "jump to questions" target) must not sit under the sticky header (WCAG 2.4.11).
+  const clearOfHeader = async (sel) => {
+    // Wait for smooth scrolling to settle (scroll position unchanged for 400 ms), then measure.
+    for (let last = -1, i = 0; i < 40; i++) { const y = await p.evaluate(() => window.scrollY); if (y === last) break; last = y; await p.waitForTimeout(400); }
+    return p.evaluate((sel) => {
+      const bar = document.querySelector('.top');
+      const covered = getComputedStyle(bar).position === 'sticky' ? bar.getBoundingClientRect().bottom : 0;
+      const el = document.querySelector(sel).getBoundingClientRect();
+      return el.top >= covered - 1 && el.top < window.innerHeight / 2;
+    }, sel);
+  };
+  ok(await p.evaluate(() => document.activeElement.id === 'resTitle') && await clearOfHeader('#resTitle'), `${name}: focused results heading is visible, not under the header`);
+  await p.click('a[href="#questions"]');
+  ok(await clearOfHeader('#questions'), `${name}: "jump to questions" lands below the header`);
   if (shots) await p.screenshot({ path: `screenshots/00-demo-results-${name}.png` });
   if (name === 'desktop') {
     await p.focus('#tabSample'); await p.keyboard.press('ArrowRight');

@@ -1,7 +1,9 @@
 :root{--plum:#8a2b5c;--plum-d:#5e1a3d;--rose:#fbeaf2;--cream:#fffaf6;--ink:#2a1f27;--mut:#6d5d68;--line:#ead9e2;
 --ok:#1f7a4d;--okbg:#e5f5ec;--warn:#9a6200;--warnbg:#fff2d6;--bad:#b3261e;--badbg:#fde7e5;--r:16px}
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:8px}
+/* Keep scroll/focus targets (results heading, "jump to questions") clear of the sticky header (WCAG 2.4.11). */
+@media (min-width:521px){html{scroll-padding-top:84px}}@media (min-width:521px) and (max-width:719px){html{scroll-padding-top:132px}}
 body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif}
 .skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:#fff;padding:8px;z-index:9}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid var(--line);background:#fff;position:sticky;top:0;z-index:5;flex-wrap:wrap}
